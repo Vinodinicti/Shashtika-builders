@@ -41,21 +41,30 @@ export const SIRUVANI_METADATA = {
   locationHighlights: {
     title: "Siruvani Layout Highlights",
     subtitle: "WQWH+W57 Madawarayapuram, Siruvani Foothills Corridor",
-    image: "/Images/Siruvani_Plan.jpg",
+    image: "/Images/Siruvani_Realistic_Plots.jpg",
     imageCaption: "Sakthivel's Avenue - DTCP: 261/2025",
     tag: "LOCATION & AMENITIES",
     mapsUrl: "https://maps.app.goo.gl/n1LEUJfA8nMTBYZaA",
     points: [
-      "Direct frontage on scenic Siruvani Main Road corridor (WQWH+W57 Madawarayapuram)",
-      "Minutes away from pristine Siruvani Waterfalls & Kovai Kutralam Eco-Tourism Hub",
-      "Close proximity to Isha Yoga Centre, Dhyanalinga & Velliangiri Foothills",
-      "World-renowned sweet Siruvani drinking water table with high natural yield",
-      "Dedicated overhead layout water tank & distribution piping network",
-      "Prime Commercial Space reserve at entrance facing main traffic flow",
-      "30 FT, 28 FT and 24 FT wide heavy-duty blacktop tar avenues",
-      "100% DTCP Approved (No: 261/2025) with spotless parent document trail",
-      "Every individual plot marked with numbered boundary demarcation stones",
-      "Spot registration ready with immediate Patta transfer facility"
+      "Direct frontage on scenic Siruvani Main Road (Madawarayapuram)",
+      "Minutes away from pristine Siruvani Waterfalls & Foothills",
+      "Prime Commercial Space reserve at layout entrance",
+      "100% DTCP Approved (No: 261/2025) with immediate Patta transfer"
+    ],
+    amenitiesList: [
+      { icon: "🛣️", title: "30 FT & 28 FT Engineered Roads", desc: "Smooth blacktop tar roads with side curbs" },
+      { icon: "💧", title: "Dedicated Water Tank & Sweet Water", desc: "Pure Siruvani sweet water table reserve" },
+      { icon: "🏪", title: "Prime Commercial Frontage", desc: "Dedicated commercial plots at entrance avenue" },
+      { icon: "💡", title: "Street Lights & TANGEDCO Power", desc: "Complete street electrification & lighting" },
+      { icon: "⛰️", title: "Western Ghats Hill Views", desc: "Pristine nature air and scenic mountain view" },
+      { icon: "🧭", title: "100% Vastu House Sites", desc: "Engineered plots designed as per Vastu" }
+    ],
+    nearbyPlaces: [
+      { name: "Siruvani Waterfalls & Eco Foothills", time: "10 Mins", dist: "7.0 km" },
+      { name: "Isha Yoga Center & Dhyanalinga", time: "15 Mins", dist: "11 km" },
+      { name: "Karunya University & Matric Schools", time: "10 Mins", dist: "6.5 km" },
+      { name: "Perur Patteeswarar Ancient Temple", time: "18 Mins", dist: "14 km" },
+      { name: "Coimbatore City Center (RS Puram)", time: "30 Mins", dist: "22 km" }
     ]
   }
 };

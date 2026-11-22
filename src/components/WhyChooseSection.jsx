@@ -306,7 +306,7 @@ export default function WhyChooseSection() {
                   <circle cx="12" cy="12" r="10" />
                   <circle cx="12" cy="12" r="3.5" />
                 </svg>
-                SHASHTIKA GROUPS • EST. 1999 • 25+ YEARS TRUST
+                SHASHTIKA GROUPS • 25+ YEARS TRUST
               </div>
             </div>
           </div>

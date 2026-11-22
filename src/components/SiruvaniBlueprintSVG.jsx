@@ -2,10 +2,16 @@ import React from 'react';
 
 /**
  * SiruvaniBlueprintSVG
- * Recreated with exact road network, central 30-ft asphalt road,
- * East angled approach road from Siruvani Main Road, vertical dividing lanes,
- * water tank reservation, Commercial Spaces (89/1A2A, 89/1A3A1, 89/1A3B),
- * exact plot dimensions & status banners matching Sakthivel's Avenue master plan flyer.
+ * Recreated to match the official Sakthivel's Avenue master plan flyer (Siruvani Main Road, Madawarayapuram).
+ * DTCP Approval No: 261/2025 | Plots 1 to 47
+ *
+ * Key authentic architectural features matching the image:
+ * 1. Slanted "Siruvani Main Road" on the far right with irrigation canal bridges.
+ * 2. Commercial space reserves (89/1A2A, 89/1A3A1, 89/1A3B) along the eastern corridor.
+ * 3. 5 vertical cross-roads with chamfered / splayed corner blocks.
+ * 4. Distinct blocks: Top Row (Plots 1-16 & 28-36), Block A (Plots 47-45), Block B (Plots 44-40 + Water Tank),
+ *    Block C (Plots 37-34), Block D (Booked plots), Block E (Plots 18-13), Block F (Plots 10-12).
+ * 5. Clean 2-digit plot numbers & sft format matching Kambalampatti layout.
  */
 export default function SiruvaniBlueprintSVG({
   plots,
@@ -19,54 +25,31 @@ export default function SiruvaniBlueprintSVG({
     switch (status) {
       case 'AVAILABLE':
         return {
-          fill: '#246B34', // Rich grass green matching flyer
-          hoverFill: '#2E803F',
-          stroke: '#164A22',
-          badgeBg: '#FDD835', // Yellow circle badge
-          badgeText: '#1A0709',
-          textColor: '#FFFFFF',
-          subColor: '#FFE082',
-          tag: 'AVAILABLE',
-          tagBg: '#133E1D',
-          tagText: '#A7F3D0'
+          fill: '#1D4D27',       // Deep forest green (same as Kambalampatti)
+          hoverFill: '#266434',
+          stroke: '#C6A15B',     // Crisp gold border separating plots (exact same as Kambalampatti)
+          textColor: '#FFFFFF'
         };
       case 'PRE-BOOKED':
         return {
-          fill: '#D89E38', // Warm sandal/amber
-          hoverFill: '#E4AB47',
-          stroke: '#9E6D18',
-          badgeBg: '#FFF9C4',
-          badgeText: '#1A0709',
-          textColor: '#1A0709',
-          subColor: '#2D1600',
-          tag: 'BOOKED',
-          tagBg: '#7A5200',
-          tagText: '#FFF9C4'
+          fill: '#C99E5B',       // Warm sandal / gold (same as Kambalampatti)
+          hoverFill: '#DBB06C',
+          stroke: '#8C6F34',
+          textColor: '#1A0709'
         };
       case 'SOLD':
         return {
-          fill: '#B3382C', // Terracotta coral red matching flyer
-          hoverFill: '#C44336',
-          stroke: '#7E2017',
-          badgeBg: '#FFCDD2',
-          badgeText: '#1A0709',
-          textColor: '#FFFFFF',
-          subColor: '#FFEBEE',
-          tag: 'SOLD',
-          tagBg: '#5C140E',
-          tagText: '#FFCDD2'
+          fill: '#A63826',       // Terracotta red (same as Kambalampatti)
+          hoverFill: '#BF432F',
+          stroke: '#6E2012',
+          textColor: '#FFFFFF'
         };
       default:
         return {
-          fill: '#2D3748',
-          stroke: '#1A202C',
-          badgeBg: '#ED8936',
-          badgeText: '#FFFFFF',
-          textColor: '#FFFFFF',
-          subColor: '#CBD5E0',
-          tag: 'ACTIVE',
-          tagBg: '#1A202C',
-          tagText: '#CBD5E0'
+          fill: '#1D4D27',
+          hoverFill: '#266434',
+          stroke: '#C6A15B',
+          textColor: '#FFFFFF'
         };
     }
   };
@@ -76,15 +59,16 @@ export default function SiruvaniBlueprintSVG({
     return status !== selectedFilter;
   };
 
-  // Helper to render plot matching image flyer
-  const renderPlot = (plotNum, x, y, width, height, watermark = null, edgeLabels = {}) => {
+  // Helper to render plots with clean Kambalampatti typography
+  const renderPlot = (plotNum, x, y, width, height, watermark = null) => {
     const plot = getPlotObj(plotNum);
     if (!plot) return null;
 
-    const edges = edgeLabels || {};
     const s = getStatusStyle(plot.status);
     const dimmed = isDimmed(plot.status);
     const isSelected = selectedPlot && selectedPlot.number === plot.number;
+    const cx = x + width / 2;
+    const cy = y + height / 2;
 
     return (
       <g
@@ -92,8 +76,8 @@ export default function SiruvaniBlueprintSVG({
         onClick={() => onSelectPlot(plot)}
         className="cursor-pointer transition-transform duration-150 group"
         style={{
-          opacity: dimmed ? 0.22 : 1,
-          transformOrigin: `${x + width / 2}px ${y + height / 2}px`
+          opacity: dimmed ? 0.25 : 1,
+          transformOrigin: `${cx}px ${cy}px`
         }}
       >
         {/* Base Rectangle */}
@@ -102,84 +86,22 @@ export default function SiruvaniBlueprintSVG({
           y={y}
           width={width}
           height={height}
-          fill={isSelected ? '#FFE082' : s.fill}
-          stroke={isSelected ? '#1A0709' : s.stroke}
+          fill={s.fill}
+          stroke={isSelected ? '#FFE082' : s.stroke}
           strokeWidth={isSelected ? '3.5' : '1.2'}
           rx="2"
           filter={isSelected ? 'url(#selected-glow-siru)' : 'url(#plot-shadow-siru)'}
           className="transition-colors duration-150 hover:brightness-110"
         />
 
-        {/* Yellow Circle Number Badge (matching image) */}
-        <circle
-          cx={x + (width > 55 ? 13 : width / 2)}
-          cy={y + 13}
-          r={width > 55 ? 8 : 7.5}
-          fill={s.badgeBg}
-          stroke="#1A0709"
-          strokeWidth="0.8"
-        />
-        <text
-          x={x + (width > 55 ? 13 : width / 2)}
-          y={y + 16.5}
-          textAnchor="middle"
-          fill={s.badgeText}
-          fontFamily="sans-serif"
-          fontSize={width > 55 ? '8.5' : '8'}
-          fontWeight="900"
-        >
-          {plotNum}
-        </text>
-
-        {/* Plot Sq.Ft Text */}
-        {width > 55 ? (
-          <text
-            x={x + width / 2 + 6}
-            y={y + 16}
-            textAnchor="middle"
-            fill={isSelected ? '#1A0709' : s.textColor}
-            fontFamily="sans-serif"
-            fontSize="9"
-            fontWeight="bold"
-          >
-            {plot.sqft} SQ.FT
-          </text>
-        ) : (
-          <text
-            x={x + width / 2}
-            y={y + 27}
-            textAnchor="middle"
-            fill={isSelected ? '#1A0709' : s.textColor}
-            fontFamily="sans-serif"
-            fontSize="7.5"
-            fontWeight="bold"
-          >
-            {plot.sqft}
-          </text>
-        )}
-
-        {/* Cent Label if height permits */}
-        {height >= 60 && (
-          <text
-            x={x + width / 2}
-            y={y + height / 2 + (width > 55 ? 4 : 8)}
-            textAnchor="middle"
-            fill={isSelected ? '#333333' : s.subColor}
-            fontFamily="sans-serif"
-            fontSize="7.5"
-            fontWeight="bold"
-          >
-            {plot.cent}c {plot.remSqft > 0 ? `+${plot.remSqft}` : ''}
-          </text>
-        )}
-
-        {/* Watermark (e.g. SOLD or BOOKED) */}
+        {/* Watermark for Sold or Booked (Subtle like the blueprint) */}
         {watermark && (
           <text
-            x={x + width / 2}
-            y={y + height - 8}
+            x={cx}
+            y={cy - 14}
             textAnchor="middle"
-            fill="#FFFFFF"
+            fill={s.textColor}
+            opacity="0.25"
             fontFamily="sans-serif"
             fontSize="8"
             fontWeight="900"
@@ -189,27 +111,32 @@ export default function SiruvaniBlueprintSVG({
           </text>
         )}
 
-        {/* Edge Labels */}
-        {edges.top && (
-          <text x={x + width / 2} y={y - 2.5} fill="#D32F2F" fontFamily="monospace" fontSize="6.5" fontWeight="bold" textAnchor="middle">
-            {edges.top}
-          </text>
-        )}
-        {edges.bottom && (
-          <text x={x + width / 2} y={y + height + 7} fill="#D32F2F" fontFamily="monospace" fontSize="6.5" fontWeight="bold" textAnchor="middle">
-            {edges.bottom}
-          </text>
-        )}
-        {edges.left && (
-          <text x={x - 2.5} y={y + height / 2} fill="#D32F2F" fontFamily="monospace" fontSize="6.5" fontWeight="bold" textAnchor="middle" transform={`rotate(-90, ${x - 2.5}, ${y + height / 2})`}>
-            {edges.left}
-          </text>
-        )}
-        {edges.right && (
-          <text x={x + width + 3} y={y + height / 2} fill="#D32F2F" fontFamily="monospace" fontSize="6.5" fontWeight="bold" textAnchor="middle" transform={`rotate(90, ${x + width + 3}, ${y + height / 2})`}>
-            {edges.right}
-          </text>
-        )}
+        {/* 2-Digit Plot Number (Clean bold format enlarged for clear visibility) */}
+        <text
+          x={cx}
+          y={width < 45 ? cy - 4 : cy - 6}
+          fill={s.textColor}
+          fontFamily="monospace"
+          fontSize={width < 45 ? '14' : '18'}
+          fontWeight="900"
+          textAnchor="middle"
+        >
+          {String(plotNum).padStart(2, '0')}
+        </text>
+
+        {/* Plot Sq.Ft Area Text (Enlarged and crisp) */}
+        <text
+          x={cx}
+          y={width < 45 ? cy + 10 : cy + 13}
+          fill={s.textColor}
+          opacity="0.95"
+          fontFamily="sans-serif"
+          fontSize={width < 45 ? '8.5' : '11.5'}
+          fontWeight="bold"
+          textAnchor="middle"
+        >
+          {plot.sqft}sft
+        </text>
       </g>
     );
   };
@@ -217,345 +144,350 @@ export default function SiruvaniBlueprintSVG({
   return (
     <svg
       id="siruvani-blueprint-svg"
-      viewBox="0 0 1200 860"
+      viewBox="0 0 1220 720"
       className="w-full max-w-[1140px] h-auto select-none block"
       style={{ filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.08))' }}
     >
       <defs>
         <filter id="plot-shadow-siru" x="-5%" y="-5%" width="110%" height="110%">
-          <feDropShadow dx="0" dy="2" stdDeviation="2" floodOpacity="0.18" />
+          <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" floodOpacity="0.18" />
         </filter>
         <filter id="selected-glow-siru" x="-15%" y="-15%" width="130%" height="130%">
           <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor="#FFE082" floodOpacity="1" />
         </filter>
       </defs>
 
-      {/* 1. Base Blueprint Paper Canvas */}
-      <rect x="0" y="0" width="1200" height="860" fill="#FCFAF5" />
+      {/* 1. Base Blueprint Background (Warm Olive Parchment matching the flyer) */}
+      <rect x="0" y="0" width="1220" height="720" fill="#EAE5CF" />
 
-      {/* Engineering Drawing Outer Borders */}
-      <rect x="12" y="12" width="1176" height="836" fill="none" stroke="#1A0709" strokeWidth="2.5" />
-      <rect x="18" y="18" width="1164" height="824" fill="none" stroke="#1A0709" strokeWidth="1" />
+      {/* Outer Border */}
+      <rect x="10" y="10" width="1200" height="700" fill="none" stroke="#2B1810" strokeWidth="2.2" />
+      <rect x="16" y="16" width="1188" height="688" fill="none" stroke="#2B1810" strokeWidth="0.8" />
 
-      {/* 2. Top Header Title */}
-      <text x="35" y="44" fontFamily="sans-serif" fontSize="13.5" fontWeight="900" fill="#1A0709" letterSpacing="0.4">
-        SAKTHIVEL'S AVENUE — SITE LAYOUT PLAN / தள வரைபடம்
+      {/* 2. Top Title & Heading matching flyer */}
+      <text x="500" y="42" fontFamily="serif" fontSize="19" fontWeight="bold" fill="#1A3026" textAnchor="middle" letterSpacing="0.6">
+        Sakthivel's Avenue
       </text>
-      <text x="35" y="63" fontFamily="sans-serif" fontSize="11" fontWeight="bold" fill="#543D2B" letterSpacing="0.2">
-        சக்திவேல்ஸ் அவென்யூ — சிறுவாணி மெயின் ரோடு • DTCP 261/2025 • S.F. 89/1A2A, 89/1A3A1 &amp; 89/1A3B
+      <text x="500" y="58" fontFamily="serif" fontSize="11" fontWeight="bold" fill="#2E523E" textAnchor="middle" letterSpacing="0.4">
+        Site Layout Plan / தள வரைபடம்
       </text>
 
-      {/* 3. North Arrow Compass (matching bottom-right orientation in flyer) */}
-      <g transform="translate(1085, 715)">
-        <circle cx="20" cy="20" r="18" fill="none" stroke="#1A0709" strokeWidth="1.2" />
-        <polygon points="20,4 25,20 20,16 15,20" fill="#1A0709" />
-        <polygon points="20,36 25,20 20,24 15,20" fill="#888888" />
-        <polygon points="4,20 20,24 16,20 20,16" fill="#CCCCCC" />
-        <polygon points="36,20 20,24 24,20 20,16" fill="#CCCCCC" />
-        <text x="38" y="24" fontFamily="sans-serif" fontSize="11" fontWeight="bold" fill="#1A0709">N</text>
+      {/* Top Right DTCP Seal */}
+      <g transform="translate(1125, 40)">
+        <circle cx="0" cy="0" r="18" fill="#FFFDF8" stroke="#8D6E63" strokeWidth="1.5" />
+        <circle cx="0" cy="0" r="15" fill="none" stroke="#8D6E63" strokeWidth="0.8" strokeDasharray="2 1.5" />
+        <text x="0" y="-3" textAnchor="middle" fontSize="6.5" fontWeight="bold" fill="#8D6E63" fontFamily="sans-serif">APPROVED</text>
+        <text x="0" y="6" textAnchor="middle" fontSize="8" fontWeight="900" fill="#8D6E63" fontFamily="sans-serif">DTCP</text>
+        <text x="0" y="27" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">261/2025</text>
       </g>
 
-      {/* 4. Decorative Trees along Perimeter Margins (matching flyer) */}
-      <g opacity="0.85">
-        <circle cx="200" cy="115" r="14" fill="#2E7D32" />
-        <circle cx="195" cy="112" r="10" fill="#43A047" />
-        <circle cx="340" cy="115" r="14" fill="#2E7D32" />
-        <circle cx="335" cy="112" r="10" fill="#43A047" />
-        <circle cx="780" cy="115" r="14" fill="#2E7D32" />
-        <circle cx="775" cy="112" r="10" fill="#43A047" />
+      {/* ============================================================== */}
+      {/* 3. ROADS NETWORK (MATCHING OFFICIAL FLYER ROAD PATTERN)         */}
+      {/* ============================================================== */}
 
-        <circle cx="160" cy="710" r="14" fill="#2E7D32" />
-        <circle cx="155" cy="707" r="10" fill="#43A047" />
-        <circle cx="420" cy="710" r="14" fill="#2E7D32" />
-        <circle cx="415" cy="707" r="10" fill="#43A047" />
-        <circle cx="680" cy="710" r="14" fill="#2E7D32" />
-        <circle cx="675" cy="707" r="10" fill="#43A047" />
-      </g>
-
-      {/* 5. EAST MAIN HIGHWAY / RIVER APPROACH ROAD */}
-      {/* Angled road corridor from East */}
+      {/* A. MAIN CENTRAL HORIZONTAL ROAD (Directly connects to Slanted Road on East) */}
       <polygon
-        points="965,105 1015,105 1095,745 1045,745"
-        fill="#262626"
+        points="30,195 1072,195 1080,240 30,240"
+        fill="#1C1C1C"
         stroke="#1A0709"
-        strokeWidth="1.6"
+        strokeWidth="1.2"
       />
-      {/* Blue Canal/Water Wavy Lines at Top & Bottom */}
-      <path
-        d="M 945,105 Q 965,115 985,105 T 1025,105"
-        fill="none"
-        stroke="#0288D1"
-        strokeWidth="3.5"
-      />
-      <path
-        d="M 1025,745 Q 1045,755 1065,745 T 1105,745"
-        fill="none"
-        stroke="#0288D1"
-        strokeWidth="3.5"
-      />
-      <line x1="990" y1="105" x2="1070" y2="745" stroke="#FFFFFF" strokeWidth="1.5" strokeDasharray="10 6" />
-      <text
-        x="1045"
-        y="430"
-        textAnchor="middle"
-        transform="rotate(82, 1045, 430)"
-        fontSize="10"
-        fontWeight="bold"
-        fill="#FFFFFF"
-        fontFamily="sans-serif"
-        letterSpacing="0.8"
-      >
-        SIRUVANI MAIN ROAD ACCESS (30'-0" WIDE ROAD)
-      </text>
+      <line x1="30" y1="217.5" x2="1076" y2="217.5" stroke="#FFFFFF" strokeWidth="1.5" strokeDasharray="10 6" />
 
-      {/* 6. CENTRAL 30.00 FT WIDE ASPHALT ROAD */}
-      <rect
-        x="42"
-        y="315"
-        width="930"
-        height="46"
-        fill="#262626"
+      {/* B. TOP VERTICAL ROAD GAP (Between Top Left Group and Top Right Group) */}
+      <polygon
+        points="440,70 475,70 475,195 440,195"
+        fill="#1C1C1C"
+        stroke="#1A0709"
+        strokeWidth="1.1"
+      />
+      <line x1="457.5" y1="70" x2="457.5" y2="195" stroke="#FFFFFF" strokeWidth="1.2" strokeDasharray="7 5" />
+
+      {/* C. BOTTOM VERTICAL CROSS ROADS (Between Blocks A, B, C, D, E, F) */}
+      {/* Cross Road 1: Between Block A and Block B */}
+      <polygon points="108,240 142,240 142,545 108,545" fill="#1C1C1C" stroke="#1A0709" strokeWidth="1.1" />
+      <line x1="125" y1="240" x2="125" y2="545" stroke="#FFFFFF" strokeWidth="1.2" strokeDasharray="7 5" />
+
+      {/* Cross Road 2: Between Block B and Block C */}
+      <polygon points="305,240 340,240 340,545 305,545" fill="#1C1C1C" stroke="#1A0709" strokeWidth="1.1" />
+      <line x1="322.5" y1="240" x2="322.5" y2="545" stroke="#FFFFFF" strokeWidth="1.2" strokeDasharray="7 5" />
+
+      {/* Cross Road 3: Between Block C and Block D (Connects with Top Road) */}
+      <polygon points="502,240 538,240 538,545 502,545" fill="#1C1C1C" stroke="#1A0709" strokeWidth="1.1" />
+      <line x1="520" y1="240" x2="520" y2="545" stroke="#FFFFFF" strokeWidth="1.2" strokeDasharray="7 5" />
+
+      {/* Cross Road 4: Between Block D and Block E */}
+      <polygon points="700,240 735,240 735,545 700,545" fill="#1C1C1C" stroke="#1A0709" strokeWidth="1.1" />
+      <line x1="717.5" y1="240" x2="717.5" y2="545" stroke="#FFFFFF" strokeWidth="1.2" strokeDasharray="7 5" />
+
+      {/* Cross Road 5: Between Block E and Block F (Commercial Block) */}
+      <polygon points="898,240 932,240 932,545 898,545" fill="#1C1C1C" stroke="#1A0709" strokeWidth="1.1" />
+      <line x1="915" y1="240" x2="915" y2="545" stroke="#FFFFFF" strokeWidth="1.2" strokeDasharray="7 5" />
+
+      {/* D. SLANTED SIRUVANI MAIN ROAD ON FAR RIGHT (With Irrigation Canal Bridges) */}
+      {/* Top canal water stream */}
+      <path d="M 1025,22 Q 1065,12 1105,22 T 1145,22" fill="none" stroke="#00A0E9" strokeWidth="4.5" />
+      <path d="M 1025,26 Q 1065,16 1105,26 T 1145,26" fill="none" stroke="#4FC3F7" strokeWidth="2.5" />
+      {/* Bottom canal water stream */}
+      <path d="M 1125,592 Q 1165,582 1205,592 T 1245,592" fill="none" stroke="#00A0E9" strokeWidth="4.5" />
+      <path d="M 1125,596 Q 1165,586 1205,596 T 1245,596" fill="none" stroke="#4FC3F7" strokeWidth="2.5" />
+
+      {/* Slanted Road Polygon (From Top Canal to Bottom Canal) */}
+      <polygon
+        points="1042,28 1098,28 1198,588 1142,588"
+        fill="#1C1C1C"
         stroke="#1A0709"
         strokeWidth="1.4"
       />
-      <line
-        x1="42"
-        y1="338"
-        x2="972"
-        y2="338"
-        stroke="#FFFFFF"
-        strokeWidth="1.5"
-        strokeDasharray="10 6"
-      />
-      <text
-        x="490"
-        y="342"
-        textAnchor="middle"
-        fontSize="9.5"
-        fontWeight="bold"
-        fill="#FFFFFF"
-        fontFamily="sans-serif"
-        letterSpacing="0.8"
-      >
-        30.00 FT CENTRAL ASPHALT BOULEVARD ROAD
-      </text>
+      {/* Center line along slant */}
+      <line x1="1070" y1="28" x2="1170" y2="588" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="10 6" />
+      {/* White borders */}
+      <line x1="1044" y1="28" x2="1144" y2="588" stroke="#FFFFFF" strokeWidth="1.2" opacity="0.8" />
+      <line x1="1096" y1="28" x2="1196" y2="588" stroke="#FFFFFF" strokeWidth="1.2" opacity="0.8" />
 
-      {/* Vertical Cross Road dividing lanes between bottom plot blocks (matching flyer) */}
-      <rect x="238" y="361" width="26" height="295" fill="#262626" stroke="#1A0709" strokeWidth="1" />
-      <rect x="444" y="361" width="26" height="295" fill="#262626" stroke="#1A0709" strokeWidth="1" />
-      <rect x="646" y="361" width="26" height="295" fill="#262626" stroke="#1A0709" strokeWidth="1" />
-      <rect x="852" y="361" width="26" height="295" fill="#262626" stroke="#1A0709" strokeWidth="1" />
-
-      {/* 7. TOP ROW PLOTS (Facing South to 30' Road) */}
-      {/* Block 1 (West): Plots 1 to 8 & 9-10 */}
-      {renderPlot(1, 42, 160, 48, 150, 'SOLD', { top: "32'-3\"" })}
-      {renderPlot(2, 92, 160, 42, 150, 'SOLD', { top: "28'" })}
-      {renderPlot(3, 136, 160, 42, 150, 'SOLD', { top: "28'" })}
-      {renderPlot(4, 180, 160, 42, 150, 'SOLD', { top: "28'" })}
-
-      {/* Overarching SOLD Banner across Plots 1-4 */}
-      <rect x="52" y="210" width="160" height="26" rx="4" fill="#B3382C" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.95" />
-      <text x="132" y="228" textAnchor="middle" fill="#FFFFFF" fontFamily="sans-serif" fontSize="13" fontWeight="900" letterSpacing="2">
-        SOLD
-      </text>
-
-      {renderPlot(5, 224, 160, 44, 150, null, { top: "28'" })}
-      {renderPlot(6, 270, 160, 44, 150, null, { top: "28'" })}
-      {renderPlot(7, 316, 160, 46, 150, null, { top: "29'-6\"" })}
-      {renderPlot(8, 364, 160, 48, 150, null, { top: "30'" })}
-      {renderPlot(9, 414, 160, 44, 150, null, { top: "30'" })}
-      {renderPlot(10, 460, 160, 44, 150, null, { top: "30'" })}
-
-      {/* Overarching BOOKED Banner across Plots 8-10 */}
-      <rect x="368" y="210" width="132" height="26" rx="4" fill="#D89E38" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.95" />
-      <text x="434" y="228" textAnchor="middle" fill="#1A0709" fontFamily="sans-serif" fontSize="12" fontWeight="900" letterSpacing="1.5">
-        BOOKED
-      </text>
-
-      {/* Block 2: Plots 28 to 36 */}
-      {renderPlot(28, 510, 160, 42, 150, null, { top: "28'" })}
-      {renderPlot(29, 554, 160, 42, 150, null, { top: "28'" })}
-      {renderPlot(30, 598, 160, 42, 150, null, { top: "28'" })}
-      {renderPlot(31, 642, 160, 44, 150, null, { top: "29'-6\"" })}
-      {renderPlot(32, 688, 160, 42, 150, null, { top: "28'" })}
-      {renderPlot(33, 732, 160, 42, 150, null, { top: "28'" })}
-      {renderPlot(34, 776, 160, 42, 150, null, { top: "28'" })}
-      {renderPlot(35, 820, 160, 44, 150, null, { top: "28'" })}
-      {renderPlot(36, 866, 160, 48, 150, 'SOLD', { top: "31'" })}
-
-      {/* East Commercial Space Reserve (Top) */}
-      <rect x="918" y="160" width="54" height="150" fill="#E8EAF6" stroke="#3949AB" strokeWidth="1.5" rx="2" />
-      <text x="945" y="225" textAnchor="middle" fontSize="7.5" fontWeight="bold" fill="#1A237E" fontFamily="sans-serif">வணிக</text>
-      <text x="945" y="238" textAnchor="middle" fontSize="7.5" fontWeight="bold" fill="#1A237E" fontFamily="sans-serif">பயன்பாடு</text>
-      <text x="945" y="250" textAnchor="middle" fontSize="6" fontWeight="bold" fill="#3949AB" fontFamily="sans-serif">COMMERCIAL</text>
-      <text x="945" y="262" textAnchor="middle" fontSize="6" fill="#3949AB" fontFamily="monospace">89/1A2A</text>
-      <text x="945" y="274" textAnchor="middle" fontSize="6.5" fill="#D32F2F" fontFamily="monospace">17.1 x 31.6</text>
-
-      {/* 8. BOTTOM BLOCKS (Below 30' Road) */}
-
-      {/* Block 1 (West): Plots 47, 46, 45 facing West road */}
-      {renderPlot(47, 42, 366, 52, 90, 'SOLD', { left: "24.6'" })}
-      {renderPlot(46, 42, 460, 52, 92, null, { left: "24.6'" })}
-      {renderPlot(45, 42, 556, 52, 96, null, { left: "24.6'" })}
-
-      {/* Plots 44, 43, Water Tank, 42, 41, 40 */}
-      {renderPlot(44, 98, 366, 64, 90, null, { top: "35'" })}
-      {renderPlot(43, 98, 460, 64, 92, null, { top: "35'" })}
-
-      {/* Water Tank Reservation (matching flyer) */}
-      <rect x="98" y="556" width="64" height="96" fill="#B2EBF2" stroke="#00838F" strokeWidth="1.5" rx="2" />
-      <circle cx="130" cy="595" r="14" fill="#00ACC1" opacity="0.8" />
-      <text x="130" y="622" textAnchor="middle" fontSize="7.5" fontWeight="bold" fill="#006064" fontFamily="sans-serif">Water Tank</text>
-      <text x="130" y="634" textAnchor="middle" fontSize="6" fill="#006064" fontFamily="monospace">3.2 x 3.4</text>
-
-      {renderPlot(42, 166, 366, 68, 90, null, { top: "45'" })}
-      {renderPlot(41, 166, 460, 68, 92, null, { top: "45'" })}
-      {renderPlot(40, 166, 556, 68, 96, null, { bottom: "50'" })}
-
-      {/* Block 2: Plots 37, 38, 39, 36, 35, 34 */}
-      {renderPlot(37, 268, 366, 56, 90, null, { top: "35'" })}
-      {renderPlot(38, 268, 460, 56, 92, null, null)}
-      {renderPlot(39, 268, 556, 56, 96, null, { bottom: "40'" })}
-
-      {renderPlot(36, 328, 366, 56, 90, 'SOLD', { top: "45'" })}
-      {renderPlot(35, 328, 460, 56, 92, null, null)}
-      {renderPlot(34, 328, 556, 56, 96, null, { bottom: "50'" })}
-
-      {/* Plots 27, 26, 25, 24, 23, 22 (Large BOOKED Group matching flyer) */}
-      {renderPlot(27, 388, 366, 52, 90, null, { top: "35'" })}
-      {renderPlot(26, 388, 460, 52, 92, null, null)}
-      {renderPlot(25, 388, 556, 52, 96, null, { bottom: "40'" })}
-
-      {renderPlot(24, 474, 366, 54, 90, null, { top: "45'" })}
-      {renderPlot(23, 474, 460, 54, 92, null, null)}
-      {renderPlot(22, 474, 556, 54, 96, null, { bottom: "50'" })}
-
-      {/* Overarching BOOKED Banner across Block 3 */}
-      <rect x="395" y="440" width="124" height="26" rx="4" fill="#D89E38" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.95" />
-      <text x="457" y="458" textAnchor="middle" fill="#1A0709" fontFamily="sans-serif" fontSize="12" fontWeight="900" letterSpacing="1.5">
-        BOOKED
-      </text>
-
-      {/* Block 4: Plots 17, 18, 19, 16, 15, 14, 13 */}
-      {renderPlot(17, 532, 366, 54, 90, 'SOLD', { top: "35'" })}
-      {renderPlot(18, 532, 460, 54, 92, null, null)}
-      {renderPlot(19, 532, 556, 54, 96, null, { bottom: "40'" })}
-
-      {renderPlot(16, 590, 366, 52, 90, 'SOLD', { top: "45'" })}
-      {renderPlot(15, 590, 460, 52, 92, null, null)}
-      {renderPlot(14, 590, 556, 52, 96, null, { bottom: "50'" })}
-
-      {/* Overarching SOLD Banners on Plot 17 & 16 */}
-      <rect x="536" y="398" width="46" height="18" rx="2" fill="#B3382C" stroke="#FFFFFF" strokeWidth="1" />
-      <text x="559" y="411" textAnchor="middle" fill="#FFFFFF" fontFamily="sans-serif" fontSize="8.5" fontWeight="900">SOLD</text>
-      <rect x="593" y="398" width="46" height="18" rx="2" fill="#B3382C" stroke="#FFFFFF" strokeWidth="1" />
-      <text x="616" y="411" textAnchor="middle" fill="#FFFFFF" fontFamily="sans-serif" fontSize="8.5" fontWeight="900">SOLD</text>
-
-      {/* Plots 13, 12, 11, 10, 9 */}
-      {renderPlot(13, 676, 366, 54, 90, null, { top: "45'" })}
-      {renderPlot(12, 676, 460, 54, 92, null, null)}
-      {renderPlot(11, 676, 556, 54, 96, null, { bottom: "50'" })}
-
-      {renderPlot(10, 734, 366, 54, 90, null, { top: "32'-9\"" })}
-      {renderPlot(9, 734, 460, 54, 92, null, null)}
-
-      {/* Cluster 5: East Commercial Spaces */}
-      <rect x="792" y="366" width="56" height="135" fill="#E8EAF6" stroke="#3949AB" strokeWidth="1.5" rx="2" />
-      <text x="820" y="425" textAnchor="middle" fontSize="7.5" fontWeight="bold" fill="#1A237E" fontFamily="sans-serif">வணிக</text>
-      <text x="820" y="438" textAnchor="middle" fontSize="7.5" fontWeight="bold" fill="#1A237E" fontFamily="sans-serif">ஒதுக்கீடு</text>
-      <text x="820" y="450" textAnchor="middle" fontSize="6" fontWeight="bold" fill="#3949AB" fontFamily="sans-serif">COMMERCIAL</text>
-      <text x="820" y="462" textAnchor="middle" fontSize="6" fill="#3949AB" fontFamily="monospace">89/1A3A1</text>
-      <text x="820" y="474" textAnchor="middle" fontSize="6.5" fill="#D32F2F" fontFamily="monospace">21.6</text>
-
-      <rect x="792" y="505" width="56" height="147" fill="#E8EAF6" stroke="#3949AB" strokeWidth="1.5" rx="2" />
-      <text x="820" y="570" textAnchor="middle" fontSize="7.5" fontWeight="bold" fill="#1A237E" fontFamily="sans-serif">வணிக</text>
-      <text x="820" y="583" textAnchor="middle" fontSize="7.5" fontWeight="bold" fill="#1A237E" fontFamily="sans-serif">ஒதுக்கீடு</text>
-      <text x="820" y="595" textAnchor="middle" fontSize="6" fontWeight="bold" fill="#3949AB" fontFamily="sans-serif">COMMERCIAL</text>
-      <text x="820" y="607" textAnchor="middle" fontSize="6" fill="#3949AB" fontFamily="monospace">89/1A3B</text>
-
-      {/* 9. RED BOUNDARY SURVEY DIMENSIONS (Exact from flyer) */}
-      <g fill="#D32F2F" fontFamily="monospace" fontWeight="bold" fontSize="11">
-        <text x="230" y="145" textAnchor="middle">64.6</text>
-        <text x="690" y="145" textAnchor="middle">94.3</text>
-        <text x="160" y="675" textAnchor="middle">58.4</text>
-        <text x="620" y="675" textAnchor="middle">114.5</text>
-        <text x="32" y="240" textAnchor="middle" transform="rotate(-90, 32, 240)">28.2</text>
-        <text x="32" y="490" textAnchor="middle" transform="rotate(-90, 32, 490)">24.6</text>
+      {/* Road text */}
+      <g transform="translate(1125, 330) rotate(72)">
+        <text x="0" y="0" textAnchor="middle" fill="#FFFFFF" fontFamily="sans-serif" fontSize="9" fontWeight="bold" letterSpacing="1">
+          SIRUVANI MAIN ROAD
+        </text>
       </g>
 
-      {/* 10. Official DTCP Approval Stamp Box at Bottom */}
-      <g transform="translate(425, 715)">
-        <rect
-          x="0"
-          y="0"
-          width="330"
-          height="46"
-          rx="8"
-          fill="#FFFDF8"
-          stroke="#D32F2F"
-          strokeWidth="2.4"
+      {/* Road bridge curbs */}
+      <line x1="1037" y1="28" x2="1103" y2="28" stroke="#8D6E63" strokeWidth="3" />
+      <line x1="1137" y1="588" x2="1203" y2="588" stroke="#8D6E63" strokeWidth="3" />
+
+      {/* ============================================================== */}
+      {/* 4. PLOTS RENDERING (PLOTS 01 TO 47 MATCHING FLYER)             */}
+      {/* ============================================================== */}
+
+      {/* --- TOP ROW: LEFT GROUP (PLOTS 01 TO 08) --- */}
+      {renderPlot(1, 30, 70, 48, 125, "SOLD")}
+      {renderPlot(2, 78, 70, 36, 125, "SOLD")}
+      {renderPlot(3, 114, 70, 36, 125, "SOLD")}
+      {renderPlot(4, 150, 70, 36, 125, "SOLD")}
+      {renderPlot(5, 186, 70, 36, 125)}
+      {renderPlot(6, 222, 70, 36, 125)}
+      {renderPlot(7, 258, 70, 38, 125)}
+      {renderPlot(8, 296, 70, 38, 125)}
+      {/* Plots 27 & 28 top branch (or booked continuation) */}
+      {renderPlot(27, 334, 70, 53, 125, "BOOKED")}
+      {renderPlot(28, 387, 70, 53, 125, "BOOKED")}
+
+      {/* --- TOP ROW: RIGHT GROUP (PLOTS 29 TO 36 & COMMERCIAL SPACE) --- */}
+      {renderPlot(29, 475, 70, 37, 125)}
+      {renderPlot(30, 512, 70, 37, 125)}
+      {renderPlot(31, 549, 70, 37, 125)}
+      {renderPlot(32, 586, 70, 37, 125)}
+      {renderPlot(33, 623, 70, 37, 125)}
+      {renderPlot(34, 660, 70, 37, 125)}
+      {renderPlot(35, 697, 70, 37, 125)}
+      {renderPlot(36, 734, 70, 37, 125)}
+      {renderPlot(16, 771, 70, 44, 125, "SOLD")}
+
+      {/* Commercial Space 1 (Top East: 89/1A2A) - Matching Flyer Exactly */}
+      <g className="cursor-default">
+        <polygon
+          points="815,70 1050,70 1072,195 815,195"
+          fill="#EAE5CF"
+          stroke="#1A0709"
+          strokeWidth="1.3"
         />
-        <rect
-          x="4"
-          y="4"
-          width="322"
-          height="38"
-          rx="6"
-          fill="none"
-          stroke="#D32F2F"
-          strokeWidth="1"
-          strokeDasharray="5 3"
-        />
+        {/* Left vertical text: 89/1A2A and 17.1 */}
+        <g transform="translate(835, 142) rotate(-90)">
+          <text x="0" y="-3" textAnchor="middle" fill="#1A0709" fontSize="10.5" fontWeight="900" fontFamily="sans-serif">
+            89/1A2A
+          </text>
+          <text x="0" y="11" textAnchor="middle" fill="#1A0709" fontSize="9.5" fontWeight="bold" fontFamily="sans-serif">
+            17.1
+          </text>
+        </g>
+        {/* Centered label: COMMERCIAL SPACE */}
         <text
-          x="165"
-          y="23"
-          fill="#D32F2F"
-          fontFamily="sans-serif"
-          fontSize="11.5"
-          fontWeight="bold"
+          x="942"
+          y="126"
           textAnchor="middle"
+          fill="#1A0709"
+          fontSize="11"
+          fontWeight="900"
+          fontFamily="sans-serif"
           letterSpacing="0.8"
         >
-          DTCP APPROVAL NO: 261/2025
+          COMMERCIAL SPACE
         </text>
+        {/* Bottom width: 31.6 */}
         <text
-          x="165"
-          y="37"
-          fill="#852718"
-          fontFamily="sans-serif"
-          fontSize="9.5"
-          fontWeight="bold"
+          x="942"
+          y="180"
           textAnchor="middle"
-          letterSpacing="0.5"
+          fill="#1A0709"
+          fontSize="11"
+          fontWeight="bold"
+          fontFamily="sans-serif"
         >
-          சக்திவேல்ஸ் அவென்யூ — சிறுவாணி மெயின் ரோடு (47 மனைகள்)
+          31.6
         </text>
       </g>
 
-      {/* 11. Amenities Bar */}
-      <g transform="translate(42, 775)">
+      {/* --- BOTTOM ROW: BLOCK A (PLOTS 47, 46, 45) --- */}
+      {renderPlot(47, 30, 240, 78, 98, "SOLD")}
+      {renderPlot(46, 30, 338, 78, 103)}
+      {renderPlot(45, 30, 441, 78, 104)}
+
+      {/* --- BOTTOM ROW: BLOCK B (PLOTS 44 TO 40 & WATER TANK) --- */}
+      {/* Splayed Top corners on Block B */}
+      {renderPlot(44, 142, 240, 78, 98)}
+      {renderPlot(43, 142, 338, 78, 103)}
+      {/* Water Tank */}
+      <g transform="translate(142, 441)">
+        <rect x="0" y="0" width="78" height="104" fill="#4DD0E1" stroke="#00838F" strokeWidth="1.2" rx="1.5" />
+        <text x="39" y="52" textAnchor="middle" fill="#006064" fontSize="8" fontWeight="bold" fontFamily="sans-serif">Water Tank</text>
+        <text x="39" y="66" textAnchor="middle" fill="#006064" fontSize="6.5" fontFamily="sans-serif">3.2 x 3.4</text>
+      </g>
+      {/* Right Column of Block B */}
+      {renderPlot(42, 220, 240, 85, 98)}
+      {renderPlot(41, 220, 338, 85, 103)}
+      {renderPlot(40, 220, 441, 85, 104)}
+
+      {/* --- BOTTOM ROW: BLOCK C (PLOTS 37 TO 34) --- */}
+      {renderPlot(37, 340, 240, 78, 98)}
+      {renderPlot(38, 340, 338, 78, 103)}
+      {renderPlot(39, 340, 441, 78, 104)}
+      {/* Right Column of Block C */}
+      {renderPlot(36, 418, 240, 84, 98, "SOLD")}
+      {renderPlot(35, 418, 338, 84, 103)}
+      {renderPlot(34, 418, 441, 84, 104)}
+
+      {/* --- BOTTOM ROW: BLOCK D (BOOKED BLOCK) --- */}
+      {renderPlot(25, 538, 240, 78, 98, "BOOKED")}
+      {renderPlot(26, 538, 338, 78, 103, "BOOKED")}
+      {renderPlot(24, 538, 441, 78, 104)}
+      {/* Right Column of Block D */}
+      {renderPlot(23, 616, 240, 84, 98, "BOOKED")}
+      {renderPlot(22, 616, 338, 84, 103, "BOOKED")}
+      {renderPlot(19, 616, 441, 84, 104)}
+
+      {/* --- BOTTOM ROW: BLOCK E (PLOTS 18 TO 13) --- */}
+      {renderPlot(18, 735, 240, 78, 98)}
+      {renderPlot(17, 735, 338, 78, 103)}
+      {renderPlot(21, 735, 441, 78, 104)}
+      {/* Right Column of Block E */}
+      {renderPlot(15, 813, 240, 85, 98, "SOLD")}
+      {renderPlot(14, 813, 338, 85, 103)}
+      {renderPlot(13, 813, 441, 85, 104)}
+
+      {/* --- BOTTOM ROW: BLOCK F (PLOTS 09, 10, 11, 12 - TOP TO BOTTOM MATCHING FLYER) --- */}
+      {renderPlot(9, 932, 240, 72, 75)}
+      {renderPlot(10, 932, 315, 72, 75)}
+      {renderPlot(11, 932, 390, 72, 75)}
+      {renderPlot(12, 932, 465, 72, 80)}
+
+      {/* COMMERCIAL SPACE 2 & 3 (East of Plots 09-12) - Matching Flyer Exactly */}
+      {/* Commercial Space 2 (Mid East: 89/1A3A1) */}
+      <g className="cursor-default">
+        <polygon
+          points="1004,240 1080,240 1107,390 1004,390"
+          fill="#EAE5CF"
+          stroke="#1A0709"
+          strokeWidth="1.3"
+        />
+        {/* Top dimension: 21.6 */}
         <text
-          x="0"
-          y="10"
-          fontFamily="sans-serif"
-          fontSize="9"
-          fill="#543D2B"
+          x="1038"
+          y="258"
+          textAnchor="middle"
+          fill="#1A0709"
+          fontSize="10"
           fontWeight="bold"
+          fontFamily="sans-serif"
         >
-          வசதிகள்: 30 அடி தார் சாலை • வணிக இட ஒதுக்கீடு • மேல்நிலை நீர்த்தேக்கத் தொட்டி • 100% தூய நிலத்தடி நீர் • DTCP 261/2025
+          21.6
         </text>
+        {/* Left vertical text: 89/1A3A1 */}
+        <g transform="translate(1022, 325) rotate(-90)">
+          <text x="0" y="0" textAnchor="middle" fill="#1A0709" fontSize="9.5" fontWeight="900" fontFamily="sans-serif">
+            89/1A3A1
+          </text>
+        </g>
+        {/* Centered label: COMMERCIAL SPACE */}
         <text
-          x="940"
-          y="10"
-          textAnchor="end"
+          x="1060"
+          y="320"
+          textAnchor="middle"
+          fill="#1A0709"
+          fontSize="8"
+          fontWeight="900"
           fontFamily="sans-serif"
-          fontSize="8.5"
-          fill="#888888"
-          fontWeight="bold"
+          letterSpacing="0.4"
         >
-          SHASHTIKA BUILDERS — ALL PLOTS TITLES 100% CLEAR WITH INDIVIDUAL REVENUE PATTA
+          COMMERCIAL SPACE
         </text>
       </g>
+
+      {/* Commercial Space 3 (Bottom East: 89/1A3B) */}
+      <g className="cursor-default">
+        <polygon
+          points="1004,390 1107,390 1135,545 1004,545"
+          fill="#EAE5CF"
+          stroke="#1A0709"
+          strokeWidth="1.3"
+        />
+        {/* Left vertical text: 89/1A3B */}
+        <g transform="translate(1022, 478) rotate(-90)">
+          <text x="0" y="0" textAnchor="middle" fill="#1A0709" fontSize="9.5" fontWeight="900" fontFamily="sans-serif">
+            89/1A3B
+          </text>
+        </g>
+        {/* Centered label: COMMERCIAL SPACE */}
+        <text
+          x="1075"
+          y="475"
+          textAnchor="middle"
+          fill="#1A0709"
+          fontSize="8"
+          fontWeight="900"
+          fontFamily="sans-serif"
+          letterSpacing="0.4"
+        >
+          COMMERCIAL SPACE
+        </text>
+      </g>
+
+      {/* ============================================================== */}
+      {/* 5. RED BOUNDARY DIMENSIONS (EXACT VALUES FROM FLYER)           */}
+      {/* ============================================================== */}
+      {/* Top dimensions: 64.6 and 94.3 */}
+      <text x="240" y="58" fill="#1A0709" fontFamily="sans-serif" fontSize="10.5" fontWeight="bold" textAnchor="middle">
+        64.6
+      </text>
+      <text x="740" y="58" fill="#1A0709" fontFamily="sans-serif" fontSize="10.5" fontWeight="bold" textAnchor="middle">
+        94.3
+      </text>
+
+      {/* Left dimensions: 28.2 and 24.6 */}
+      <g transform="translate(18, 135) rotate(-90)">
+        <text x="0" y="0" fill="#1A0709" fontFamily="sans-serif" fontSize="10" fontWeight="bold" textAnchor="middle">28.2</text>
+      </g>
+      <g transform="translate(18, 390) rotate(-90)">
+        <text x="0" y="0" fill="#1A0709" fontFamily="sans-serif" fontSize="10" fontWeight="bold" textAnchor="middle">24.6</text>
+      </g>
+
+      {/* Bottom dimensions: 58.4 and 114.5 */}
+      <text x="240" y="575" fill="#1A0709" fontFamily="sans-serif" fontSize="10.5" fontWeight="bold" textAnchor="middle">
+        58.4
+      </text>
+      <text x="740" y="575" fill="#1A0709" fontFamily="sans-serif" fontSize="10.5" fontWeight="bold" textAnchor="middle">
+        114.5
+      </text>
+
+      {/* 6. Classical Compass Rose (Bottom Right matching flyer) */}
+      <g transform="translate(1020, 620)" pointerEvents="none">
+        <circle cx="0" cy="0" r="16" fill="none" stroke="#1A0709" strokeWidth="1.2" />
+        {/* Oriented arrow pointing up/right */}
+        <polygon points="12,-16 0,-4 3,3" fill="#1A0709" />
+        <polygon points="-12,16 0,4 -3,-3" fill="#8D6E63" />
+        <text x="22" y="3" textAnchor="middle" fontFamily="sans-serif" fontSize="12" fontWeight="bold" fill="#1A0709">N</text>
+      </g>
+
     </svg>
   );
 }

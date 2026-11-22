@@ -7,12 +7,15 @@
 // ==========================================================================
 
 export const PROJECT_METADATA = {
-  name: "SHASHTIKA ANANYA PALMS & VISTAS",
+  id: "kambalampatti",
+  name: "Kambalapatti Village, Anaimalai Taluk, Coimbatore District",
+  shortName: "Kambalapatti",
   englishTitle: "LAYOUT PLAN SHOWING THE PROPOSED LAYOUT OF HOUSE SITES IN S.F.NO-209/1, 222/1A1 & 222/2A1B1 AT KAMBALAPATTI VILLAGE, ANAIMALAI TALUK, COIMBATORE DISTRICT.",
-  tamilTitle: "மனைப்பிரிவு வரைபடம் - கம்பளபட்டி கிராமம், ஆனைமலை வட்டம்",
+  tamilTitle: "மனைப்பிரிவு வரைபடம் - கம்பளபட்டி கிராமம், ஆனைமலை வட்டம், கோயம்புத்தூர் மாவட்டம்",
   location: "Kambalapatti Village, Anaimalai Taluk, Coimbatore District",
   sfNumbers: "S.F.NO-209/1, 222/1A1 & 222/2A1B1",
   approvalNo: "ம.வ / கோ.உ.தி.மு. எண் : 02/2025",
+  googleMapsUrl: "https://maps.google.com/?q=Kambalapatti,Anaimalai,Tamil+Nadu",
   totalPlots: 64,
   totalArea: "78,574 SQ.FT (1 ACRE 80 CENTS)",
   roads: {
@@ -30,20 +33,29 @@ export const PROJECT_METADATA = {
   locationHighlights: {
     title: "Kambalampatti Layout Highlights",
     subtitle: "Anaimalai Taluk Corridor, Coimbatore District",
-    image: "/Images/Isha_Yoga_Coimbatore.jpg",
-    imageCaption: "Near Isha Yoga Centre & Velliangiri Foothills",
+    image: "/Images/Kambalampatti_Realistic_Plots.jpg",
+    imageCaption: "Kambalampatti - 64 DTCP Approved Plots",
     tag: "LOCATION & AMENITIES",
     points: [
-      "Near Isha Yoga Centre & Velliangiri Foothills (Direct Scenic Route)",
+      "40 FT (12.00m) & 33 FT (10.00m) wide blacktop Panchayat tar roads",
       "15 minutes to Aliyar Dam & Pollachi Bus Terminal",
-      "20 minutes to Topslip & Anaimalai Tiger Reserve",
-      "12 minutes to Masaniamman Temple, Anaimalai",
-      "40 FT (12.00m) and 33 FT (10.00m) wide blacktop Panchayat tar roads",
       "Dedicated Children Play Park and Open Reserve (Public Purpose)",
-      "TANGEDCO 3-phase power transformer and street lighting",
-      "Copious sweet groundwater with individual borewell feasibility",
-      "100% DTCP Approved (No: 02/2025) with clear parent documents",
-      "Ready for immediate registration and individual patta transfer"
+      "100% DTCP Approved (No: 02/2025) with clear parent documents"
+    ],
+    amenitiesList: [
+      { icon: "🛣️", title: "40 FT & 33 FT Tar Roads", desc: "Engineered blacktop Panchayat tar roads" },
+      { icon: "🌳", title: "Children Park & Open Space", desc: "Dedicated public open space (பொது உபயோகம்)" },
+      { icon: "💧", title: "Sweet Natural Groundwater", desc: "Copious potable water & pleasant mountain air" },
+      { icon: "💡", title: "TANGEDCO Electricity", desc: "Dedicated power transformer & street lights" },
+      { icon: "🏛️", title: "Gated Entrance Arch", desc: "Grand entrance arch & secured layout boundary" },
+      { icon: "🧭", title: "100% Vastu Compliant", desc: "North and East facing residential house plots" }
+    ],
+    nearbyPlaces: [
+      { name: "Anaimalai Masaniamman Temple", time: "10 Mins", dist: "6.5 km" },
+      { name: "Aliyar Dam, Park & Canals", time: "15 Mins", dist: "11 km" },
+      { name: "Pollachi Bus Terminal & Railway Junction", time: "15 Mins", dist: "12 km" },
+      { name: "Topslip & Anamalai Tiger Reserve", time: "25 Mins", dist: "20 km" },
+      { name: "Reputed CBSE Schools & Colleges", time: "5-10 Mins", dist: "4 km" }
     ]
   }
 };

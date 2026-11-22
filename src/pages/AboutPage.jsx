@@ -1,189 +1,43 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 export default function AboutPage() {
-  // Support tap-to-flip for touch devices
-  const [flippedCards, setFlippedCards] = useState({});
-
-  const toggleFlip = (index) => {
-    setFlippedCards((prev) => ({
-      ...prev,
-      [index]: !prev[index],
-    }));
-  };
-
   const stages = [
     {
       num: '01',
       tag: 'LEGAL AUDIT',
-      title: '30-Year Title Search & Land Audit',
+      title: '30-Year Title Search',
       img: '/Images/Shashtika_Process_1_Title.jpg',
-      desc: 'Before purchasing land, our senior legal team audits 30+ years of parent deeds, Encumbrance Certificates (EC), and revenue records (Patta, Chitta, FMB) to ensure 100% dispute-free ownership.',
-      backTag: 'LEGAL CERTAINTY',
-      backTitle: 'WHAT WE VERIFY FOR YOU',
-      deliverables: [
-        '30+ Years Clean Encumbrance Certificate (EC)',
-        'Full Chain of Parent Deeds & Revenue Patta Audit',
-        'Official Field Survey & Boundary Verification',
-        'Zero Mortgages, Court Litigations or Disputes',
-      ],
+      desc: 'Rigorous 30+ years parent deed & EC audit for 100% dispute-free ownership.',
     },
     {
       num: '02',
-      tag: 'GOVERNMENT APPROVAL',
-      title: 'DTCP Sanction & Master Layout Design',
+      tag: 'APPROVAL',
+      title: 'DTCP Sanction & Design',
       img: '/Images/Shashtika_Process_2_DTCP.jpg',
-      desc: 'We design practical, Vastu-compliant layouts with wide roads, officially gift 10% land to the local Panchayat for children parks, and secure full DTCP approval before sales begin.',
-      backTag: 'TOWN PLANNING',
-      backTitle: 'OFFICIAL APPROVAL STANDARDS',
-      deliverables: [
-        'Official DTCP Approved Layout Number (e.g. 02/2025)',
-        'Wide 40ft & 33ft Main Roads + 23ft Cross Roads',
-        '10% Land Gifted to Panchayat for Children Park & Green Space',
-        'Pre-Approved Bank Loans up to 80% with Leading Banks',
-      ],
+      desc: 'Vastu-compliant layouts, 10% park gifting, and official DTCP approvals.',
     },
     {
       num: '03',
-      tag: 'CIVIL INFRASTRUCTURE',
-      title: 'Heavy-Duty Tar Roads & Rain Drainage',
+      tag: 'INFRASTRUCTURE',
+      title: 'Tar Roads & Drainage',
       img: '/Images/Shashtika_Process_3_Infra.jpg',
-      desc: 'We lay long-lasting black tar roads over a solid stone base and build underground stormwater drainage channels so rainwater flows away smoothly without waterlogging or road damage.',
-      backTag: 'ROAD & DRAIN SPECS',
-      backTitle: 'DURABLE INFRASTRUCTURE',
-      deliverables: [
-        'Durable Blacktop Tar Roads on Heavy Stone Base',
-        'Solid Concrete Road Curbs on Both Sides for Clean Edges',
-        'Underground Stormwater Drainage for Flood-Free Roads',
-        'Rainwater Harvesting Pits to Naturally Recharge Groundwater',
-      ],
+      desc: 'Heavy-duty blacktop tar avenues with underground stormwater drainage.',
     },
     {
       num: '04',
-      tag: 'ESSENTIAL UTILITIES',
-      title: 'Electricity, Sweet Water & Gated Security',
+      tag: 'UTILITIES',
+      title: 'Power, Water & Security',
       img: '/Images/Shashtika_Process_4_Arch.jpg',
-      desc: 'We install a dedicated TANGEDCO electricity transformer, bright automatic streetlights, arrange access to sweet drinking groundwater, and secure the layout with a grand arch and boundary fencing.',
-      backTag: 'SITE UTILITIES',
-      backTitle: 'ESSENTIAL SITE AMENITIES',
-      deliverables: [
-        'Dedicated TANGEDCO Electricity Transformer & Power Lines',
-        'Automatic Streetlights for Bright Night-Time Safety',
-        'Abundant Potable Sweet Groundwater for Household Use',
-        'Grand Entrance Arch, Secure Fencing & Avenue Trees',
-      ],
+      desc: 'Dedicated transformer, solar streetlights, sweet water, and entrance arch.',
     },
     {
       num: '05',
-      tag: 'PLOT HANDOVER',
-      title: 'Boundary Stones & Spot Registration',
+      tag: 'HANDOVER',
+      title: 'Demarcation & Patta',
       img: '/Images/Shashtika_Process_5_Handover.jpg',
-      desc: 'Every individual plot is demarcated with numbered concrete corner stones. We assist you with complete documentation, bank loan support, and hassle-free registration with individual Patta in your name.',
-      backTag: 'IMMEDIATE OWNERSHIP',
-      backTitle: 'LEGAL HANDOVER TO BUYER',
-      deliverables: [
-        'Numbered Concrete Boundary Stones on All 4 Corners',
-        'Clear Sale Deed & Complete Parent Document Copies',
-        'Hassle-Free Spot Registration at Sub-Registrar Office',
-        'Individual Patta Transfer Support • 100% Ready for Construction',
-      ],
+      desc: 'Numbered corner stones, spot registration, and individual Patta transfer.',
     },
   ];
-
-  const openWhatsAppEnquiry = (stageTitle) => {
-    const text = encodeURIComponent(
-      `Hello SHASHTIKA Developers,\n\nI am interested in learning more about your development process stage: "${stageTitle}". Please share more details and layout documentation.`
-    );
-    window.open(`https://wa.me/919363599754?text=${text}`, '_blank');
-  };
-
-  const renderStageCard = (stage, idx) => {
-    const isFlipped = flippedCards[idx];
-    return (
-      <div
-        key={stage.num}
-        className={`flip-card cursor-pointer group ${isFlipped ? 'flipped' : ''}`}
-        onClick={() => toggleFlip(idx)}
-      >
-        <div className="flip-card-inner">
-          {/* Front Side */}
-          <div className="flip-card-front bg-[#FAF5EB] border-1.5 border-gold-border/80 rounded-xl overflow-hidden shadow-md flex flex-col justify-between hover:border-gold-primary transition-all duration-300">
-            <div>
-              <div className="relative h-32 sm:h-36 overflow-hidden bg-espresso-950">
-                <img
-                  src={stage.img}
-                  alt={stage.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded bg-espresso-950/90 backdrop-blur-md border border-gold-primary text-gold-light font-mono font-bold text-[10.5px] flex items-center gap-1 shadow-md">
-                  <span className="w-1.5 h-1.5 rounded-full bg-gold-primary animate-pulse" />
-                  STAGE {stage.num}
-                </span>
-              </div>
-              <div className="p-3.5 sm:p-4">
-                <span className="font-mono text-[9.5px] font-bold tracking-[1.2px] text-gold-dark uppercase block mb-1">
-                  {stage.tag}
-                </span>
-                <h3 className="font-heading font-extrabold text-sm sm:text-base text-espresso-950 mb-1.5 leading-snug">
-                  {stage.title}
-                </h3>
-                <p className="font-body text-[11px] sm:text-xs text-espresso-800 leading-relaxed">
-                  {stage.desc}
-                </p>
-              </div>
-            </div>
-
-            <div className="p-3.5 sm:p-4 pt-0">
-              <div className="inline-flex items-center justify-between font-mono text-[10px] font-bold text-gold-dark border-t border-gold-border/50 pt-2 w-full group-hover:text-gold-primary transition-colors">
-                <span>HOVER / TAP TO REVEAL KEY DELIVERABLES</span>
-                <span className="text-xs">↺</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Back Side */}
-          <div className="flip-card-back bg-gradient-to-br from-[#1A0709] via-[#2D0E12] to-[#1A0709] text-cream p-3.5 sm:p-4 rounded-xl border-1.5 border-gold-primary shadow-2xl flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-1.5 mb-2 border-b border-gold-primary/30">
-                <span className="font-heading text-[11px] font-bold text-gold-light bg-gold-primary/20 px-2 py-0.5 rounded border border-gold-primary/50">
-                  STAGE {stage.num}
-                </span>
-                <span className="font-mono text-[9px] text-gold-antique uppercase tracking-wider font-semibold">
-                  {stage.backTag}
-                </span>
-              </div>
-
-              <h4 className="font-heading font-extrabold text-xs sm:text-sm text-cream mb-2 tracking-wide">
-                {stage.backTitle}
-              </h4>
-
-              <ul className="space-y-1.5 font-mono text-[10.5px] sm:text-[11px] text-cream/95">
-                {stage.deliverables.map((item, dIdx) => (
-                  <li key={dIdx} className="flex items-start gap-1.5 bg-[#2D0E12]/80 p-1 rounded border border-gold-primary/20">
-                    <span className="text-gold-primary font-bold text-xs leading-none mt-0.5">✓</span>
-                    <span className="leading-snug">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                openWhatsAppEnquiry(stage.title);
-              }}
-              className="w-full mt-2.5 py-1.5 px-3 rounded bg-gold-primary text-espresso-950 font-mono text-[11px] font-extrabold tracking-wider hover:bg-gold-light transition-all text-center cursor-pointer shadow-md active:scale-[0.98] flex items-center justify-center gap-1.5"
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" className="shrink-0">
-                <path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" />
-              </svg>
-              <span>ENQUIRE STAGE {stage.num} ON WHATSAPP →</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  };
 
   return (
     <div className="about-page-container min-h-screen bg-[#F8F3EA] text-espresso-900 pb-10">
@@ -218,7 +72,7 @@ export default function AboutPage() {
           </div>
 
           <h1 className="about-hero-title">
-            <span className="gold-glow-letters">EST. 1999 • 25+ YEARS OF TRUST</span>
+            <span className="gold-glow-letters">25+ YEARS OF TRUST</span>
           </h1>
 
           <p className="font-body text-xs sm:text-sm lg:text-base text-[#D4C3A3] max-w-xl mx-auto leading-relaxed">
@@ -227,7 +81,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 2. OUR STORY & 25+ YEAR PROVENANCE (EST. 1999) */}
+      {/* 2. OUR STORY & 25+ YEAR PROVENANCE */}
       <section id="our-story-section" className="py-8 sm:py-12 bg-[#FFFDF8] border-b border-gold-border/60 relative overflow-hidden">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
@@ -238,10 +92,10 @@ export default function AboutPage() {
               <div className="relative border-2 border-gold-primary/80 p-2 sm:p-2.5 bg-[#FAF5EC] rounded-2xl shadow-xl overflow-hidden flex flex-col">
                 <img
                   src="/Images/Shashtika_Heritage_Story.jpg"
-                  alt="25+ Years SHASHTIKA Architectural Heritage (Est. 1999)"
+                  alt="25+ Years SHASHTIKA Architectural Heritage"
                   className="w-full h-[220px] sm:h-[300px] lg:h-[320px] object-cover rounded-xl border border-gold-border/60 group-hover:scale-[1.02] transition-transform duration-500"
                 />
-                <div className="story-heritage-badge relative mt-2.5 sm:mt-0 sm:absolute sm:bottom-5 sm:left-5 sm:right-5 bg-white sm:bg-white/95 backdrop-blur-md p-3 rounded-lg border-2 border-gold-primary text-[#1A0709] shadow-xl">
+                <div className="story-heritage-badge mt-2.5 sm:mt-3 bg-white p-3 sm:p-3.5 rounded-xl border border-gold-primary/60 text-[#1A0709] shadow-xs">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <span className="font-mono text-[9px] text-[#99793B] uppercase tracking-widest block font-bold">
@@ -251,8 +105,8 @@ export default function AboutPage() {
                         KAMBALAMPATTI, SIRUVANI &amp; KOVILPALAYAM
                       </span>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded bg-[#1A0709] border border-gold-primary/50 text-gold-light font-mono text-[9.5px] font-bold flex-shrink-0 shadow-xs">
-                      EST. 1999
+                    <span className="px-2.5 py-1 rounded bg-[#1A0709] border border-gold-primary/50 text-gold-light font-mono text-[9.5px] font-bold flex-shrink-0 shadow-xs">
+                      1999 STARTED
                     </span>
                   </div>
                 </div>
@@ -330,13 +184,13 @@ export default function AboutPage() {
         </div>
 
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 relative z-10">
-          <div className="text-center max-w-2xl mx-auto mb-7">
+          <div className="text-center max-w-2xl mx-auto mb-6">
             <span className="architectural-tag">CORE ARCHITECTURAL PILLARS</span>
             <h2 className="font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl text-[#1A0709] mt-1.5 mb-2 tracking-wide">
               OUR CORE VALUES
             </h2>
             <p className="font-body text-xs sm:text-sm text-[#3D141A] leading-relaxed">
-              The fundamental architectural, engineering, and legal benchmarks that guide every SHASHTIKA township development across Tamil Nadu.
+              The architectural, engineering, and legal benchmarks guiding every SHASHTIKA township.
             </p>
           </div>
 
@@ -402,29 +256,19 @@ export default function AboutPage() {
                   <h3 className="font-heading font-extrabold text-base sm:text-lg text-[#1A0709] tracking-wide mb-1.5">
                     CLEAR TITLE GUARANTEE
                   </h3>
-                  <p className="font-body text-[11px] sm:text-xs text-[#3D141A] leading-relaxed mb-2.5">
-                    100% legal verification, comprehensive parent document title searches, and official DTCP &amp; RERA approvals in hand prior to layout release.
+                  <p className="font-body text-[11px] sm:text-xs text-[#3D141A] leading-relaxed mb-3">
+                    100% legal verification, comprehensive 30-year parent document searches, and official DTCP &amp; RERA approvals in hand prior to layout release.
                   </p>
 
-                  {/* Technical Benchmark Tray */}
-                  <div className="core-value-spec-box">
-                    <div className="core-value-spec-line">
-                      <span className="text-gold-primary font-bold">✓</span>
-                      <span>30-Year Parent Deed &amp; EC History Audit</span>
-                    </div>
-                    <div className="core-value-spec-line">
-                      <span className="text-gold-primary font-bold">✓</span>
-                      <span>DTCP / RERA Sanctioned Boundary Markers</span>
-                    </div>
-                    <div className="core-value-spec-line">
-                      <span className="text-gold-primary font-bold">✓</span>
-                      <span>Zero Encumbrance Title Warranty</span>
-                    </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="px-2 py-0.5 rounded bg-white/80 border border-gold-border/70 text-[#1A0709] font-mono text-[10px] font-medium">30-Yr Deed Audit</span>
+                    <span className="px-2 py-0.5 rounded bg-white/80 border border-gold-border/70 text-[#1A0709] font-mono text-[10px] font-medium">DTCP / RERA</span>
+                    <span className="px-2 py-0.5 rounded bg-white/80 border border-gold-border/70 text-[#1A0709] font-mono text-[10px] font-medium">Zero Encumbrance</span>
                   </div>
                 </div>
 
                 {/* Animated Gold Ruler Accent */}
-                <div className="core-value-ruler" />
+                <div className="core-value-ruler mt-3" />
               </div>
             </div>
 
@@ -491,29 +335,19 @@ export default function AboutPage() {
                   <h3 className="font-heading font-extrabold text-base sm:text-lg text-[#1A0709] tracking-wide mb-1.5">
                     ENGINEERED ROADS
                   </h3>
-                  <p className="font-body text-[11px] sm:text-xs text-[#3D141A] leading-relaxed mb-2.5">
+                  <p className="font-body text-[11px] sm:text-xs text-[#3D141A] leading-relaxed mb-3">
                     Wide multi-layered asphalt avenues, pre-cast concrete kerbstone drainage conduits, and heavy-duty street foundations designed for decades.
                   </p>
 
-                  {/* Technical Benchmark Tray */}
-                  <div className="core-value-spec-box">
-                    <div className="core-value-spec-line">
-                      <span className="text-gold-primary font-bold">✓</span>
-                      <span>40FT &amp; 30FT Heavy Tar Asphalt Avenues</span>
-                    </div>
-                    <div className="core-value-spec-line">
-                      <span className="text-gold-primary font-bold">✓</span>
-                      <span>Underground Stormwater Drainage Network</span>
-                    </div>
-                    <div className="core-value-spec-line">
-                      <span className="text-gold-primary font-bold">✓</span>
-                      <span>Automatic Solar Luminaire Street Lights</span>
-                    </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="px-2 py-0.5 rounded bg-white/80 border border-gold-border/70 text-[#1A0709] font-mono text-[10px] font-medium">40FT &amp; 30FT Roads</span>
+                    <span className="px-2 py-0.5 rounded bg-white/80 border border-gold-border/70 text-[#1A0709] font-mono text-[10px] font-medium">Stormwater Network</span>
+                    <span className="px-2 py-0.5 rounded bg-white/80 border border-gold-border/70 text-[#1A0709] font-mono text-[10px] font-medium">Solar Streetlights</span>
                   </div>
                 </div>
 
                 {/* Animated Gold Ruler Accent */}
-                <div className="core-value-ruler" />
+                <div className="core-value-ruler mt-3" />
               </div>
             </div>
 
@@ -576,62 +410,70 @@ export default function AboutPage() {
                   <h3 className="font-heading font-extrabold text-base sm:text-lg text-[#1A0709] tracking-wide mb-1.5">
                     LEGACY APPRECIATION
                   </h3>
-                  <p className="font-body text-[11px] sm:text-xs text-[#3D141A] leading-relaxed mb-2.5">
+                  <p className="font-body text-[11px] sm:text-xs text-[#3D141A] leading-relaxed mb-3">
                     Strategic parcel acquisition strictly along high-growth industrial belts, national highways, and future residential expansion zones in Tamil Nadu.
                   </p>
 
-                  {/* Technical Benchmark Tray */}
-                  <div className="core-value-spec-box">
-                    <div className="core-value-spec-line">
-                      <span className="text-gold-primary font-bold">✓</span>
-                      <span>Strategic Highway &amp; AIIMS Corridor Belts</span>
-                    </div>
-                    <div className="core-value-spec-line">
-                      <span className="text-gold-primary font-bold">✓</span>
-                      <span>High Compounding Land Value Growth Index</span>
-                    </div>
-                    <div className="core-value-spec-line">
-                      <span className="text-gold-primary font-bold">✓</span>
-                      <span>Immediate Deed Registration &amp; Possession</span>
-                    </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="px-2 py-0.5 rounded bg-white/80 border border-gold-border/70 text-[#1A0709] font-mono text-[10px] font-medium">Highway Corridors</span>
+                    <span className="px-2 py-0.5 rounded bg-white/80 border border-gold-border/70 text-[#1A0709] font-mono text-[10px] font-medium">High ROI Growth</span>
+                    <span className="px-2 py-0.5 rounded bg-white/80 border border-gold-border/70 text-[#1A0709] font-mono text-[10px] font-medium">Spot Registration</span>
                   </div>
                 </div>
 
                 {/* Animated Gold Ruler Accent */}
-                <div className="core-value-ruler" />
+                <div className="core-value-ruler mt-3" />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. 5-STAGE DEVELOPMENT PROCESS (INTERACTIVE 3D FLIP CARDS) */}
+      {/* 4. 5-STAGE DEVELOPMENT PROCESS */}
       <section id="process-section" className="py-8 sm:py-12 bg-[#FFFDF8] border-b border-gold-border/60">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-7">
+          <div className="text-center max-w-2xl mx-auto mb-6">
             <span className="architectural-tag">ENGINEERING PRECISION</span>
             <h2 className="font-heading font-extrabold text-xl sm:text-2xl lg:text-3xl text-espresso-950 mt-1.5 mb-2">
               OUR 5-STAGE DEVELOPMENT PROCESS
             </h2>
             <p className="font-body text-xs sm:text-sm text-espresso-700 leading-relaxed">
-              How SHASHTIKA transforms raw acreage into legal, fully-engineered, high-appreciation gated plot communities across Tamil Nadu — honest, verified, and transparent at every step.
+              From raw land to verified, fully-engineered residential communities in 5 transparent stages.
             </p>
           </div>
 
-          {/* 5-Stage Development Process (2 - 2 - 1 Cards Format) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-[1040px] mx-auto">
-            {/* Row 1: 2 Cards (Stage 01 & 02) */}
-            {stages.slice(0, 2).map((stage, idx) => renderStageCard(stage, idx))}
-
-            {/* Row 2: 2 Cards (Stage 03 & 04) */}
-            {stages.slice(2, 4).map((stage, idx) => renderStageCard(stage, idx + 2))}
-
-            {/* Row 3: 1 Card Centered (Stage 05) */}
-            <div className="md:col-span-2 flex justify-center">
-              <div className="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(50%-1rem)]">
-                {renderStageCard(stages[4], 4)}
+          {/* 5-Stage Modern Compact Grid */}
+          <div className="process-stages-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4 max-w-[1280px] mx-auto">
+            {stages.map((stage) => (
+              <div
+                key={stage.num}
+                className="stage-process-card bg-[#FAF5EB] border border-gold-border/70 rounded-xl overflow-hidden shadow-xs hover:border-gold-primary hover:shadow-md transition-all duration-300 flex flex-col group"
+              >
+                <div className="relative h-28 sm:h-32 overflow-hidden bg-espresso-950">
+                  <img
+                    src={stage.img}
+                    alt={stage.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-espresso-950/90 backdrop-blur-md border border-gold-primary text-gold-light font-mono font-bold text-[9.5px] flex items-center gap-1 shadow-xs">
+                    STAGE {stage.num}
+                  </span>
+                </div>
+                <div className="p-3 sm:p-3.5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="font-mono text-[9px] font-bold tracking-[1.2px] text-gold-dark uppercase block mb-1">
+                      {stage.tag}
+                    </span>
+                    <h3 className="font-heading font-extrabold text-xs sm:text-[13px] text-espresso-950 mb-1 leading-snug">
+                      {stage.title}
+                    </h3>
+                    <p className="font-body text-[11px] text-espresso-800 leading-relaxed">
+                      {stage.desc}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
+            ))}
           </div>
 
           {/* CTA Banner */}

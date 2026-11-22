@@ -68,6 +68,7 @@ export default function PlotsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPlot, setSelectedPlot] = useState(null);
   const [zoomLevel, setZoomLevel] = useState(1);
+  const [sidebarTab, setSidebarTab] = useState('places');
 
   // Sync with Admin Portal changes
   useEffect(() => {
@@ -111,14 +112,29 @@ export default function PlotsPage() {
   const filteredPlots = useMemo(() => {
     return activePlots.filter((p) => {
       const matchesFilter = tableFilter === 'ALL' || p.status === tableFilter;
-      const query = searchQuery.toLowerCase().trim();
+      const rawQuery = searchQuery.trim();
+      if (!rawQuery) return matchesFilter;
+
+      const queryLower = rawQuery.toLowerCase();
+      // Specific plot number matching (e.g. "19", "plot 19", "p19", "#19", "05", "5")
+      const plotNumMatch = rawQuery.match(/^(?:plot\s*|p\s*|#\s*)?(\d+)$/i);
+      if (plotNumMatch) {
+        const targetNum = parseInt(plotNumMatch[1], 10);
+        const maxPlotNum = activePlots.reduce((max, item) => Math.max(max, item.number), 0);
+        if (targetNum >= 1 && targetNum <= maxPlotNum) {
+          return matchesFilter && p.number === targetNum;
+        }
+      }
+
       const matchesSearch =
-        !query ||
-        String(p.number).includes(query) ||
-        p.facing.toLowerCase().includes(query) ||
-        p.road.toLowerCase().includes(query) ||
-        String(p.sqft).includes(query) ||
-        String(p.cent).includes(query);
+        String(p.number) === queryLower ||
+        String(p.number).padStart(2, '0') === queryLower ||
+        p.facing.toLowerCase().includes(queryLower) ||
+        p.road.toLowerCase().includes(queryLower) ||
+        p.status.toLowerCase().includes(queryLower) ||
+        String(p.sqft).includes(queryLower) ||
+        String(p.cent).includes(queryLower);
+
       return matchesFilter && matchesSearch;
     });
   }, [activePlots, tableFilter, searchQuery]);
@@ -158,68 +174,69 @@ export default function PlotsPage() {
   };
 
   // Accurate SVG coordinate mapper for all 64 plots matching the blueprint layout
+  // Expanded medium-sized plots filling layout boundary edge-to-edge
   const getPlotCoordinates = (num) => {
-    // Canvas: viewBox 0 0 1180 840
-    // Central 10.00m Avenue: x = 445..500 (width 55)
-    // Left blocks width: 345 (x = 100..445)
-    // Right blocks width: 315 (x = 500..815)
+    // Canvas: viewBox 0 0 1180 810
+    // Central 10.00m Avenue: x = 525..585 (width 60)
+    // Left blocks width: 440 (x = 85..525)
+    // Right blocks width: 408 (x = 585..993)
 
     // Block 1: Top-Left (Plots 13..07 top row, 14..20 bottom row)
     if (num >= 7 && num <= 13) {
       const idx = 13 - num; // 13 is 0, 7 is 6
-      return { x: 100 + idx * 49.28, y: 205, w: 48, h: 62 };
+      return { x: 85 + idx * 62.857, y: 190, w: 62.86, h: 75 };
     }
     if (num >= 14 && num <= 20) {
       const idx = num - 14; // 14 is 0, 20 is 6
-      return { x: 100 + idx * 49.28, y: 268, w: 48, h: 62 };
+      return { x: 85 + idx * 62.857, y: 265, w: 62.86, h: 75 };
     }
 
     // Block 2: Top-Right (Plots 06..01 top row, 21..26 bottom row)
     if (num >= 1 && num <= 6) {
       const idx = 6 - num; // 6 is 0, 1 is 5
-      return { x: 500 + idx * 52.5, y: 205, w: 51.5, h: 62 };
+      return { x: 585 + idx * 68, y: 190, w: 68, h: 75 };
     }
     if (num >= 21 && num <= 26) {
       const idx = num - 21; // 21 is 0, 26 is 5
-      return { x: 500 + idx * 52.5, y: 268, w: 51.5, h: 62 };
+      return { x: 585 + idx * 68, y: 265, w: 68, h: 75 };
     }
 
     // Block 3: Middle-Left (Plots 39..33 top row, 40..46 bottom row)
     if (num >= 33 && num <= 39) {
       const idx = 39 - num; // 39 is 0, 33 is 6
-      return { x: 100 + idx * 49.28, y: 370, w: 48, h: 64 };
+      return { x: 85 + idx * 62.857, y: 384, w: 62.86, h: 76 };
     }
     if (num >= 40 && num <= 46) {
       const idx = num - 40; // 40 is 0, 46 is 6
-      return { x: 100 + idx * 49.28, y: 435, w: 48, h: 64 };
+      return { x: 85 + idx * 62.857, y: 460, w: 62.86, h: 76 };
     }
 
     // Block 4: Middle-Right (Plots 32..27 top row, 47..51 bottom row + Park/EB)
     if (num >= 27 && num <= 32) {
       const idx = 32 - num; // 32 is 0, 27 is 5
-      return { x: 500 + idx * 52.5, y: 370, w: 51.5, h: 64 };
+      return { x: 585 + idx * 68, y: 384, w: 68, h: 76 };
     }
     if (num >= 47 && num <= 51) {
       const idx = num - 47; // 47 is 0, 51 is 4
-      return { x: 500 + idx * 46, y: 435, w: 45, h: 64 };
+      return { x: 585 + idx * 60, y: 460, w: 60, h: 76 };
     }
 
     // Block 5: Bottom-Left (Plots 64..58 single deep row)
     if (num >= 58 && num <= 64) {
       if (num === 64) {
-        return { x: 88, y: 550, w: 60, h: 96 };
+        return { x: 75, y: 586, w: 75, h: 114 };
       }
       const idx = 63 - num; // 63 is 0, 58 is 5
-      return { x: 149 + idx * 49.33, y: 550, w: 48, h: 96 };
+      return { x: 150 + idx * 62.5, y: 586, w: 62.5, h: 114 };
     }
 
     // Block 6: Bottom-Right (Plots 57..52 single deep row)
     if (num >= 52 && num <= 57) {
       const idx = 57 - num; // 57 is 0, 52 is 5
-      return { x: 500 + idx * 52.5, y: 550, w: 51.5, h: 96 };
+      return { x: 585 + idx * 68, y: 586, w: 68, h: 114 };
     }
 
-    return { x: 0, y: 0, w: 48, h: 48 };
+    return { x: 0, y: 0, w: 60, h: 60 };
   };
 
   const getStatusColor = (status) => {
@@ -261,81 +278,96 @@ export default function PlotsPage() {
 
   const renderPlotTable = (title, plots, rangeSubtitle) => {
     return (
-      <div className="plots-single-table-card border border-gold-border/40 rounded-lg bg-white shadow-xs flex flex-col overflow-hidden">
+      <div className="plots-single-table-card border border-gold-border/40 rounded-xl bg-white shadow-xs flex flex-col overflow-hidden">
         {/* Compact Table Section Header */}
-        <div className="bg-espresso-950 text-gold-light py-1.5 px-2 border-b border-gold-border/40 flex items-center justify-between">
+        <div className="bg-espresso-950 text-gold-light py-2 px-2.5 border-b border-gold-border/40 flex items-center justify-between">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-gold-primary flex-shrink-0"></span>
-            <span className="font-heading font-bold text-[10px] sm:text-xs tracking-wider text-gold-light uppercase truncate">
+            <span className="w-2 h-2 rounded-full bg-gold-primary flex-shrink-0" />
+            <span className="font-mono font-bold text-[11px] sm:text-xs tracking-wider text-gold-light uppercase truncate">
               {title}
             </span>
           </div>
-          <span className="text-[8px] sm:text-[9px] font-sans font-semibold text-gold-antique bg-espresso-900 px-1 py-0.2 rounded border border-gold-border/30 flex-shrink-0">
-            {plots.length} {plots.length === 1 ? 'Plot' : 'Plots'}
+          <span className="text-[9px] font-mono font-bold text-espresso-950 bg-gold-primary px-1.5 py-0.5 rounded flex-shrink-0">
+            {plots.length} PLOTS
           </span>
         </div>
 
-        {/* Table Content - Single Header & Guaranteed 100% Fit */}
-        <div className="w-full overflow-hidden">
+        {/* Table Content - Fixed Layout & Pixel-Perfect Row Heights */}
+        <div className="w-full overflow-x-auto">
           <table className="w-full text-left border-collapse table-fixed font-sans">
             <colgroup>
               <col style={{ width: '18%' }} />
-              <col style={{ width: '26%' }} />
-              <col style={{ width: '15%' }} />
+              <col style={{ width: '23%' }} />
+              <col style={{ width: '14%' }} />
               <col style={{ width: '17%' }} />
-              <col style={{ width: '24%' }} />
+              <col style={{ width: '28%' }} />
             </colgroup>
-            <thead className="bg-espresso-900 text-gold-light tracking-tight uppercase">
-              <tr className="border-b border-espresso-800">
-                <th className="py-1 px-0.5 text-center text-[8.5px] sm:text-[11px] font-bold border-r border-espresso-800">
+            <thead className="bg-espresso-900 text-gold-light uppercase font-mono text-[9px] sm:text-[10px] tracking-tight">
+              <tr className="h-[28px] border-b border-espresso-800">
+                <th className="py-1 px-1 text-center font-bold border-r border-espresso-800/80">
                   PLOT
                 </th>
-                <th className="py-1 px-1 text-right text-[8.5px] sm:text-[11px] font-bold border-r border-espresso-800">
+                <th className="py-1 pr-2 text-right font-bold border-r border-espresso-800/80">
                   SQ.FT
                 </th>
-                <th className="py-1 px-0.5 text-center text-[8.5px] sm:text-[11px] font-bold border-r border-espresso-800">
+                <th className="py-1 px-1 text-center font-bold border-r border-espresso-800/80">
                   CENT
                 </th>
-                <th className="py-1 px-0.5 text-center text-[8.5px] sm:text-[11px] font-bold border-r border-espresso-800">
+                <th className="py-1 px-1 text-center font-bold border-r border-espresso-800/80">
                   EXT
                 </th>
-                <th className="py-1 px-0.5 text-center text-[8.5px] sm:text-[11px] font-bold">
+                <th className="py-1 px-1 text-center font-bold">
                   STATUS
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gold-border/20 text-espresso-900">
-              {plots.map((plot) => {
+            <tbody className="divide-y divide-gold-border/20 text-espresso-900 font-mono text-[10px] sm:text-xs">
+              {plots.map((plot, idx) => {
                 const badge = getStatusColor(plot.status);
                 const isSelected = selectedPlot?.number === plot.number;
                 return (
                   <tr
                     key={plot.number}
                     onClick={() => setSelectedPlot(plot)}
-                    className={`transition-colors cursor-pointer hover:bg-gold-primary/15 ${
-                      isSelected ? 'bg-gold-primary/25 font-bold' : ''
+                    className={`h-[29px] max-h-[29px] transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-gold-primary/30 font-bold'
+                        : idx % 2 === 1
+                        ? 'bg-[#FAF8F4] hover:bg-gold-primary/15'
+                        : 'bg-white hover:bg-gold-primary/15'
                     }`}
                   >
-                    <td className="py-1 px-0.5 font-bold text-[9.5px] sm:text-xs text-espresso-950 border-r border-gold-border/20 text-center truncate">
-                      <span className="inline-flex items-center gap-1 justify-center">
+                    {/* PLOT NUMBER (Zero padded, perfectly centered with dot) */}
+                    <td className="py-1 px-1 font-bold text-espresso-950 border-r border-gold-border/25 text-center truncate">
+                      <span className="inline-flex items-center gap-1.5 justify-center">
                         <span
                           className="w-1.5 h-1.5 rounded-full flex-shrink-0"
                           style={{ backgroundColor: badge.fill }}
                         />
-                        {plot.number}
+                        <span>{String(plot.number).padStart(2, '0')}</span>
                       </span>
                     </td>
-                    <td className="py-1 px-1 font-semibold text-[9px] sm:text-xs text-espresso-900 text-right border-r border-gold-border/20 truncate">
+
+                    {/* SQ.FT (Right-aligned, tabular numbers, aligned with header) */}
+                    <td className="py-1 pr-2 font-semibold text-espresso-900 text-right border-r border-gold-border/25 tabular-nums truncate">
                       {plot.sqft.toLocaleString()}
                     </td>
-                    <td className="py-1 px-0.5 font-medium text-[9px] sm:text-xs text-espresso-800 text-center border-r border-gold-border/20 truncate">
+
+                    {/* CENT (Centered) */}
+                    <td className="py-1 px-1 font-medium text-espresso-800 text-center border-r border-gold-border/25 tabular-nums truncate">
                       {plot.cent}
                     </td>
-                    <td className="py-1 px-0.5 font-medium text-[8.5px] sm:text-xs text-espresso-700 text-center border-r border-gold-border/20 truncate">
+
+                    {/* EXT SQ.FT (Centered) */}
+                    <td className="py-1 px-1 font-medium text-espresso-700 text-center border-r border-gold-border/25 tabular-nums truncate">
                       {plot.remSqft}
                     </td>
-                    <td className="py-1 px-0.5 text-center">
-                      <span className={`inline-block w-full text-center py-0.5 rounded text-[7.5px] sm:text-[10px] font-bold tracking-tight uppercase leading-none truncate ${badge.badgeClass}`}>
+
+                    {/* STATUS BADGE (Neat, uniformly sized and centered) */}
+                    <td className="py-1 px-1 text-center">
+                      <span
+                        className={`inline-flex items-center justify-center w-full max-w-[82px] mx-auto py-0.5 px-1 rounded text-[8px] sm:text-[9.5px] font-mono font-bold tracking-tight uppercase leading-none truncate ${badge.badgeClass}`}
+                      >
                         <span className="hidden sm:inline">{plot.status}</span>
                         <span className="sm:hidden">
                           {plot.status === 'AVAILABLE' ? 'AVAIL' : plot.status === 'PRE-BOOKED' ? 'BOOK' : 'SOLD'}
@@ -347,7 +379,7 @@ export default function PlotsPage() {
               })}
               {plots.length === 0 && (
                 <tr>
-                  <td colSpan="5" className="py-4 text-center text-espresso-600 text-[9px] font-sans">
+                  <td colSpan="5" className="py-4 text-center text-espresso-600 text-xs font-sans">
                     No plots found
                   </td>
                 </tr>
@@ -408,132 +440,89 @@ export default function PlotsPage() {
       </section>
 
       {/* 2. MAIN LAYOUT CONTAINER */}
-      <div id="plot-masterplan-card" className="max-w-[1320px] mx-auto px-4 sm:px-8 mt-10">
+      <div id="plot-masterplan-card" className="max-w-[1320px] mx-auto px-4 sm:px-8 mt-5 sm:mt-7">
         
-        {/* Location Switcher Buttons */}
-        <div className="location-switcher-wrapper mb-8">
-          <div className="text-center mb-3">
-            <span className="architectural-tag centered">— SELECT DTCP LAYOUT LOCATION —</span>
-            <h2 className="font-heading font-extrabold text-xl sm:text-2xl text-espresso-950 mt-1">
-              CHOOSE RESIDENTIAL MASTER PLAN
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-4xl mx-auto p-2.5 bg-white border-2 border-gold-primary rounded-2xl shadow-[0_8px_25px_rgba(26,7,9,0.08)]">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveLocation('kambalampatti');
-                setSelectedPlot(null);
-                setTableFilter('ALL');
-                setSelectedFilter('ALL');
-              }}
-              className={`w-full py-3 px-4 rounded-xl transition-all duration-300 flex items-center justify-between sm:justify-center gap-2.5 cursor-pointer ${
-                activeLocation === 'kambalampatti'
-                  ? 'bg-[#1A0709] text-white shadow-md border-2 border-[#1A0709]'
-                  : 'bg-transparent text-[#1A0709] hover:bg-[#FAF7F2] border border-transparent'
-              }`}
-            >
-              <span className="font-heading font-extrabold text-xs sm:text-sm tracking-wide">
-                KAMBALAMPATTI
-              </span>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-black uppercase ${
-                activeLocation === 'kambalampatti' ? 'bg-gold-primary text-espresso-950' : 'bg-[#FAF7F2] text-[#1A0709] border border-gold-border/60'
-              }`}>
-                64 PLOTS
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveLocation('kovilpalayam');
-                setSelectedPlot(null);
-                setTableFilter('ALL');
-                setSelectedFilter('ALL');
-              }}
-              className={`w-full py-3 px-4 rounded-xl transition-all duration-300 flex items-center justify-between sm:justify-center gap-2.5 cursor-pointer ${
-                activeLocation === 'kovilpalayam'
-                  ? 'bg-[#1A0709] text-white shadow-md border-2 border-[#1A0709]'
-                  : 'bg-transparent text-[#1A0709] hover:bg-[#FAF7F2] border border-transparent'
-              }`}
-            >
-              <span className="font-heading font-extrabold text-xs sm:text-sm tracking-wide">
-                KOVILPALAYAM
-              </span>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-black uppercase ${
-                activeLocation === 'kovilpalayam' ? 'bg-gold-primary text-espresso-950' : 'bg-[#FAF7F2] text-[#1A0709] border border-gold-border/60'
-              }`}>
-                32 PLOTS
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveLocation('siruvani');
-                setSelectedPlot(null);
-                setTableFilter('ALL');
-                setSelectedFilter('ALL');
-              }}
-              className={`w-full py-3 px-4 rounded-xl transition-all duration-300 flex items-center justify-between sm:justify-center gap-2.5 cursor-pointer ${
-                activeLocation === 'siruvani'
-                  ? 'bg-[#1A0709] text-white shadow-md border-2 border-[#1A0709]'
-                  : 'bg-transparent text-[#1A0709] hover:bg-[#FAF7F2] border border-transparent'
-              }`}
-            >
-              <span className="font-heading font-extrabold text-xs sm:text-sm tracking-wide">
-                SIRUVANI
-              </span>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-black uppercase ${
-                activeLocation === 'siruvani' ? 'bg-gold-primary text-espresso-950' : 'bg-[#FAF7F2] text-[#1A0709] border border-gold-border/60'
-              }`}>
-                47 PLOTS
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Availability Filter Bar */}
-        <div className="availability-bar flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-8">
-          <button
-            type="button"
-            onClick={() => setSelectedFilter('ALL')}
-            className={`filter-chip ${selectedFilter === 'ALL' ? 'active' : ''}`}
-          >
-            <span>ALL PLOTS ({stats.total})</span>
-          </button>
+        {/* Compact, Simple & Elegant Location Switcher & Filter Control Bar */}
+        <div className="flex flex-col items-center justify-center mb-4 gap-2.5">
           
-          <button
-            type="button"
-            onClick={() => setSelectedFilter('AVAILABLE')}
-            className={`filter-chip chip-available ${selectedFilter === 'AVAILABLE' ? 'active' : ''}`}
-          >
-            <span className="status-dot dot-available bg-[#1D4D27] border border-[#276735]" />
-            <span>AVAILABLE: <strong className="text-[#1D4D27]">{stats.available}</strong></span>
-          </button>
+          {/* Sleek Location Segmented Switcher */}
+          <div className="plots-location-switcher inline-flex items-center p-1 bg-white border border-gold-border/60 rounded-xl shadow-2xs max-w-full overflow-x-auto">
+            {[
+              { id: 'kambalampatti', name: 'KAMBALAMPATTI', count: '64 PLOTS' },
+              { id: 'kovilpalayam', name: 'KOVILPALAYAM', count: '32 PLOTS' },
+              { id: 'siruvani', name: 'SIRUVANI', count: '47 PLOTS' }
+            ].map((loc) => {
+              const isActive = activeLocation === loc.id;
+              return (
+                <button
+                  key={loc.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveLocation(loc.id);
+                    setSelectedPlot(null);
+                    setTableFilter('ALL');
+                    setSelectedFilter('ALL');
+                  }}
+                  className={`py-1.5 px-3 sm:px-4 rounded-lg text-xs font-mono font-bold transition-all duration-200 flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#1A0709] text-gold-light shadow-xs'
+                      : 'text-espresso-800 hover:text-espresso-950 hover:bg-gold-primary/10'
+                  }`}
+                >
+                  <span className="font-sans font-bold tracking-wide">{loc.name}</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded text-[9.5px] font-mono font-black ${
+                      isActive
+                        ? 'bg-gold-primary text-espresso-950'
+                        : 'bg-[#FAF7F2] text-espresso-700 border border-gold-border/40'
+                    }`}
+                  >
+                    {loc.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setSelectedFilter('PRE-BOOKED')}
-            className={`filter-chip chip-prebooked ${selectedFilter === 'PRE-BOOKED' ? 'active' : ''}`}
-          >
-            <span className="status-dot dot-prebooked bg-[#C99E5B] border border-[#B38743]" />
-            <span>PRE-BOOKED: <strong className="text-[#9C7230]">{stats.prebooked}</strong></span>
-          </button>
+          {/* Compact Availability Status Filter Chips */}
+          <div className="plots-filter-chips flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+            {[
+              { id: 'ALL', label: `ALL (${stats.total})`, dot: null, activeClass: 'bg-[#1A0709] text-white border-[#1A0709]' },
+              { id: 'AVAILABLE', label: `AVAILABLE: ${stats.available}`, dot: '#1D4D27', activeClass: 'bg-[#1D4D27] text-white border-[#163D1F]' },
+              { id: 'PRE-BOOKED', label: `PRE-BOOKED: ${stats.prebooked}`, dot: '#C99E5B', activeClass: 'bg-[#C99E5B] text-espresso-950 border-[#B38743]' },
+              { id: 'SOLD', label: `SOLD: ${stats.sold}`, dot: '#A63826', activeClass: 'bg-[#A63826] text-white border-[#852718]' }
+            ].map((f) => {
+              const isActive = selectedFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setSelectedFilter(f.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold border transition-all cursor-pointer ${
+                    isActive
+                      ? `${f.activeClass} shadow-2xs`
+                      : 'bg-white text-espresso-800 border-gold-border/50 hover:bg-gold-primary/15 hover:border-gold-primary'
+                  }`}
+                >
+                  {f.dot && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: f.dot }}
+                    />
+                  )}
+                  <span>{f.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setSelectedFilter('SOLD')}
-            className={`filter-chip chip-sold ${selectedFilter === 'SOLD' ? 'active' : ''}`}
-          >
-            <span className="status-dot dot-sold bg-[#A63826] border border-[#852718]" />
-            <span>SOLD: <strong className="text-[#A63826]">{stats.sold}</strong></span>
-          </button>
         </div>
 
         {/* 3. DUAL MASTER PLAN & LOCATION SHOWCASE GRID */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           
-          {/* LEFT COLUMN: MASTER PLAN BLUEPRINT & LEGEND (xl:col-span-8) */}
-          <div className="xl:col-span-8 space-y-6">
+          {/* LEFT COLUMN: MASTER PLAN BLUEPRINT & COMPACT LEGEND (xl:col-span-9 - Plot has maximum prominence) */}
+          <div className="xl:col-span-9 space-y-4">
             <div className="masterplan-card bg-cream border border-gold-border rounded-xl p-4 sm:p-6 shadow-soft relative">
           
           {/* Masterplan Toolbar */}
@@ -608,7 +597,7 @@ export default function PlotsPage() {
               {activeLocation === 'kambalampatti' ? (
                 <svg
                   id="plot-masterplan-svg"
-                  viewBox="0 0 1180 840"
+                  viewBox="0 0 1180 810"
                   className="w-full max-w-[1140px] h-auto select-none block"
                   style={{ filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.06))' }}
                 >
@@ -630,19 +619,19 @@ export default function PlotsPage() {
                   </defs>
 
                   {/* 1. Base Paper Blueprint Canvas */}
-                  <rect x="0" y="0" width="1180" height="840" fill="#FCFAF5" />
+                  <rect x="0" y="0" width="1180" height="810" fill="#FCFAF5" />
                   
                   {/* Blueprint Outer Frame Lines (matching engineering drawings) */}
-                  <rect x="12" y="12" width="1156" height="816" fill="none" stroke="#1A0709" strokeWidth="2.5" />
-                  <rect x="18" y="18" width="1144" height="804" fill="none" stroke="#1A0709" strokeWidth="1" />
+                  <rect x="12" y="12" width="1156" height="786" fill="none" stroke="#1A0709" strokeWidth="2.5" />
+                  <rect x="18" y="18" width="1144" height="774" fill="none" stroke="#1A0709" strokeWidth="1" />
 
                   {/* 2. Top Header Title (Replicating exact layout drawing title) */}
-                  <text x="35" y="44" fontFamily="sans-serif" fontSize="13" fontWeight="900" fill="#1A0709" letterSpacing="0.3">
+                  <text x="35" y="32" fontFamily="sans-serif" fontSize="13" fontWeight="900" fill="#1A0709" letterSpacing="0.3">
                     LAYOUT PLAN SHOWING THE PROPOSED LAYOUT OF HOUSE SITES IN S.F.NO-209/1, 222/1A1 &amp; 222/2A1B1 AT KAMBALAPATTI VILLAGE, ANAIMALAI TALUK, COIMBATORE DISTRICT.
                   </text>
 
                   {/* 3. North Arrow Compass (top-right) */}
-                  <g transform="translate(850, 48)">
+                  <g transform="translate(1045, 25)">
                     {/* Compass Circle */}
                     <circle cx="20" cy="20" r="16" fill="none" stroke="#1A0709" strokeWidth="1.2" />
                     {/* North Needle */}
@@ -655,161 +644,167 @@ export default function PlotsPage() {
 
                   {/* 4. Notice on Electrical Line (Top Left with arrows) */}
                   <g>
-                    <text x="190" y="85" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">
+                    <text x="260" y="65" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">
                       மனுதாரர் சொந்த செலவில்
                     </text>
-                    <text x="190" y="99" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">
+                    <text x="260" y="79" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">
                       மாற்றியமைக்கப்பட வேண்டிய குறைந்த
                     </text>
-                    <text x="190" y="113" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">
+                    <text x="260" y="93" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">
                       அழுத்த மின்கம்பி பாதை
                     </text>
                     {/* Curved Electrical Line Path */}
                     <path
-                      d="M 68,260 Q 180,95 240,160"
+                      d="M 85,190 Q 180,95 240,110"
                       fill="none"
                       stroke="#1A0709"
-                      strokeWidth="1.8"
+                      strokeWidth="1.6"
                       strokeDasharray="5 3"
                       markerEnd="url(#arrow-black)"
                     />
                   </g>
 
-                  {/* 5. Yellow Roads (12.00M Panchayat Tar Roads - Top & West) */}
-                  {/* West Panchayat Road (Running Vertically) */}
+                  {/* 5. Complete Unified Yellow Panchayat Road Network (Reduced Breadth ~55px, Flush with Plots, Zero Overlap) */}
                   <polygon
-                    points="24,160 68,160 68,780 24,780"
+                    points="24,750 24,135 525,135 525,70 585,70 585,135 975,145 1085,90 1112,118 1025,175 993,205 857,190 585,190 585,180 525,180 525,190 85,190 85,586 75,586 75,700 75,750"
                     fill="#F2DC6D"
                     stroke="#8B6D1B"
                     strokeWidth="1.6"
                   />
-                  {/* West Road Text */}
+
+                  {/* Red Site Boundary Line along Yellow Road */}
+                  <path
+                    d="M 85,750 L 75,750 L 75,586 L 85,586 L 85,190 L 525,190 M 585,190 L 857,190 L 993,205"
+                    fill="none"
+                    stroke="#D32F2F"
+                    strokeWidth="2.2"
+                  />
+
+                  {/* West Road Text - Directly on Yellow (No White BG) */}
                   <text
-                    x="46"
-                    y="470"
+                    x="48"
+                    y="380"
                     textAnchor="middle"
-                    transform="rotate(-90, 46, 470)"
-                    fontSize="10.5"
+                    transform="rotate(-90, 48, 380)"
+                    fontSize="11"
                     fontWeight="bold"
                     fill="#1A0709"
                     fontFamily="sans-serif"
                     letterSpacing="0.8"
                   >
-                    நிலையான 12.00 மீ அகல பஞ்சாயத்து தார் சாலை
+                    நிலையிலுள்ள 12.00 மீ அகல பஞ்சாயத்து தார் சாலை
                   </text>
-                  {/* Anaimalai Direction Arrow at Bottom of West Road */}
+                  {/* Anaimalai Direction Arrow - Directly on Yellow (No White BG) */}
                   <text
-                    x="46"
-                    y="760"
+                    x="48"
+                    y="655"
                     textAnchor="middle"
-                    transform="rotate(-90, 46, 760)"
+                    transform="rotate(-90, 48, 655)"
                     fontSize="11"
                     fontWeight="bold"
                     fill="#1A0709"
                     fontFamily="sans-serif"
                   >
-                    ← ஆனைமலை
+                    ஆனைமலை
                   </text>
-                  {/* Survey 207 label near west road */}
+                  <line x1="48" y1="675" x2="48" y2="735" stroke="#1A0709" strokeWidth="2.2" markerEnd="url(#arrow-black)" />
+
+                  {/* Survey 207 label near west road (non-overlapping) */}
                   <text
-                    x="82"
+                    x="72"
                     y="460"
                     textAnchor="middle"
-                    transform="rotate(-90, 82, 460)"
+                    transform="rotate(-90, 72, 460)"
                     fontSize="9.5"
                     fontWeight="bold"
                     fill="#1A0709"
                     fontFamily="sans-serif"
                   >
-                    க.ச.எண் 207
+                    க.ச.எண்.207
                   </text>
 
-                  {/* Top Panchayat Road Corridor (Crossing horizontally & branching to Thondamuthur & Kodangipalayam) */}
-                  <polygon
-                    points="68,160 415,160 415,62 470,62 470,160 880,188 945,145 975,170 915,215 470,195 415,190 68,195"
-                    fill="#F2DC6D"
-                    stroke="#8B6D1B"
-                    strokeWidth="1.6"
-                  />
-                  {/* Arm to Thondamuthur (Upwards) */}
+                  {/* Arm to Thondamuthur (Upwards) with direction arrow and survey number - Safely below title */}
                   <text
-                    x="442"
-                    y="115"
+                    x="546"
+                    y="102"
                     textAnchor="middle"
-                    transform="rotate(-90, 442, 115)"
-                    fontSize="10.5"
+                    transform="rotate(-90, 546, 102)"
+                    fontSize="10"
                     fontWeight="bold"
                     fill="#1A0709"
                     fontFamily="sans-serif"
                   >
-                    ↑ தொண்டாமுத்தூர்
+                    தொண்டாமுத்தூர்
                   </text>
+                  <line x1="546" y1="80" x2="546" y2="68" stroke="#1A0709" strokeWidth="2" markerEnd="url(#arrow-black)" />
                   <text
-                    x="442"
-                    y="145"
+                    x="568"
+                    y="102"
                     textAnchor="middle"
-                    transform="rotate(-90, 442, 145)"
+                    transform="rotate(-90, 568, 102)"
                     fontSize="9"
                     fontWeight="bold"
                     fill="#1A0709"
                     fontFamily="sans-serif"
                   >
-                    க.ச.எண் 184
+                    க.ச.எண்.184
                   </text>
 
-                  {/* Text along Top Panchayat Road */}
+                  {/* Text along Top Panchayat Road - Directly on Yellow with clean vertical spacing */}
                   <text
-                    x="260"
-                    y="178"
+                    x="305"
+                    y="156"
                     textAnchor="middle"
                     fontSize="10.5"
                     fontWeight="bold"
                     fill="#1A0709"
                     fontFamily="sans-serif"
                   >
-                    நிலையான 12.00 மீ அகல பஞ்சாயத்து தார் சாலை
+                    நிலையிலுள்ள 12.00 மீ அகல பஞ்சாயத்து தார் சாலை
                   </text>
                   <text
-                    x="260"
-                    y="192"
+                    x="305"
+                    y="171"
                     textAnchor="middle"
                     fontSize="9.5"
                     fontWeight="bold"
                     fill="#1A0709"
                     fontFamily="sans-serif"
                   >
-                    க.ச.எண் 208
+                    க.ச.எண்.208
                   </text>
 
-                  {/* Arm to Kodangipalayam (Angled Top-Right) */}
-                  <text
-                    x="890"
-                    y="165"
-                    transform="rotate(-30, 890, 165)"
-                    fontSize="10.5"
-                    fontWeight="bold"
-                    fill="#1A0709"
-                    fontFamily="sans-serif"
-                  >
-                    கோடங்கிபாளையம் →
-                  </text>
+                  {/* Arm to Kodangipalayam (Angled Top-Right) inside road corridor - Directly on Yellow */}
+                  <g transform="translate(995, 155) rotate(-26)">
+                    <text
+                      x="0"
+                      y="0"
+                      fontSize="10.5"
+                      fontWeight="bold"
+                      fill="#1A0709"
+                      fontFamily="sans-serif"
+                    >
+                      கோடங்கிபாளையம்
+                    </text>
+                    <line x1="92" y1="-3.5" x2="116" y2="-3.5" stroke="#1A0709" strokeWidth="2" markerEnd="url(#arrow-black)" />
+                  </g>
 
                   {/* 6. Proposed Internal Layout Roads (Warm Brown Asphalt) */}
                   {/* Central 10.00m Avenue (Vertical) */}
                   <rect
-                    x="445"
-                    y="195"
-                    width="55"
-                    height="515"
+                    x="525"
+                    y="180"
+                    width="60"
+                    height="535"
                     fill="#543D2B"
                     stroke="#8B6D1B"
                     strokeWidth="1.2"
                   />
                   <text
-                    x="472"
+                    x="555"
                     y="450"
                     textAnchor="middle"
-                    transform="rotate(90, 472, 450)"
+                    transform="rotate(90, 555, 450)"
                     fontSize="10.5"
                     fontWeight="bold"
                     fill="#FDF8EE"
@@ -821,17 +816,17 @@ export default function PlotsPage() {
 
                   {/* Upper 7.20m Cross Road (Horizontal) */}
                   <rect
-                    x="95"
-                    y="330"
-                    width="720"
-                    height="40"
+                    x="80"
+                    y="340"
+                    width="925"
+                    height="44"
                     fill="#543D2B"
                     stroke="#8B6D1B"
                     strokeWidth="1.2"
                   />
                   <text
-                    x="270"
-                    y="354"
+                    x="305"
+                    y="366"
                     textAnchor="middle"
                     fontSize="10"
                     fontWeight="bold"
@@ -841,8 +836,8 @@ export default function PlotsPage() {
                     உத்தேச 7.20 மீ மனைப்பிரிவு சாலை
                   </text>
                   <text
-                    x="640"
-                    y="354"
+                    x="760"
+                    y="366"
                     textAnchor="middle"
                     fontSize="10"
                     fontWeight="bold"
@@ -852,8 +847,8 @@ export default function PlotsPage() {
                     உத்தேச 7.20 மீ மனைப்பிரிவு சாலை
                   </text>
                   <text
-                    x="765"
-                    y="354"
+                    x="940"
+                    y="366"
                     textAnchor="middle"
                     fontSize="8.5"
                     fontWeight="bold"
@@ -865,17 +860,17 @@ export default function PlotsPage() {
 
                   {/* Lower 9.00m Cross Road (Horizontal) */}
                   <rect
-                    x="85"
-                    y="500"
-                    width="730"
-                    height="48"
+                    x="75"
+                    y="536"
+                    width="930"
+                    height="50"
                     fill="#543D2B"
                     stroke="#8B6D1B"
                     strokeWidth="1.2"
                   />
                   <text
-                    x="250"
-                    y="528"
+                    x="280"
+                    y="565"
                     textAnchor="middle"
                     fontSize="10"
                     fontWeight="bold"
@@ -885,8 +880,8 @@ export default function PlotsPage() {
                     உத்தேச 9.00 மீ மனைப்பிரிவு சாலை
                   </text>
                   <text
-                    x="375"
-                    y="528"
+                    x="450"
+                    y="565"
                     textAnchor="middle"
                     fontSize="8.5"
                     fontWeight="bold"
@@ -896,8 +891,8 @@ export default function PlotsPage() {
                     க.ச.எண் 209/1
                   </text>
                   <text
-                    x="640"
-                    y="528"
+                    x="760"
+                    y="565"
                     textAnchor="middle"
                     fontSize="10"
                     fontWeight="bold"
@@ -907,8 +902,8 @@ export default function PlotsPage() {
                     உத்தேச 9.00 மீ மனைப்பிரிவு சாலை
                   </text>
                   <text
-                    x="765"
-                    y="528"
+                    x="940"
+                    y="565"
                     textAnchor="middle"
                     fontSize="8.5"
                     fontWeight="bold"
@@ -921,48 +916,48 @@ export default function PlotsPage() {
                   {/* 7. Public Purpose Amenities (Next to Plot 51) */}
                   {/* Park (பொது உபயோகம் - Purple) */}
                   <rect
-                    x="730"
-                    y="435"
-                    width="44"
-                    height="64"
+                    x="885"
+                    y="460"
+                    width="56"
+                    height="76"
                     fill="#7E57C2"
                     stroke="#5E35B1"
                     strokeWidth="1.2"
                     rx="1"
                   />
-                  <text x="752" y="464" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#FFFFFF" fontFamily="sans-serif">
+                  <text x="913" y="493" textAnchor="middle" fontSize="8.5" fontWeight="bold" fill="#FFFFFF" fontFamily="sans-serif">
                     பொது
                   </text>
-                  <text x="752" y="476" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#FFFFFF" fontFamily="sans-serif">
+                  <text x="913" y="507" textAnchor="middle" fontSize="8.5" fontWeight="bold" fill="#FFFFFF" fontFamily="sans-serif">
                     உபயோகம்
                   </text>
 
                   {/* EB (TANGEDCO - Green) */}
                   <rect
-                    x="775"
-                    y="435"
-                    width="40"
-                    height="64"
+                    x="941"
+                    y="460"
+                    width="52"
+                    height="76"
                     fill="#2E7D32"
                     stroke="#1B5E20"
                     strokeWidth="1.2"
                     rx="1"
                   />
-                  <text x="795" y="464" textAnchor="middle" fontSize="7.5" fontWeight="bold" fill="#FFFFFF" fontFamily="sans-serif">
+                  <text x="967" y="493" textAnchor="middle" fontSize="8.5" fontWeight="bold" fill="#FFFFFF" fontFamily="sans-serif">
                     EB
                   </text>
-                  <text x="795" y="476" textAnchor="middle" fontSize="6.5" fontWeight="bold" fill="#A7F3D0" fontFamily="sans-serif">
+                  <text x="967" y="507" textAnchor="middle" fontSize="7" fontWeight="bold" fill="#A7F3D0" fontFamily="sans-serif">
                     TANGEDCO
                   </text>
 
                   {/* Arrows pointing to Park & TANGEDCO */}
                   <g>
-                    <path d="M 835,465 L 755,465" fill="none" stroke="#1A0709" strokeWidth="1.2" markerEnd="url(#arrow-black)" />
-                    <text x="840" y="468" fontSize="9" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">
+                    <path d="M 1015,488 L 935,488" fill="none" stroke="#1A0709" strokeWidth="1.2" markerEnd="url(#arrow-black)" />
+                    <text x="1020" y="491" fontSize="9" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">
                       ← பொது உபயோகம்
                     </text>
-                    <path d="M 835,488 L 798,488" fill="none" stroke="#1A0709" strokeWidth="1.2" markerEnd="url(#arrow-black)" />
-                    <text x="840" y="491" fontSize="9" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">
+                    <path d="M 1015,512 L 975,512" fill="none" stroke="#1A0709" strokeWidth="1.2" markerEnd="url(#arrow-black)" />
+                    <text x="1020" y="515" fontSize="9" fontWeight="bold" fill="#1A0709" fontFamily="sans-serif">
                       ← TANGEDCO
                     </text>
                   </g>
@@ -970,47 +965,47 @@ export default function PlotsPage() {
                   {/* 8. Red Boundary Dimension Overlays (Exact numbers from blueprint) */}
                   <g fill="#D32F2F" fontFamily="monospace" fontWeight="bold" fontSize="9.5">
                     {/* North Boundary */}
-                    <text x="270" y="202">113.6</text>
-                    <text x="390" y="202">24'-9"</text>
-                    <text x="745" y="202">17.6</text>
-                    <text x="785" y="202">18.6</text>
+                    <text x="300" y="184">113.6</text>
+                    <text x="440" y="184">24'-9"</text>
+                    <text x="890" y="184">17.6</text>
+                    <text x="945" y="184">18.6</text>
 
                     {/* West Boundary */}
-                    <text x="85" y="325" transform="rotate(-90, 85, 325)">81.0</text>
+                    <text x="78" y="325" transform="rotate(-90, 78, 325)">81.0</text>
 
                     {/* East Boundary */}
-                    <text x="825" y="415" transform="rotate(90, 825, 415)">60.4</text>
+                    <text x="1005" y="450" transform="rotate(90, 1005, 450)">60.4</text>
 
                     {/* South Boundary */}
-                    <text x="270" y="660" fontSize="10.5">123.4</text>
-                    <text x="750" y="660" fontSize="10.5">10.8</text>
+                    <text x="300" y="718" fontSize="10.5">123.4</text>
+                    <text x="800" y="718" fontSize="10.5">10.8</text>
 
                     {/* Plot Dimensions marked along roads */}
-                    <text x="120" y="202" fontSize="8.5">30'-0"</text>
-                    <text x="170" y="202" fontSize="8.5">30'-0"</text>
-                    <text x="220" y="202" fontSize="8.5">30'-0"</text>
-                    <text x="520" y="202" fontSize="8.5">25'-0"</text>
-                    <text x="575" y="202" fontSize="8.5">30'-0"</text>
-                    <text x="630" y="202" fontSize="8.5">30'-0"</text>
-                    <text x="680" y="202" fontSize="8.5">30'-0"</text>
+                    <text x="120" y="184" fontSize="8.5">30'-0"</text>
+                    <text x="180" y="184" fontSize="8.5">30'-0"</text>
+                    <text x="240" y="184" fontSize="8.5">30'-0"</text>
+                    <text x="615" y="184" fontSize="8.5">25'-0"</text>
+                    <text x="680" y="184" fontSize="8.5">30'-0"</text>
+                    <text x="750" y="184" fontSize="8.5">30'-0"</text>
+                    <text x="820" y="184" fontSize="8.5">30'-0"</text>
 
                     {/* Middle road dimensions */}
-                    <text x="120" y="327" fontSize="8.5">30'-0"</text>
-                    <text x="220" y="327" fontSize="8.5">30'-0"</text>
-                    <text x="520" y="327" fontSize="8.5">25'-0"</text>
-                    <text x="630" y="327" fontSize="8.5">30'-0"</text>
+                    <text x="130" y="337" fontSize="8.5">30'-0"</text>
+                    <text x="250" y="337" fontSize="8.5">30'-0"</text>
+                    <text x="620" y="337" fontSize="8.5">25'-0"</text>
+                    <text x="750" y="337" fontSize="8.5">30'-0"</text>
 
                     {/* Park/EB red dimensions */}
-                    <text x="735" y="432" fontSize="8">23'-3"</text>
-                    <text x="780" y="432" fontSize="8">13'-6"</text>
+                    <text x="890" y="456" fontSize="8">23'-3"</text>
+                    <text x="945" y="456" fontSize="8">13'-6"</text>
                   </g>
 
                   {/* Adjoining Survey Labels outside site */}
                   <g fill="#1A0709" fontFamily="sans-serif" fontWeight="bold" fontSize="9.5">
-                    <text x="835" y="380">க.ச.எண் 222/1அ2</text>
-                    <text x="835" y="570">க.ச.எண் 222/2அ1பி2</text>
-                    <text x="270" y="675" fontSize="10">க.ச.எண் 209/2</text>
-                    <text x="750" y="675" fontSize="10">க.ச.எண் 222/2அ1அ</text>
+                    <text x="1010" y="415">க.ச.எண் 222/1அ2</text>
+                    <text x="1010" y="605">க.ச.எண் 222/2அ1பி2</text>
+                    <text x="300" y="732" fontSize="10">க.ச.எண் 209/2</text>
+                    <text x="800" y="732" fontSize="10">க.ச.எண் 222/2அ1அ</text>
                   </g>
 
                   {/* 9. Render All 64 Plots */}
@@ -1048,9 +1043,9 @@ export default function PlotsPage() {
                           x={coords.x + coords.w / 2}
                           y={coords.y + coords.h / 2 - 4}
                           fill={colors.text}
-                          fontSize={coords.w < 50 ? '10' : '11'}
+                          fontSize={coords.w < 62 ? '13.5' : '14.5'}
                           fontFamily="monospace"
-                          fontWeight="bold"
+                          fontWeight="900"
                           textAnchor="middle"
                         >
                           {String(plot.number).padStart(2, '0')}
@@ -1059,10 +1054,10 @@ export default function PlotsPage() {
                         {/* Plot Sq.Ft Area */}
                         <text
                           x={coords.x + coords.w / 2}
-                          y={coords.y + coords.h / 2 + 9}
+                          y={coords.y + coords.h / 2 + 10}
                           fill={colors.text}
-                          opacity="0.9"
-                          fontSize="7.5"
+                          opacity="0.95"
+                          fontSize={coords.w < 62 ? '9' : '9.5'}
                           fontFamily="sans-serif"
                           fontWeight="bold"
                           textAnchor="middle"
@@ -1084,7 +1079,7 @@ export default function PlotsPage() {
                   })}
 
                   {/* 10. Official DTCP Approval Stamp Box at Bottom Center */}
-                  <g transform="translate(420, 725)">
+                  <g transform="translate(420, 740)">
                     {/* Double bordered red seal */}
                     <rect
                       x="0"
@@ -1151,65 +1146,38 @@ export default function PlotsPage() {
           </div>
         </div>
 
-        {/* 4. PLOT STATUS COLOR CODE LEGEND NOTE */}
-        <div className="plot-legend-banner mt-8 bg-[#FAF7F2] border border-gold-border/60 rounded-xl p-4 sm:p-6 shadow-sm">
-          <div className="legend-title flex items-center gap-2 font-mono text-xs font-bold text-gold-antique uppercase tracking-widest mb-4">
-            <span className="w-4 h-0.5 bg-gold-primary" />
+        {/* 4. PLOT STATUS COLOR CODE LEGEND NOTE (COMPACT 1-LINE EACH) */}
+        <div className="plot-legend-banner mt-5 bg-[#FAF7F2] border border-gold-border/60 rounded-xl p-3 sm:p-4 shadow-xs">
+          <div className="legend-title flex items-center gap-2 font-mono text-[11px] font-bold text-gold-antique uppercase tracking-wider mb-2.5">
+            <span className="w-3.5 h-0.5 bg-gold-primary" />
             PLOT AVAILABILITY COLOR CODE NOTE
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            {/* AVAILABLE (GREEN) */}
-            <div className="flex items-start gap-3 bg-white p-3.5 rounded-lg border border-emerald-700/25 shadow-xs hover:border-emerald-600/50 transition-all">
-              <span className="w-5 h-5 rounded-md bg-[#1D4D27] border border-[#276735] flex-shrink-0 mt-0.5 shadow-xs" />
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <strong className="font-heading text-sm text-[#1D4D27] font-bold tracking-wide">
-                    AVAILABLE (GREEN)
-                  </strong>
-                  <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[#1D4D27]/10 text-[#1D4D27] border border-[#1D4D27]/25">
-                    {stats.available} Plots
-                  </span>
-                </div>
-                <p className="font-body text-xs text-espresso-700 leading-relaxed">
-                  100% DTCP Approved plot ready for immediate booking, registration &amp; construction.
-                </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {/* AVAILABLE (GREEN) - Clean, small & simple */}
+            <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-emerald-700/25 shadow-2xs">
+              <span className="w-3 h-3 rounded bg-[#1D4D27] flex-shrink-0" />
+              <div className="text-xs text-espresso-950 whitespace-nowrap">
+                <strong className="text-[#1D4D27] font-bold">AVAILABLE (GREEN):</strong>{' '}
+                <span className="font-semibold text-gray-900">{stats.available} Plots</span>
               </div>
             </div>
 
-            {/* PRE-BOOKED (SANDAL) */}
-            <div className="flex items-start gap-3 bg-white p-3.5 rounded-lg border border-amber-600/25 shadow-xs hover:border-amber-500/50 transition-all">
-              <span className="w-5 h-5 rounded-md bg-[#C99E5B] border border-[#B38743] flex-shrink-0 mt-0.5 shadow-xs" />
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <strong className="font-heading text-sm text-[#9C7230] font-bold tracking-wide">
-                    PRE-BOOKED (SANDAL)
-                  </strong>
-                  <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[#C99E5B]/15 text-[#8A6324] border border-[#C99E5B]/30">
-                    {stats.prebooked} Plots
-                  </span>
-                </div>
-                <p className="font-body text-xs text-espresso-700 leading-relaxed">
-                  Initial token advance received. Document verification &amp; bank loan in progress.
-                </p>
+            {/* PRE-BOOKED (SANDAL) - Clean, small & simple */}
+            <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-amber-600/25 shadow-2xs">
+              <span className="w-3 h-3 rounded bg-[#C99E5B] flex-shrink-0" />
+              <div className="text-xs text-espresso-950 whitespace-nowrap">
+                <strong className="text-[#8A6324] font-bold">PRE-BOOKED (SANDAL):</strong>{' '}
+                <span className="font-semibold text-gray-900">{stats.prebooked} Plots</span>
               </div>
             </div>
 
-            {/* SOLD (RED) */}
-            <div className="flex items-start gap-3 bg-white p-3.5 rounded-lg border border-red-700/25 shadow-xs hover:border-red-600/50 transition-all">
-              <span className="w-5 h-5 rounded-md bg-[#A63826] border border-[#852718] flex-shrink-0 mt-0.5 shadow-xs" />
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <strong className="font-heading text-sm text-[#A63826] font-bold tracking-wide">
-                    SOLD (RED)
-                  </strong>
-                  <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[#A63826]/10 text-[#A63826] border border-[#A63826]/25">
-                    {stats.sold} Plots
-                  </span>
-                </div>
-                <p className="font-body text-xs text-espresso-700 leading-relaxed">
-                  Sale deed registered &amp; clear parent title transferred to plot owner.
-                </p>
+            {/* SOLD (RED) - Clean, small & simple */}
+            <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-red-700/25 shadow-2xs">
+              <span className="w-3 h-3 rounded bg-[#A63826] flex-shrink-0" />
+              <div className="text-xs text-espresso-950 whitespace-nowrap">
+                <strong className="text-[#A63826] font-bold">SOLD (RED):</strong>{' '}
+                <span className="font-semibold text-gray-900">{stats.sold} Plots</span>
               </div>
             </div>
           </div>
@@ -1217,62 +1185,130 @@ export default function PlotsPage() {
           </div>
           {/* END LEFT COLUMN */}
 
-          {/* RIGHT COLUMN: LOCATION & AMENITIES CARD (xl:col-span-4) */}
-          <div className="xl:col-span-4">
+          {/* RIGHT COLUMN: LOCATION, AMENITIES & AVAILABILITY CARD (COMPACT AUXILIARY SIDEBAR - xl:col-span-3) */}
+          <div className="plots-location-sidebar xl:col-span-3">
             {currentMetadata.locationHighlights && (
-              <div className="bg-[#FFFDF8] border-2 border-gold-primary rounded-xl overflow-hidden shadow-[0_8px_30px_rgba(10,19,37,0.12)]">
+              <div className="bg-[#FFFDF8] border border-gold-border/70 rounded-xl overflow-hidden shadow-xs flex flex-col">
                 
-                {/* Single Clean Location Image */}
-                <div className="relative h-60 sm:h-64 w-full overflow-hidden bg-espresso-950">
+                {/* Compact Location Image */}
+                <div className="relative h-28 sm:h-32 w-full overflow-hidden bg-espresso-950">
                   <img
                     src={currentMetadata.locationHighlights.image}
                     alt={currentMetadata.locationHighlights.title}
-                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1A0709]/85 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-4 px-3 py-1 rounded text-[11px] font-mono font-bold bg-[#1A0709] text-gold-light border border-gold-primary/50 shadow-sm">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                  <span className="absolute bottom-2 left-2.5 px-2 py-0.5 rounded text-[10px] font-sans font-medium bg-black/80 text-amber-200 border border-amber-300/40">
                     {currentMetadata.locationHighlights.imageCaption}
                   </span>
                 </div>
 
-                {/* Details in Points (Without Emojis) */}
-                <div className="p-5 sm:p-6">
-                  <div className="mb-4 pb-3 border-b border-gold-border/50">
-                    <span className="architectural-tag">
-                      {currentMetadata.locationHighlights.tag}
+                {/* Card Details */}
+                <div className="p-3.5 sm:p-4 flex-1 flex flex-col">
+                  {/* Header Titles */}
+                  <div className="mb-2.5 pb-2 border-b border-gold-border/30">
+                    <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block font-mono">
+                      LOCATION &amp; AMENITIES
                     </span>
-                    <h3 className="font-heading font-extrabold text-lg sm:text-xl text-espresso-950 mt-1">
+                    <h3 className="font-bold text-sm sm:text-base text-espresso-950 mt-0.5 leading-snug">
                       {currentMetadata.locationHighlights.title}
                     </h3>
-                    <p className="font-body text-xs text-espresso-700 mt-0.5">
+                    <p className="text-[11px] text-gray-500 mt-0.5">
                       {currentMetadata.locationHighlights.subtitle}
                     </p>
                   </div>
 
-                  {/* Clean Bullet Points */}
-                  <ul className="space-y-3">
-                    {currentMetadata.locationHighlights.points.map((point, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-espresso-900 leading-relaxed">
-                        <span className="w-1.5 h-1.5 rounded-full bg-gold-primary mt-2 flex-shrink-0" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {/* TAB SWITCHER: NEAREST PLACES vs AMENITIES */}
+                  <div className="flex rounded-lg bg-gray-100 p-0.5 border border-gold-border/30 mb-3">
+                    <button
+                      type="button"
+                      onClick={() => setSidebarTab('places')}
+                      className={`flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer text-center ${
+                        sidebarTab === 'places'
+                          ? 'bg-white text-espresso-950 shadow-2xs font-bold'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      Nearest Places
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSidebarTab('amenities')}
+                      className={`flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer text-center ${
+                        sidebarTab === 'amenities'
+                          ? 'bg-white text-espresso-950 shadow-2xs font-bold'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      Amenities
+                    </button>
+                  </div>
 
-                  {/* Clean Action Button */}
-                  <div className="mt-6 pt-4 border-t border-gold-border/40 space-y-2.5">
+                  {/* TAB CONTENT (FULL DETAILS - NO ICONS, NO TRUNCATION / NO ELLIPSIS) */}
+                  {sidebarTab === 'places' ? (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-mono font-bold text-amber-800 uppercase tracking-wider mb-1">
+                        KEY LANDMARKS &amp; TRAVEL TIMES
+                      </div>
+                      <ul className="space-y-1.5 text-xs text-espresso-900">
+                        {(currentMetadata.locationHighlights.nearbyPlaces || []).map((place, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start justify-between gap-2 p-2 rounded-lg bg-white border border-gray-100 hover:border-gold-border/40 transition-colors"
+                          >
+                            <div className="flex items-start gap-2 min-w-0 flex-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-gold-primary mt-1.5 shrink-0" />
+                              <span className="text-xs font-semibold text-gray-900 leading-snug break-words">
+                                {place.name}
+                              </span>
+                            </div>
+                            <span className="shrink-0 text-[11px] font-mono font-semibold text-amber-800 whitespace-nowrap pt-0.5">
+                              {place.time}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-mono font-bold text-amber-800 uppercase tracking-wider mb-1">
+                        PROJECT INFRASTRUCTURE &amp; AMENITIES
+                      </div>
+                      <ul className="space-y-1.5 text-xs text-espresso-900">
+                        {(currentMetadata.locationHighlights.amenitiesList || []).map((amenity, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-2 p-2 rounded-lg bg-white border border-gray-100 hover:border-gold-border/40 transition-colors"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-gold-primary mt-1.5 shrink-0" />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-semibold text-gray-900 leading-snug break-words">
+                                {amenity.title}
+                              </div>
+                              <div className="text-[11px] text-gray-600 leading-normal mt-0.5 break-words">
+                                {amenity.desc}
+                              </div>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Compact Action Buttons */}
+                  <div className="mt-3.5 pt-3 border-t border-gold-border/30 space-y-2">
                     {currentMetadata.googleMapsUrl && (
                       <a
                         href={currentMetadata.googleMapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full py-2.5 px-4 rounded-lg bg-white hover:bg-[#FAF7F2] border-2 border-gold-primary text-espresso-950 font-mono text-xs font-bold tracking-wider uppercase text-center transition-all cursor-pointer shadow-sm flex items-center justify-center gap-2 group"
+                        className="w-full py-2 px-3 rounded-lg bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 text-xs font-semibold text-center transition-all cursor-pointer shadow-2xs flex items-center justify-center gap-1.5"
                       >
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-gold-antique group-hover:scale-110 transition-transform">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-700">
                           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                           <circle cx="12" cy="10" r="3"></circle>
                         </svg>
-                        <span>VIEW ON GOOGLE MAPS ↗</span>
+                        <span>View on Google Maps ↗</span>
                       </a>
                     )}
                     <button
@@ -1283,12 +1319,12 @@ export default function PlotsPage() {
                         );
                         window.open(`https://wa.me/919363599754?text=${text}`, '_blank');
                       }}
-                      className="w-full py-3 px-4 rounded-lg bg-[#1A0709] hover:bg-[#2D0E12] border-2 border-gold-primary text-[#E5D2A6] hover:text-white font-mono text-xs font-bold tracking-wider uppercase text-center transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+                      className="w-full py-2.5 px-3 rounded-lg bg-gray-900 hover:bg-black text-white text-xs font-semibold text-center transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
                     >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-gold-primary">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-[#25D366]">
                         <path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" />
                       </svg>
-                      <span>ENQUIRE ABOUT PLOTS →</span>
+                      <span>Enquire About Plots →</span>
                     </button>
                   </div>
                 </div>
@@ -1346,8 +1382,8 @@ export default function PlotsPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search plot, facing, sqft, cent..."
-                className="w-full bg-biscuit-100 border border-gold-border rounded px-3 py-2 pl-9 text-xs sm:text-sm text-espresso-900 placeholder:text-espresso-600 focus:outline-none focus:border-gold-primary"
+                placeholder="Search plot number (e.g. 19), facing, sqft..."
+                className="w-full bg-biscuit-100 border border-gold-border rounded px-3 py-2 pl-9 pr-8 text-xs sm:text-sm text-espresso-900 placeholder:text-espresso-600 focus:outline-none focus:border-gold-primary"
               />
               <svg
                 width="16"
@@ -1356,22 +1392,79 @@ export default function PlotsPage() {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
-                className="absolute left-3 top-2.5 text-espresso-600"
+                className="absolute left-3 top-2.5 text-espresso-600 pointer-events-none"
               >
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-2 text-espresso-600 hover:text-espresso-950 font-bold text-sm w-5 h-5 flex items-center justify-center rounded-full hover:bg-gold-primary/20 transition-colors cursor-pointer"
+                >
+                  &times;
+                </button>
+              )}
             </div>
 
-            <span className="font-mono text-xs text-espresso-700">
-              Showing <strong>{filteredPlots.length}</strong> of {stats.total} plots
-            </span>
+            <div className="flex items-center gap-3">
+              {searchQuery.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-xs font-mono font-bold text-amber-800 hover:text-amber-950 underline cursor-pointer"
+                >
+                  Clear search
+                </button>
+              )}
+              <span className="font-mono text-xs text-espresso-700">
+                Showing <strong>{filteredPlots.length}</strong> of {stats.total} plots
+              </span>
+            </div>
           </div>
 
-          {/* 4-Table 2x2 Grid (2 on screen and below 2 tables on mobile, 4-col on desktop) */}
-          <div className="plots-tables-grid grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 border border-gold-border/40 rounded-lg p-1.5 sm:p-2 bg-[#FAF7F2]">
-            {tableChunks.map((chunk) => renderPlotTable(chunk.label, chunk.plots, chunk.id))}
-          </div>
+          {/* Directory Plots Grid or Focused Search Result Card */}
+          {searchQuery.trim() ? (
+            filteredPlots.length === 0 ? (
+              <div className="p-8 bg-white border border-gold-border/40 rounded-xl text-center shadow-xs my-2">
+                <h4 className="font-heading font-bold text-sm sm:text-base text-espresso-950">
+                  No plots found matching &ldquo;{searchQuery.trim()}&rdquo;
+                </h4>
+                <p className="text-xs text-espresso-700 mt-1 max-w-sm mx-auto">
+                  Please verify the plot number or clear search to browse all {stats.total} plots.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="mt-3.5 px-4 py-1.5 rounded bg-gold-primary hover:bg-gold-light text-espresso-950 font-mono text-xs font-bold transition-all shadow-xs cursor-pointer"
+                >
+                  CLEAR SEARCH
+                </button>
+              </div>
+            ) : filteredPlots.length <= 16 ? (
+              <div className="max-w-xl mx-auto w-full p-2 bg-[#FAF7F2] rounded-xl border border-gold-border/50 shadow-xs my-1">
+                {renderPlotTable(
+                  filteredPlots.length === 1
+                    ? `PLOT ${String(filteredPlots[0].number).padStart(2, '0')} DETAILS`
+                    : `SEARCH RESULTS (${filteredPlots.length} PLOTS)`,
+                  filteredPlots,
+                  'search'
+                )}
+              </div>
+            ) : (
+              <div className="plots-tables-grid grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 border border-gold-border/40 rounded-lg p-1.5 sm:p-2 bg-[#FAF7F2]">
+                {tableChunks
+                  .filter((chunk) => chunk.plots.length > 0)
+                  .map((chunk) => renderPlotTable(chunk.label, chunk.plots, chunk.id))}
+              </div>
+            )
+          ) : (
+            <div className="plots-tables-grid grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 border border-gold-border/40 rounded-lg p-1.5 sm:p-2 bg-[#FAF7F2]">
+              {tableChunks.map((chunk) => renderPlotTable(chunk.label, chunk.plots, chunk.id))}
+            </div>
+          )}
 
           {/* Masterplan Summary Footnote */}
           <div className="mt-4 p-3 bg-biscuit-100 rounded border border-gold-border/40 flex flex-wrap items-center justify-between text-xs text-espresso-700 font-mono">
@@ -1384,21 +1477,22 @@ export default function PlotsPage() {
 
       </div>
 
-      {/* 6. PLOT INSPECTOR DRAWER / POPUP MODAL (MODERN ARCHITECTURAL FORMAT) */}
+      {/* 6. PLOT INSPECTOR MODAL (CLEAN, NEAT & HIGHLY READABLE FORMAT) */}
       {selectedPlot && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-espresso-950/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm"
           onClick={() => setSelectedPlot(null)}
+          style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
         >
           <div
-            className="w-full max-w-lg bg-[#FFFDF9] border-2 border-gold-primary/70 rounded-2xl p-5 sm:p-6 shadow-[0_24px_70px_rgba(26,7,9,0.32)] relative animate-modalFadeIn max-h-[92vh] overflow-y-auto"
+            className="w-full max-w-lg bg-white rounded-2xl p-5 sm:p-6 shadow-2xl relative animate-modalFadeIn max-h-[92vh] overflow-y-auto text-slate-800 border border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Top Bar with Plot Badge, Status & Sleek Close Button */}
-            <div className="flex items-center justify-between pb-3 border-b border-gold-border/40">
-              <div className="flex items-center gap-2">
-                <span className="px-3 py-1 bg-espresso-950 text-gold-light border border-gold-primary/60 rounded-lg font-mono font-bold text-xs tracking-wider shadow-xs">
-                  PLOT {selectedPlot.number}
+            {/* Top Bar with Plot Badge, Status & Close Button */}
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <span className="px-3 py-1 bg-slate-900 text-white rounded-lg font-bold text-xs sm:text-sm tracking-wide shadow-xs">
+                  Plot {selectedPlot.number}
                 </span>
                 <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider ${getStatusColor(selectedPlot.status).badgeClass}`}>
                   <span
@@ -1413,8 +1507,9 @@ export default function PlotsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedPlot(null)}
-                className="w-8 h-8 rounded-full border border-gold-border/80 bg-white text-espresso-900 flex items-center justify-center text-xl hover:bg-espresso-950 hover:text-white transition-all cursor-pointer shadow-xs"
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center text-xl font-semibold transition-colors cursor-pointer"
                 title="Close"
+                aria-label="Close"
               >
                 &times;
               </button>
@@ -1422,163 +1517,143 @@ export default function PlotsPage() {
 
             {/* Plot Heading & Location Subtitle */}
             <div className="mt-3.5 mb-4">
-              <h3 className="font-heading font-extrabold text-2xl sm:text-[1.7rem] text-[#1A0709] tracking-tight leading-tight">
+              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-snug">
                 Plot {selectedPlot.number} — {selectedPlot.facing}
               </h3>
-              <p className="font-body text-xs text-espresso-700 mt-1 flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-[#1A0709]">{currentMetadata.name}</span>
-                <span className="text-gold-antique">•</span>
-                <span className="text-[#9C7230] font-mono font-bold">{currentMetadata.approvalNo}</span>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 flex items-center gap-2 flex-wrap">
+                <span className="font-semibold text-slate-800">{currentMetadata.name}</span>
+                <span className="text-slate-400">•</span>
+                <span className="text-amber-800 font-semibold">{currentMetadata.approvalNo}</span>
               </p>
             </div>
 
-            {/* NEW UNIFIED EXTENT HERO PANEL (SAME FONT COLOR FOR SQFT & CENT) */}
-            <div className="bg-[#FAF6EE] rounded-xl border border-gold-border/70 p-3.5 sm:p-4 mb-4 shadow-xs">
-              <div className="grid grid-cols-2 divide-x divide-gold-border/50 items-center">
-                {/* Total Land Extent (Sq.Ft) */}
+            {/* 1. EXTENT STATS: Sq.Ft and Cent with identical clean dark font & color */}
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 mb-4">
+              <div className="grid grid-cols-2 divide-x divide-slate-200">
+                {/* Total Land Extent */}
                 <div className="pr-3 sm:pr-4">
-                  <span className="block font-mono text-[9.5px] sm:text-[10px] font-bold text-espresso-600 uppercase tracking-widest mb-0.5">
-                    TOTAL LAND EXTENT
-                  </span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="font-heading font-extrabold text-2xl sm:text-[1.85rem] text-[#1A0709] tracking-tight leading-none">
-                      {selectedPlot.sqft.toLocaleString()}
+                  <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                    Total Land Area
+                  </div>
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
+                    <span className="text-2xl sm:text-3xl font-bold text-slate-900">
+                      {selectedPlot.sqft?.toLocaleString()}
                     </span>
-                    <span className="font-heading font-extrabold text-xs sm:text-sm text-[#1A0709] uppercase tracking-wider">
-                      SQ.FT
+                    <span className="text-sm sm:text-base font-semibold text-slate-900">
+                      Sq.Ft
                     </span>
                   </div>
-                  <span className="block font-body text-[10.5px] text-espresso-600 mt-1 font-medium">
+                  <div className="text-xs text-slate-500 mt-1">
                     100% DTCP Approved area
-                  </span>
+                  </div>
                 </div>
 
-                {/* Extent in Cents (Same Font Color: #1A0709) */}
+                {/* Extent in Cents (Exact Same Font, Color & Weight) */}
                 <div className="pl-3 sm:pl-4">
-                  <span className="block font-mono text-[9.5px] sm:text-[10px] font-bold text-espresso-600 uppercase tracking-widest mb-0.5">
-                    EXTENT IN CENTS
-                  </span>
-                  <div className="flex items-baseline gap-1 flex-wrap">
-                    <span className="font-heading font-extrabold text-2xl sm:text-[1.85rem] text-[#1A0709] tracking-tight leading-none">
+                  <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                    Extent in Cents
+                  </div>
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
+                    <span className="text-2xl sm:text-3xl font-bold text-slate-900">
                       {selectedPlot.cent} Cents
                     </span>
                     {selectedPlot.remSqft > 0 && (
-                      <span className="font-heading font-extrabold text-xs sm:text-sm text-[#1A0709]">
+                      <span className="text-sm sm:text-base font-semibold text-slate-900">
                         {selectedPlot.remSqft} Sq.Ft
                       </span>
                     )}
                   </div>
-                  <span className="block font-body text-[10.5px] text-espresso-600 mt-1 font-medium">
+                  <div className="text-xs text-slate-500 mt-1">
                     Revenue cent measurement
-                  </span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* NEW BENTO SPECIFICATION GRID (CLEAN, MODULAR & MODERN) */}
-            <div className="grid grid-cols-2 gap-2.5 mb-4">
-              {/* Card 1: Dimensions */}
-              <div className="bg-[#FAF7F2] p-3 rounded-xl border border-gold-border/40 flex flex-col justify-between">
-                <span className="font-mono text-[9.5px] font-bold text-espresso-600 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9C7230" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M21.3 15.3l-6.6-6.6a2 2 0 0 0-2.8 0L2.7 17.9a2 2 0 0 0 0 2.8l.6.6a2 2 0 0 0 2.8 0l9.2-9.2a2 2 0 0 1 2.8 0l3.2 3.2z"/><path d="M7.5 13.5l1.5 1.5"/><path d="M10.5 10.5l1.5 1.5"/><path d="M13.5 7.5l1.5 1.5"/></svg>
-                  DIMENSIONS
-                </span>
-                <strong className="font-heading font-bold text-sm sm:text-[15px] text-[#1A0709]">
-                  {selectedPlot.dim || 'Standard Plot'}
-                </strong>
-              </div>
-
-              {/* Card 2: Facing Direction */}
-              <div className="bg-[#FAF7F2] p-3 rounded-xl border border-gold-border/40 flex flex-col justify-between">
-                <span className="font-mono text-[9.5px] font-bold text-espresso-600 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9C7230" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-                  FACING DIRECTION
-                </span>
-                <strong className="font-heading font-bold text-sm sm:text-[15px] text-[#1A0709]">
-                  {selectedPlot.facing}
-                </strong>
-              </div>
-
-              {/* Card 3: Road Width & Access (Full Row) */}
-              <div className="col-span-2 bg-[#FAF7F2] p-3 rounded-xl border border-gold-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                <span className="font-mono text-[9.5px] font-bold text-espresso-600 uppercase tracking-wider flex items-center gap-1.5">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9C7230" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M4 19L8 5M16 5l4 14M12 5v14"/></svg>
-                  ROAD WIDTH &amp; ACCESS
-                </span>
-                <strong className="font-heading font-bold text-xs sm:text-sm text-[#1A0709]">
-                  {selectedPlot.road}
-                </strong>
-              </div>
-
-              {/* Card 4: Survey Numbers */}
-              <div className="bg-[#FAF7F2] p-3 rounded-xl border border-gold-border/40 flex flex-col justify-between">
-                <span className="font-mono text-[9.5px] font-bold text-espresso-600 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9C7230" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                  SURVEY NUMBERS
-                </span>
-                <span className="font-mono font-bold text-xs text-[#1A0709] leading-snug">
-                  {currentMetadata.sfNumbers}
-                </span>
-              </div>
-
-              {/* Card 5: Taluk & Village */}
-              <div className="bg-[#FAF7F2] p-3 rounded-xl border border-gold-border/40 flex flex-col justify-between">
-                <span className="font-mono text-[9.5px] font-bold text-espresso-600 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9C7230" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                  TALUK &amp; VILLAGE
-                </span>
-                <span className="font-body font-semibold text-xs text-[#1A0709] leading-snug">
-                  {currentMetadata.location}
-                </span>
-              </div>
+            {/* 2. NEAT SPECIFICATION DETAILS (Clean Structured Key-Value Table) */}
+            <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <tbody>
+                  <tr className="border-b border-slate-100 bg-white hover:bg-slate-50/50">
+                    <td className="py-2.5 px-3.5 text-slate-500 font-medium w-40">Dimensions</td>
+                    <td className="py-2.5 px-3.5 text-slate-900 font-semibold text-right sm:text-left">
+                      {selectedPlot.dim || 'Standard Plot Extent'}
+                    </td>
+                  </tr>
+                  <tr className="border-b border-slate-100 bg-slate-50/40 hover:bg-slate-50/80">
+                    <td className="py-2.5 px-3.5 text-slate-500 font-medium">Facing Direction</td>
+                    <td className="py-2.5 px-3.5 text-slate-900 font-semibold text-right sm:text-left">
+                      {selectedPlot.facing}
+                    </td>
+                  </tr>
+                  <tr className="border-b border-slate-100 bg-white hover:bg-slate-50/50">
+                    <td className="py-2.5 px-3.5 text-slate-500 font-medium">Road Width &amp; Access</td>
+                    <td className="py-2.5 px-3.5 text-slate-900 font-semibold text-right sm:text-left">
+                      {selectedPlot.road}
+                    </td>
+                  </tr>
+                  <tr className="border-b border-slate-100 bg-slate-50/40 hover:bg-slate-50/80">
+                    <td className="py-2.5 px-3.5 text-slate-500 font-medium">Survey Numbers</td>
+                    <td className="py-2.5 px-3.5 text-slate-900 font-semibold text-right sm:text-left">
+                      {currentMetadata.sfNumbers}
+                    </td>
+                  </tr>
+                  <tr className="bg-white hover:bg-slate-50/50">
+                    <td className="py-2.5 px-3.5 text-slate-500 font-medium">Taluk &amp; Village</td>
+                    <td className="py-2.5 px-3.5 text-slate-900 font-semibold text-right sm:text-left">
+                      {currentMetadata.location}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
 
-            {/* REFINED DTCP APPROVAL & LEGAL GUARANTEE CARD */}
-            <div className="bg-[#FAF6EE] p-3.5 rounded-xl border border-gold-border/60 mb-5">
-              <div className="flex flex-wrap items-center justify-between gap-1 pb-2 mb-2 border-b border-gold-border/30">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#1D4D27]" />
-                  <span className="font-mono text-[10px] sm:text-[11px] font-extrabold text-[#7C6337] uppercase tracking-wider">
-                    GOVERNMENT DTCP APPROVAL
-                  </span>
-                </div>
-                <span className="font-mono text-xs font-bold text-[#1A0709]">
+            {/* 3. GOVERNMENT DTCP APPROVAL & LEGAL CLEARANCE */}
+            <div className="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3.5 sm:p-4 mb-4">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-emerald-200/60 flex-wrap gap-2">
+                <span className="text-xs font-bold text-emerald-950 uppercase tracking-wide flex items-center gap-1.5">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-emerald-700">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                  Government DTCP Approval
+                </span>
+                <span className="text-xs font-bold text-emerald-900">
                   {currentMetadata.approvalNo}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-semibold text-[#1A0709]">
-                <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-md border border-gold-border/30 shadow-xs">
-                  <span className="text-[#1D4D27] font-bold">✓</span> 100% Clear Title
-                </span>
-                <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-md border border-gold-border/30 shadow-xs">
-                  <span className="text-[#1D4D27] font-bold">✓</span> Individual Patta Eligible
-                </span>
-                <span className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-md border border-gold-border/30 shadow-xs">
-                  <span className="text-[#1D4D27] font-bold">✓</span> Ready for Immediate Registration
-                </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-emerald-950 font-medium">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-emerald-700 font-bold text-sm">✓</span> 100% Clear Title
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-emerald-700 font-bold text-sm">✓</span> Individual Patta Eligible
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-emerald-700 font-bold text-sm">✓</span> Ready for Registration
+                </div>
               </div>
             </div>
 
-            {/* ACTION BUTTONS (HIGH CONTRAST & ACCESSIBLE) */}
+            {/* 4. ACTIONS: ENQUIRE VIA WHATSAPP & CALL HELPLINE */}
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => openWhatsApp(selectedPlot)}
-                className="flex-1 px-5 py-3 rounded-xl bg-[#1A0709] hover:bg-[#2D0E12] text-[#E5D2A6] hover:text-white border border-[#C6A15B] font-mono text-xs sm:text-[13px] font-bold tracking-wider text-center cursor-pointer shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                className="flex-1 px-5 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-sm font-bold tracking-wide text-center cursor-pointer shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-[#C6A15B]">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="shrink-0">
                   <path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" />
                 </svg>
-                <span>ENQUIRE VIA WHATSAPP →</span>
+                <span>Enquire via WhatsApp</span>
               </button>
               <a
                 href="tel:+919363599754"
-                className="px-5 py-3 rounded-xl bg-white hover:bg-[#FAF7F2] text-[#1A0709] border-2 border-[#1A0709] font-mono text-xs sm:text-[13px] font-bold tracking-wider text-center cursor-pointer shadow-sm hover:shadow transition-all flex items-center justify-center gap-2"
+                className="px-5 py-3.5 rounded-xl bg-slate-900 hover:bg-black text-white text-sm font-bold tracking-wide text-center cursor-pointer shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                 </svg>
-                <span>CALL NOW</span>
+                <span>Call Helpline</span>
               </a>
             </div>
           </div>

@@ -78,7 +78,7 @@ export const LOCATION_MASTERPLANS = {
     city: 'KAMBALAMPATTI, POLLACHI',
     tag: 'FLAGSHIP DTCP LAYOUT',
     approvalBadge: 'DTCP NO: 02/2025',
-    title: 'SHASHTIKA ANANYA PALMS & VISTAS',
+    title: 'KAMBALAMPATTI LAYOUT',
     subtitle: 'Kambalampatti Village, Anaimalai Taluk, Coimbatore District',
     englishTitle: 'LAYOUT PLAN SHOWING THE PROPOSED LAYOUT OF HOUSE SITES IN S.F.NO-209/1, 222/1A1 & 222/2A1B1 AT KAMBALAPATTI VILLAGE, ANAIMALAI TALUK, COIMBATORE DISTRICT.',
     tamilTitle: 'மனைப்பிரிவு வரைபடம் - கம்பளபட்டி கிராமம், ஆனைமலை வட்டம்',
@@ -93,6 +93,7 @@ export const LOCATION_MASTERPLANS = {
     sold: 16,
     plotSizes: '1,038 to 1,615 Sq.Ft (2.38 to 3.71 Cents)',
     dimensions: "28'×40', 30'×35', 30'×40', 30'×42', Corner Sites",
+    cardImg: '/Images/Kambalampatti_Realistic_Plots.jpg',
     blueprintImg: '/Images/Masterplan_Kambalapatti.png',
     roads: {
       panchayatNorth: '12.00m (40 FT) Panchayat Tar Road (North)',
@@ -128,6 +129,7 @@ export const LOCATION_MASTERPLANS = {
     sold: 4,
     plotSizes: '1,500 to 3,359 Sq.Ft (3.44 to 7.71 Cents)',
     dimensions: "31'×55', 33'×87', 40' Highway Corner Plots",
+    cardImg: '/Images/Kovilpalayam_Realistic_Plots.jpg',
     blueprintImg: '/Images/Kovilpalayam_Plan.jpg',
     roads: {
       panchayatNorth: 'Proposed 7.20m (24 FT) Layout Tar Road',
@@ -164,6 +166,7 @@ export const LOCATION_MASTERPLANS = {
     sold: 9,
     plotSizes: '1,099 to 1,870 Sq.Ft (2.52 to 4.29 Cents)',
     dimensions: "28'×55', 30'×50', 35'×40', Commercial Frontage",
+    cardImg: '/Images/Siruvani_Realistic_Plots.jpg',
     blueprintImg: '/Images/Siruvani_Plan.jpg',
     roads: {
       panchayatNorth: '28 FT & 30 FT Layout Tar Road (North Row)',
@@ -205,7 +208,7 @@ export const LOCATION_MASTERPLANS = {
     city: 'KAMBALAMPATTI, POLLACHI',
     tag: 'FLAGSHIP DTCP LAYOUT',
     approvalBadge: 'DTCP NO: 02/2025',
-    title: 'SHASHTIKA ANANYA PALMS & VISTAS',
+    title: 'KAMBALAMPATTI LAYOUT',
     subtitle: 'Kambalampatti Village, Anaimalai Taluk, Coimbatore District',
     desc: '64 DTCP Approved House Sites • S.F.NO-209/1 • Anaimalai Taluk Corridor',
     roadWidths: '40 FT & 33 FT Tar Roads',

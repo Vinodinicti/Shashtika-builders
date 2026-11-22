@@ -1018,15 +1018,16 @@
     font-size: 0.6rem !important;
     letter-spacing: 1.5px !important;
     margin-bottom: 8px !important;
-    color: #99793B !important;
-    font-weight: 700 !important;
+    color: #1A0709 !important;
+    font-weight: 900 !important;
   }
 
   footer p.font-body,
   footer .footer-brand-desc {
     font-size: 0.78rem !important;
     line-height: 1.55 !important;
-    color: #4A3E3D !important;
+    color: #1A0709 !important;
+    font-weight: 700 !important;
     margin-bottom: 12px !important;
   }
 
@@ -1044,7 +1045,7 @@
     letter-spacing: 1.5px !important;
     margin-bottom: 12px !important;
     color: #1A0709 !important;
-    font-weight: 800 !important;
+    font-weight: 900 !important;
   }
 
   .footer-nav-list {
@@ -1061,7 +1062,8 @@
     align-items: center !important;
     gap: 6px !important;
     font-size: 0.82rem !important;
-    color: #4A3E3D !important;
+    color: #1A0709 !important;
+    font-weight: 700 !important;
     padding: 2px 0 !important;
     background: transparent !important;
     border: none !important;
@@ -1072,10 +1074,10 @@
 
   .footer-nav-list li a::before {
     content: '›' !important;
-    color: #C6A15B !important;
+    color: #99793B !important;
     font-size: 1rem !important;
     line-height: 1 !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
   }
 
   .footer-nav-list li a:active,
@@ -1148,13 +1150,14 @@
     font-size: 0.68rem !important;
     border-top: 1px solid rgba(198, 161, 91, 0.25) !important;
     width: 100% !important;
-    color: #6B5E59 !important;
+    color: #1A0709 !important;
+    font-weight: 700 !important;
   }
 
   .footer-helpline-box a {
     font-size: 0.74rem !important;
     color: #1A0709 !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     display: block !important;
     margin-top: 2px !important;
     white-space: nowrap !important;
@@ -1167,10 +1170,12 @@
     align-items: center !important;
     text-align: center !important;
     gap: 10px !important;
-    padding-top: 18px !important;
-    border-top: 1px solid rgba(198, 161, 91, 0.25) !important;
-    font-size: 0.66rem !important;
+    padding-top: 14px !important;
+    border-top: 1px solid rgba(198, 161, 91, 0.35) !important;
+    font-size: 0.68rem !important;
     line-height: 1.45 !important;
+    color: #1A0709 !important;
+    font-weight: 700 !important;
   }
 
   .footer-bottom-bar > div {
@@ -1183,7 +1188,8 @@
   .footer-bottom-bar button {
     padding: 4px 6px !important;
     font-size: 0.68rem !important;
-    color: #E5D2A6 !important;
+    color: #1A0709 !important;
+    font-weight: 700 !important;
     text-decoration: underline !important;
   }
 }
@@ -1196,37 +1202,79 @@
     padding-bottom: 40px !important;
   }
 
-  /* Availability Filter Chips — Horizontal Scrollable Carousel */
-  .availability-bar {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    scroll-snap-type: x mandatory !important;
-    gap: 8px !important;
-    padding: 4px 6px 12px 6px !important;
-    justify-content: flex-start !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-    margin-bottom: 16px !important;
+  /* Plots Hero CTA Buttons on Mobile */
+  .plots-hero-section .hero-fit-content .flex.flex-wrap.items-center.gap-4 {
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 10px !important;
   }
 
-  .availability-bar::-webkit-scrollbar {
+  .plots-hero-section .hero-fit-content .flex.flex-wrap.items-center.gap-4 a {
+    width: 100% !important;
+    text-align: center !important;
+    justify-content: center !important;
+    padding: 13px 18px !important;
+    min-height: 48px !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* Location Segmented Switcher — Horizontal Touch Strip */
+  .plots-location-switcher {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    padding: 4px !important;
+    gap: 4px !important;
+    border-radius: 12px !important;
+  }
+
+  .plots-location-switcher::-webkit-scrollbar {
     display: none !important;
   }
 
-  .filter-chip {
+  .plots-location-switcher button {
     flex: 0 0 auto !important;
-    scroll-snap-align: start !important;
-    padding: 8px 14px !important;
-    font-size: 0.72rem !important;
-    border-radius: 8px !important;
     white-space: nowrap !important;
+    padding: 8px 12px !important;
+    font-size: 0.72rem !important;
+    min-height: 38px !important;
+  }
+
+  /* Availability Status Filter Chips — Horizontal Touch Strip */
+  .plots-filter-chips {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    padding: 2px 4px 6px 4px !important;
+    gap: 6px !important;
+  }
+
+  .plots-filter-chips::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .plots-filter-chips button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 6px 12px !important;
+    font-size: 0.72rem !important;
+    min-height: 34px !important;
   }
 
   /* Masterplan Blueprint Card */
   .masterplan-card {
     padding: 14px 12px !important;
-    border-radius: 12px !important;
+    border-radius: 14px !important;
   }
 
   .masterplan-toolbar {
@@ -1244,13 +1292,17 @@
   }
 
   /* Zoom controls: touch-friendly bar */
-  .masterplan-toolbar .flex.items-center.gap-1\.5 {
+  .masterplan-toolbar .flex.items-center.gap-1 {
     gap: 6px !important;
+    width: 100% !important;
+    justify-content: space-between !important;
+    padding: 6px 10px !important;
+    min-height: 40px !important;
   }
 
   .masterplan-toolbar button {
-    padding: 6px 12px !important;
-    font-size: 0.75rem !important;
+    padding: 6px 14px !important;
+    font-size: 0.8rem !important;
     min-height: 36px !important;
   }
 
@@ -1284,10 +1336,29 @@
     display: none !important;
   }
 
+  /* Location, Amenities & Key Places Sidebar Card on Mobile */
+  .plots-location-sidebar {
+    width: 100% !important;
+    margin-top: 18px !important;
+  }
+
+  .plots-location-sidebar .relative.h-28.sm\:h-32 {
+    height: 160px !important;
+  }
+
+  .plots-location-sidebar h3 {
+    font-size: 1.15rem !important;
+  }
+
+  .plots-location-sidebar button,
+  .plots-location-sidebar a {
+    min-height: 44px !important;
+  }
+
   /* 64 Plots Directory Specification Card */
   .layout-summary-table-card {
     padding: 16px 12px !important;
-    border-radius: 12px !important;
+    border-radius: 14px !important;
     margin-top: 24px !important;
   }
 
@@ -1308,28 +1379,31 @@
     flex-wrap: nowrap !important;
     padding-bottom: 4px !important;
     scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 
   .plots-table-header-bar .flex.flex-wrap.gap-2 button {
     flex: 0 0 auto !important;
     white-space: nowrap !important;
-    padding: 6px 12px !important;
+    padding: 7px 13px !important;
+    min-height: 36px !important;
   }
 
-  /* 4-Table 2x2 Responsive Mobile Grid (2 tables on top, 2 tables below) */
+  /* Plots Tables Grid: 1 table per row on Phones (<640px) for Maximum Readability */
   .layout-summary-table-card .plots-tables-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-    padding: 2px !important;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+    padding: 0 !important;
   }
 
   .plots-single-table-card {
     min-width: 0 !important;
     width: 100% !important;
     overflow: hidden !important;
-    border-radius: 6px !important;
+    border-radius: 10px !important;
     border: 1px solid rgba(198, 161, 91, 0.45) !important;
+    box-shadow: 0 2px 8px rgba(26, 7, 9, 0.05) !important;
   }
 
   .plots-single-table-card table {
@@ -1340,26 +1414,25 @@
 
   .plots-single-table-card table th,
   .plots-single-table-card table td {
-    padding: 3.5px 1.5px !important;
-    line-height: 1.15 !important;
+    padding: 6px 3px !important;
+    line-height: 1.25 !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
 
   .plots-single-table-card table th {
-    font-size: 0.56rem !important;
+    font-size: 0.68rem !important;
     font-weight: 700 !important;
-    letter-spacing: 0.2px !important;
+    letter-spacing: 0.4px !important;
   }
 
   .plots-single-table-card table td {
-    font-size: 0.62rem !important;
+    font-size: 0.76rem !important;
   }
 
   .plots-single-table-card table td span {
-    font-size: 0.52rem !important;
-    padding: 1.5px 2px !important;
-    letter-spacing: -0.2px !important;
+    font-size: 0.66rem !important;
+    padding: 2.5px 5px !important;
   }
 
   /* Plot Inspector Modal — Elegant Native Mobile Bottom-Sheet Behavior */
@@ -1424,6 +1497,23 @@
   }
 }
 
+/* Tablet Overrides for Plots Page (641px - 991px) */
+@media (min-width: 641px) and (max-width: 991px) {
+  .layout-summary-table-card .plots-tables-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .plots-single-table-card table th {
+    font-size: 0.62rem !important;
+    padding: 5px 2px !important;
+  }
+
+  .plots-single-table-card table td {
+    font-size: 0.68rem !important;
+  }
+}
+
 /* ==========================================================================
    13. ABOUT PAGE — MOBILE VIEW MANAGEMENT (AboutPage.jsx)
    ========================================================================== */
@@ -1434,9 +1524,9 @@
 
   /* Hero Video Section */
   .about-hero-video-section {
-    height: 55svh !important;
-    min-height: 360px !important;
-    max-height: 480px !important;
+    height: 48svh !important;
+    min-height: 300px !important;
+    max-height: 420px !important;
     position: relative !important;
     overflow: hidden !important;
   }
@@ -1448,24 +1538,25 @@
 
   /* Content Section below Video */
   .about-hero-content-section {
-    padding: 28px 16px !important;
+    padding: 24px 16px !important;
     position: relative !important;
   }
 
   .about-hero-title {
-    font-size: clamp(1.8rem, 6.5vw, 2.4rem) !important;
-    line-height: 1.15 !important;
-    margin-bottom: 8px !important;
+    font-size: clamp(1.25rem, 5vw, 2.1rem) !important;
+    line-height: 1.2 !important;
+    margin-bottom: 6px !important;
+    word-break: break-word !important;
   }
 
   .shashtika-wave-watermark {
-    font-size: 3.8rem !important;
+    font-size: 3.5rem !important;
     opacity: 0.04 !important;
   }
 
   /* Our Story Section */
   #our-story-section {
-    padding: 30px 14px !important;
+    padding: 28px 14px !important;
   }
 
   #our-story-section .grid {
@@ -1481,57 +1572,86 @@
   .story-heritage-badge {
     position: relative !important;
     inset: auto !important;
-    margin-top: 10px !important;
+    margin-top: 12px !important;
     width: 100% !important;
-    box-shadow: 0 4px 14px rgba(10, 19, 37, 0.25) !important;
+    padding: 12px 14px !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 14px rgba(10, 19, 37, 0.12) !important;
   }
 
-  /* 5-Stage Flip Cards Grid on Mobile */
-  .flip-card {
-    height: 410px !important;
-    width: 100% !important;
-    margin-bottom: 12px !important;
+  @media (max-width: 480px) {
+    .story-heritage-badge .flex {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 6px !important;
+    }
+    .story-heritage-badge .flex > span {
+      align-self: flex-start !important;
+    }
   }
 
-  .flip-card-front,
-  .flip-card-back {
-    border-radius: 12px !important;
-    padding: 14px !important;
+  /* Core Values Section */
+  #core-values-section {
+    padding: 30px 14px !important;
   }
 
-  .flip-card-front .h-32.sm\:h-36 {
-    height: 140px !important;
+  #core-values-section .grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
   }
 
-  .flip-card-front h3 {
-    font-size: 1.05rem !important;
-    margin-bottom: 4px !important;
+  .core-value-card {
+    border-radius: 14px !important;
   }
 
-  .flip-card-front p {
-    font-size: 0.76rem !important;
-    line-height: 1.45 !important;
+  .core-value-img-wrap {
+    height: 175px !important;
   }
 
-  .flip-card-back h4 {
-    font-size: 0.95rem !important;
+  .core-value-icon-medallion {
+    top: 140px !important;
+    right: 14px !important;
+    width: 48px !important;
+    height: 48px !important;
   }
 
-  .flip-card-back ul li {
-    font-size: 0.68rem !important;
-    padding: 4px 6px !important;
+  .core-value-icon-medallion svg {
+    width: 28px !important;
+    height: 28px !important;
   }
 
-  .flip-card-back button {
-    padding: 10px 12px !important;
-    font-size: 0.75rem !important;
-    min-height: 40px !important;
+  /* 5-Stage Development Process (Modern Single/Dual Grid on Mobile) */
+  #process-section {
+    padding: 30px 14px !important;
   }
 
-  /* Row 2 centered cards */
-  .flex.flex-col.md\:flex-row.justify-center.items-stretch.gap-6 {
+  .process-stages-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
     gap: 12px !important;
-    margin-top: 0 !important;
+  }
+
+  @media (min-width: 540px) and (max-width: 991px) {
+    .process-stages-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 14px !important;
+    }
+  }
+
+  .stage-process-card {
+    border-radius: 12px !important;
+    background: #FAF5EB !important;
+    border: 1px solid rgba(198, 161, 91, 0.45) !important;
+    box-shadow: 0 3px 10px rgba(26, 7, 9, 0.04) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+  }
+
+  .stage-process-card:active {
+    transform: scale(0.99) !important;
+  }
+
+  .stage-process-card .relative.h-28.sm\:h-32 {
+    height: 125px !important;
   }
 
   /* Workflow CTA Banner */
@@ -1540,6 +1660,7 @@
     flex-direction: column !important;
     text-align: center !important;
     gap: 14px !important;
+    border-radius: 14px !important;
   }
 
   .workflow-cta-banner h4 {
@@ -1548,8 +1669,10 @@
 
   .workflow-cta-banner a {
     width: 100% !important;
-    padding: 12px 18px !important;
-    font-size: 0.78rem !important;
+    padding: 13px 18px !important;
+    font-size: 0.8rem !important;
+    min-height: 48px !important;
+    justify-content: center !important;
   }
 }
 
@@ -2726,14 +2849,16 @@
     font-size: 8.5px !important;
     margin-bottom: 6px !important;
     letter-spacing: 1.2px !important;
-    color: #99793B !important;
+    color: #1A0709 !important;
+    font-weight: 900 !important;
   }
 
   .footer-brand-desc {
     font-size: 0.72rem !important;
     line-height: 1.4 !important;
     margin-bottom: 8px !important;
-    color: #4A3E3D !important;
+    color: #1A0709 !important;
+    font-weight: 700 !important;
   }
 
   .footer-cert-badge {
@@ -2743,6 +2868,7 @@
     background: #FAF7F2 !important;
     color: #1A0709 !important;
     border-color: rgba(198, 161, 91, 0.45) !important;
+    font-weight: 900 !important;
   }
 
   /* Col 2: Navigation Links */
@@ -2751,6 +2877,7 @@
     margin-bottom: 6px !important;
     letter-spacing: 1px !important;
     color: #1A0709 !important;
+    font-weight: 900 !important;
   }
 
   .footer-nav-list {
@@ -2769,7 +2896,8 @@
     font-size: 0.75rem !important;
     padding: 2px 0 !important;
     display: inline-block !important;
-    color: #4A3E3D !important;
+    color: #1A0709 !important;
+    font-weight: 700 !important;
   }
 
   /* Col 3: Direct Contact */
@@ -2777,7 +2905,8 @@
     font-size: 0.72rem !important;
     line-height: 1.4 !important;
     margin-bottom: 8px !important;
-    color: #4A3E3D !important;
+    color: #1A0709 !important;
+    font-weight: 700 !important;
   }
 
   .footer-contact-icons {
@@ -2804,6 +2933,8 @@
     padding-top: 6px !important;
     font-size: 0.68rem !important;
     border-top-color: rgba(198, 161, 91, 0.25) !important;
+    color: #1A0709 !important;
+    font-weight: 700 !important;
   }
 
   /* Bottom Bar */
@@ -2814,6 +2945,8 @@
     line-height: 1.35 !important;
     text-align: center !important;
     border-top-color: rgba(198, 161, 91, 0.25) !important;
+    color: #1A0709 !important;
+    font-weight: 700 !important;
   }
 
   .footer-bottom-bar .flex.items-center.gap-2\.5,

@@ -78,8 +78,8 @@ export default function QuickEnquirySection() {
             <span className="architectural-tag text-[#99793B] font-bold mb-2">
               INSTANT LAYOUT &amp; PLOT ENQUIRY
             </span>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#1A0709] mt-1 mb-2 tracking-wide">
-              Quick Plot &amp; Villa Enquiry
+            <h2 className="reviews-main-title">
+              QUICK PLOT &amp; VILLA ENQUIRY
             </h2>
             <p className="font-body text-xs sm:text-sm text-[#521D24] leading-relaxed">
               Submit your target area and contact details for instant AI lead priority evaluation and project engineer callback.

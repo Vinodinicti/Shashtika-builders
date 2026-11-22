@@ -43,21 +43,30 @@ export const KOVILPALAYAM_METADATA = {
   locationHighlights: {
     title: "Kovilpalayam Layout Highlights",
     subtitle: "Pollachi Main Road Corridor, Coimbatore District",
-    image: "/Images/Kovilpalayam_Plan.jpg",
+    image: "/Images/Kovilpalayam_Realistic_Plots.jpg",
     imageCaption: "Magizhum Nagar - 32 DTCP Villa Plots",
     tag: "LOCATION & AMENITIES",
     mapsUrl: "https://maps.app.goo.gl/u5u8yJGThUuk6nq39?g_st=iw",
     points: [
       "Direct frontage on 40 FT (12.20m) Pollachi Main Road State Highway",
       "Just 10 minutes travel distance from Pollachi Town centre",
-      "Very close to reputed schools, matriculation institutes & colleges",
-      "Solar street lighting infrastructure across all layout avenues",
-      "Wide 40 FT, 30 FT (9.00m) and 24 FT (7.20m) heavy-duty asphalt tar roads",
-      "Fully secured Gated Community with grand entrance and compound",
-      "Copious potable sweet groundwater with high sweet water table",
-      "100% Vastu-compliant layout designed for immediate living & investment",
-      "DTCP Approved with clear parent documents & bank loan support",
-      "Instant spot registration & individual revenue Patta transfer"
+      "Solar street lighting & gated community layout infrastructure",
+      "DTCP Approved with clear documents & immediate Patta transfer"
+    ],
+    amenitiesList: [
+      { icon: "🛣️", title: "40 FT Highway & 30 FT Tar Roads", desc: "Wide internal roads with concrete curbs" },
+      { icon: "💡", title: "Solar LED Street Lighting", desc: "Energy efficient automated solar street lamps" },
+      { icon: "🏛️", title: "Gated Community Entrance", desc: "Secured arch entryway & perimeter fencing" },
+      { icon: "💧", title: "Copious Sweet Groundwater", desc: "Abundant pure sweet groundwater table" },
+      { icon: "⚡", title: "TANGEDCO Electricity Power", desc: "Direct 3-phase domestic electricity lines" },
+      { icon: "🧭", title: "100% Vastu Sites", desc: "Approved individual villa sites as per Vastu" }
+    ],
+    nearbyPlaces: [
+      { name: "Pollachi Main Road State Highway", time: "Direct (0 Min)", dist: "Frontage" },
+      { name: "Kinathukadavu Railway Station & Town", time: "8 Mins", dist: "5.5 km" },
+      { name: "Pollachi Town Center & Commercial Hub", time: "10 Mins", dist: "8.0 km" },
+      { name: "Eachanari Temple & Malumichampatti", time: "15 Mins", dist: "14 km" },
+      { name: "Leading Engineering & Matric Schools", time: "5-10 Mins", dist: "3.5 km" }
     ]
   }
 };
