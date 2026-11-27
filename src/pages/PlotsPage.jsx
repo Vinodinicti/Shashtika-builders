@@ -278,7 +278,7 @@ export default function PlotsPage() {
 
   const renderPlotTable = (title, plots, rangeSubtitle) => {
     return (
-      <div key={keyId || title} className="plots-single-table-card border border-gold-border/40 rounded-xl bg-white shadow-xs flex flex-col overflow-hidden">
+      <div key={rangeSubtitle || title} className="plots-single-table-card border border-gold-border/40 rounded-xl bg-white shadow-xs flex flex-col overflow-hidden">
         {/* Compact Table Section Header */}
         <div className="bg-espresso-950 text-gold-light py-2 px-2.5 border-b border-gold-border/40 flex items-center justify-between">
           <div className="flex items-center gap-1.5 min-w-0">
