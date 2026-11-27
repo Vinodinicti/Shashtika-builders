@@ -278,7 +278,7 @@ export default function PlotsPage() {
 
   const renderPlotTable = (title, plots, rangeSubtitle) => {
     return (
-      <div className="plots-single-table-card border border-gold-border/40 rounded-xl bg-white shadow-xs flex flex-col overflow-hidden">
+      <div key={keyId || title} className="plots-single-table-card border border-gold-border/40 rounded-xl bg-white shadow-xs flex flex-col overflow-hidden">
         {/* Compact Table Section Header */}
         <div className="bg-espresso-950 text-gold-light py-2 px-2.5 border-b border-gold-border/40 flex items-center justify-between">
           <div className="flex items-center gap-1.5 min-w-0">
@@ -394,8 +394,8 @@ export default function PlotsPage() {
   return (
     <div className="plots-page-container min-h-screen bg-biscuit-100 text-espresso-900 pb-20">
       
-      {/* 1. HERO SECTION (ALIGNED EXACTLY LIKE HOME HERO) */}
-      <section className="plots-hero-section">
+      {/* 1. HERO SECTION (100% VIEWPORT SCREEN FIT MATCHING HOME HERO) */}
+      <section className="plots-hero-section hero-100vh-section">
         <div
           className="plots-full-image"
           style={{ backgroundImage: "url('/Images/Plots_Hero_Bg.jpg')" }}

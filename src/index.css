@@ -156,7 +156,8 @@ body {
    ========================================================================== */
 .hero-100vh-section {
   position: relative;
-  width: 100vw;
+  width: 100%;
+  max-width: 100%;
   height: 100vh;
   min-height: 540px;
   max-height: 100vh;
@@ -2504,13 +2505,17 @@ body {
 .plots-hero-section {
   position: relative;
   width: 100%;
-  min-height: 580px;
+  max-width: 100%;
+  height: 100vh;
+  min-height: 540px;
+  max-height: 100vh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   overflow: hidden;
   background-color: var(--espresso-dark, #1A0709);
-  padding-top: 140px;
-  padding-bottom: 70px;
+  padding-top: 72px;
+  padding-bottom: 24px;
   border-bottom: 1.5px solid var(--gold-border);
 }
 
@@ -2524,7 +2529,6 @@ body {
   background-size: cover;
   background-position: center;
   filter: brightness(0.95);
-  transform: scale(1.02);
 }
 
 .plots-hero-overlay {
@@ -2678,6 +2682,41 @@ body {
 /* ==========================================================================
    ABOUT PAGE STYLING, VIDEO HERO & 3D FLIP CARD ENGINE
    ========================================================================== */
+.about-hero-section {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: 100vh;
+  min-height: 540px;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #140C08;
+  padding-top: 72px;
+  padding-bottom: 24px;
+  border-bottom: 1.5px solid var(--gold-border);
+}
+
+.about-hero-full-media {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.about-hero-full-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background-color: #140C08;
+}
+
 .about-hero-video-section {
   position: relative;
   width: 100%;
@@ -3198,13 +3237,17 @@ body {
 .gallery-hero-compact {
   position: relative;
   width: 100%;
-  min-height: 580px;
+  max-width: 100%;
+  height: 100vh;
+  min-height: 540px;
+  max-height: 100vh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
   overflow: hidden;
   background-color: #1A0709;
-  padding-top: 140px;
-  padding-bottom: 70px;
+  padding-top: 72px;
+  padding-bottom: 20px;
   border-bottom: 1.5px solid var(--gold-border);
 }
 
@@ -3948,13 +3991,17 @@ body {
 .contact-hero-section {
   position: relative;
   width: 100%;
-  min-height: 520px;
+  max-width: 100%;
+  height: 100vh;
+  min-height: 540px;
+  max-height: 100vh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   overflow: hidden;
   background-color: #1A0709;
-  padding-top: 110px;
-  padding-bottom: 60px;
+  padding-top: 72px;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--gold-border);
 }
 

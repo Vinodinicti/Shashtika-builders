@@ -21,102 +21,102 @@ export const CATEGORY_LABELS = {
 export const DEFAULT_GALLERY_IMAGES = [
   {
     id: 'gal-1',
-    src: '/Images/Hero_Arch.jpg',
-    title: 'Grand Entrance Gate Arch & Palm Boulevard',
-    category: 'arches',
-    categoryLabel: 'ENTRANCE ARCH',
-    location: 'Pollachi Main Road Enclave',
-    desc: 'Majestic 40ft wide gated entrance with perimeter security kiosk and illuminated architectural signage.'
+    src: '/Images/Kambalampatti_Realistic_Plots.jpg',
+    title: 'Kambalampatti DTCP Approved Township (64 Plots)',
+    category: 'roads',
+    categoryLabel: 'PLOTTED LAYOUT',
+    location: 'Kambalapatti Village, Anaimalai Taluk',
+    desc: '40ft & 33ft wide blacktop Panchayat tar roads, children play park, sweet natural groundwater, and DTCP No: 02/2025.'
   },
   {
     id: 'gal-2',
-    src: '/Images/Shashtika_Engineered_Roads.jpg',
-    title: '40ft & 30ft Heavy-Duty Asphalt Tar Roads',
+    src: '/Images/Kovilpalayam_Realistic_Plots.jpg',
+    title: 'Kovilpalayam Magizhum Nagar (32 Plots)',
     category: 'roads',
-    categoryLabel: 'TAR ROADS',
-    location: 'Eachanari Bypass Corridor',
-    desc: 'Heavy 4-layer bitumen compaction with concrete road kerbs and underground rainwater runoff lines.'
+    categoryLabel: 'STATE HIGHWAY',
+    location: 'Pollachi Main Road, Kovilpalayam',
+    desc: 'Direct 40ft State Highway frontage, 30ft & 24ft internal tar roads, solar street lighting, and gated entrance.'
   },
   {
     id: 'gal-3',
-    src: '/Images/Shashtika_Process_2_DTCP.jpg',
-    title: 'Government DTCP & RERA Approved Blueprints',
-    category: 'planning',
-    categoryLabel: 'TOWN PLANNING',
-    location: 'Kambalampatti, Pollachi',
-    desc: '100% sanctioned layout blueprints with 10% dedicated public park space and wide road corridors.'
+    src: '/Images/Siruvani_Realistic_Plots.jpg',
+    title: "Siruvani Sakthivel's Avenue (47 Plots)",
+    category: 'roads',
+    categoryLabel: 'FOOTHILLS PLOTS',
+    location: 'Siruvani Main Road, Madawarayapuram',
+    desc: 'Scenic Western Ghats foothills corridor, dedicated layout water tank with pure sweet Siruvani water, DTCP No: 261/2025.'
   },
   {
     id: 'gal-4',
-    src: '/Images/Hero_Villa.jpg',
-    title: 'Contemporary Luxury Villa Elevation',
-    category: 'villas',
-    categoryLabel: 'LUXURY VILLA',
-    location: 'Kovaipudur Mountain View',
-    desc: 'Custom-designed contemporary residential villa with Western Ghats backdrop and private landscaped lawn.'
+    src: '/Images/Shashtika_Process_4_Arch.jpg',
+    title: 'SHASHTIKA Grand Gated Entrance Arch & Security',
+    category: 'arches',
+    categoryLabel: 'ENTRANCE ARCH',
+    location: 'Coimbatore & Pollachi Corridors',
+    desc: 'Majestic gated entrance arch with illuminated SHASHTIKA branding, security post, and solar street illumination.'
   },
   {
     id: 'gal-5',
-    src: '/Images/Shashtika_Process_4_Arch.jpg',
-    title: 'Gated Security Arch & Boundary Enclosure',
-    category: 'arches',
-    categoryLabel: 'GATED SECURITY',
-    location: 'Anaimalai Taluk Enclave',
-    desc: 'Gated community perimeter wall with royal palm landscaping and 24/7 security checkpoint.'
+    src: '/Images/Shashtika_Luxury_House.jpg',
+    title: 'Contemporary Luxury Two-Storey Villa',
+    category: 'villas',
+    categoryLabel: 'LUXURY HOUSE',
+    location: 'Mountain View Gated Enclave',
+    desc: 'Modern minimalist residence featuring teak wood louvers, glass balcony railings, landscaped garden, and paved private driveway.'
   },
   {
     id: 'gal-6',
-    src: '/Images/Shashtika_Process_3_Infra.jpg',
-    title: 'Underground Stormwater Drainage Network',
+    src: '/Images/Shashtika_Plot_Avenue.jpg',
+    title: '40ft Asphalt Avenues & Demarcated Plots',
     category: 'roads',
-    categoryLabel: 'CIVIL INFRA',
-    location: 'Coimbatore Regional Corridor',
-    desc: 'Engineered drainage system to prevent waterlogging during monsoon seasons and ensure 30+ year road life.'
+    categoryLabel: 'ENGINEERED ROADS',
+    location: 'Anaimalai Highway Belt',
+    desc: 'Freshly paved smooth blacktop avenues with yellow-and-black concrete curbs, solar streetlights, and numbered corner stones.'
   },
   {
     id: 'gal-7',
-    src: '/Images/Shashtika_Process_5_Handover.jpg',
-    title: 'Numbered Concrete Boundary Corner Stones',
-    category: 'construction',
-    categoryLabel: 'HANDOVER',
-    location: 'Kambalampatti Village Layout',
-    desc: 'Clearly planted revenue boundary stones demarcating every individual plot for instant possession.'
+    src: '/Images/Shashtika_Farm_Plots.jpg',
+    title: 'Scenic Coconut Grove Farm Plots',
+    category: 'roads',
+    categoryLabel: 'FARM PLOTS',
+    location: 'Mahalingapuram Corridor, Pollachi',
+    desc: 'Surrounded by mature coconut palm groves and verdant fields, 30ft blacktop internal road, stone drains, and boundary fencing.'
   },
   {
     id: 'gal-8',
-    src: '/Images/Shashtika_Heritage_Story.jpg',
-    title: 'Site Engineering & Technical Layout Audit',
+    src: '/Images/Shashtika_Township_Park.jpg',
+    title: "Children's Play Park & Community Green Reserve",
     category: 'planning',
-    categoryLabel: 'SITE AUDIT',
-    location: 'Pollachi Heritage Enclave',
-    desc: 'On-site technical evaluation, groundwater quality testing, and contour mapping by senior civil engineers.'
+    categoryLabel: 'TOWNSHIP PARK',
+    location: 'Kambalampatti Township Reserve',
+    desc: 'Dedicated 10% public park area with modern outdoor children play equipment, paved walking track, benches, and flowering gardens.'
   },
   {
     id: 'gal-9',
-    src: '/Images/Upcoming_Emerald_Palms.jpg',
-    title: 'Emerald Palms Gated Residential Layout',
+    src: '/Images/Hero_Villa.jpg',
+    title: 'Custom Contemporary Villa Elevation',
     category: 'villas',
-    categoryLabel: 'RESIDENTIAL',
-    location: 'Kovilpalayam Corridor',
-    desc: 'Scenic plotted enclave nestled amidst coconut groves with 33ft central avenue and sweet groundwater.'
+    categoryLabel: 'LUXURY VILLA',
+    location: 'Kovaipudur Mountain View',
+    desc: 'Custom-designed contemporary residential villa with Western Ghats backdrop, Vastu compliance, and private lawn.'
   },
   {
     id: 'gal-10',
-    src: '/Images/Construction_Underway.jpg',
-    title: 'Road Sub-Base Compaction & Kerbing',
-    category: 'construction',
-    categoryLabel: 'CONSTRUCTION',
-    location: 'Pollachi Corridor Layout',
-    desc: 'Mechanical roller compaction of wet-mix macadam stone base prior to asphalt tar paving.'
+    src: '/Images/Shashtika_Engineered_Roads.jpg',
+    title: '40ft Heavy-Duty Asphalt Road Infrastructure',
+    category: 'roads',
+    categoryLabel: 'TAR ROADS',
+    location: 'Coimbatore & Pollachi Belts',
+    desc: 'Heavy 4-layer bitumen compaction with concrete road kerbs and underground rainwater runoff drainage conduits.'
   },
   {
     id: 'gal-11',
-    src: '/Images/Upcoming_Royal_Enclave.jpg',
-    title: 'Royal Enclave Master Plotted Township',
-    category: 'arches',
-    categoryLabel: 'COMMUNITY',
-    location: 'Coimbatore Airport Corridor',
-    desc: 'Master-planned layout with solar street lighting, underground utilities, and landscaped walkways.'
+    src: '/Images/Shashtika_Process_2_DTCP.jpg',
+    title: 'Official Government DTCP Approved Master Blueprints',
+    category: 'planning',
+    categoryLabel: 'TOWN PLANNING',
+    location: 'Kambalampatti & Siruvani',
+    desc: '100% sanctioned layout blueprints with 10% dedicated public park space and wide road corridors.'
   },
   {
     id: 'gal-12',
@@ -124,48 +124,48 @@ export const DEFAULT_GALLERY_IMAGES = [
     title: 'Tar Road Paving & Solar Luminaire Installation',
     category: 'construction',
     categoryLabel: 'CONSTRUCTION',
-    location: 'Anaimalai Highway',
+    location: 'Siruvani Main Road',
     desc: 'Hot-mix asphalt surfacing and automatic solar street luminaire poles erected across all layout streets.'
   },
   {
     id: 'gal-13',
-    src: '/Images/Shashtika_Legacy_Appreciation.jpg',
-    title: 'Coconut Grove Agro-Residential Farm Layout',
-    category: 'roads',
-    categoryLabel: 'GREEN LAYOUT',
-    location: 'Mahalingapuram, Pollachi',
-    desc: 'Lush greenery, copiously sweet drinking groundwater, and scenic mountain views for tranquil living.'
+    src: '/Images/Cornerstone_Handover.jpg',
+    title: 'Numbered Concrete Revenue Boundary Stones',
+    category: 'construction',
+    categoryLabel: 'HANDOVER',
+    location: 'Anaimalai Taluk',
+    desc: 'Planted revenue corner boundary stones clearly demarcating each individual plot for dispute-free possession.'
   },
   {
     id: 'gal-14',
-    src: '/Images/Masterplan_Kambalapatti.png',
-    title: 'Approved DTCP No. 02/2025 Blueprint Plan',
-    category: 'planning',
-    categoryLabel: 'BLUEPRINT',
-    location: 'S.F.No 209/1 & 222/1A1',
-    desc: 'Official 64-plot DTCP approved layout map with 12m Panchayat tar roads and dedicated public park.'
+    src: '/Images/Shashtika_Process_5_Handover.jpg',
+    title: 'Individual Plot Demarcation & Marker Alignment',
+    category: 'construction',
+    categoryLabel: 'DEMARCATION',
+    location: 'Kovilpalayam Layout',
+    desc: 'Official survey demarcation markers aligning plot boundaries directly in accordance with DTCP layout sanctions.'
   },
   {
     id: 'gal-15',
-    src: '/Images/Upcoming_Green_Valley.jpg',
-    title: 'Green Valley Foothill Residential Enclave',
-    category: 'villas',
-    categoryLabel: 'FOOTHILL ESTATE',
-    location: 'Kovaipudur Foothills',
-    desc: 'Boutique residential enclave surrounded by scenic hills, cool breeze, and 100% clear parent deeds.'
-  },
-  {
-    id: 'gal-16',
     src: '/Images/Construction_Key_Handover.jpg',
     title: 'Plot Possession & Title Deed Handover',
     category: 'construction',
     categoryLabel: 'HANDOVER',
     location: 'Sub-Registrar Office, Pollachi',
     desc: 'Assisted registration, clear sale deed execution, and individual Patta transfer completed for plot owners.'
+  },
+  {
+    id: 'gal-16',
+    src: '/Images/Construction_Underway.jpg',
+    title: 'Road Sub-Base Compaction & Kerbing',
+    category: 'construction',
+    categoryLabel: 'CONSTRUCTION',
+    location: 'Coimbatore Regional Layout',
+    desc: 'Mechanical roller compaction of wet-mix macadam stone base prior to asphalt tar paving.'
   }
 ];
 
-export const STORAGE_KEY_GALLERY = 'shashtika_gallery_master_list';
+export const STORAGE_KEY_GALLERY = 'shashtika_gallery_master_list_v3';
 
 export function loadMasterGalleryImages() {
   if (typeof window === 'undefined') return DEFAULT_GALLERY_IMAGES;

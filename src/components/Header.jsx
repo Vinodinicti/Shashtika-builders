@@ -5,11 +5,16 @@ export default function Header({ onOpenNav }) {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      const top = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      setScrolled(top > 20);
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('hashchange', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('hashchange', handleScroll);
+    };
   }, []);
 
   const handleLogoClick = (e) => {

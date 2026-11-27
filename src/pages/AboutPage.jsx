@@ -42,43 +42,24 @@ export default function AboutPage() {
   return (
     <div className="about-page-container min-h-screen bg-[#F8F3EA] text-espresso-900 pb-10">
       
-      {/* 1. HERO VIDEO SECTION (CLEAN VIDEO PLAYER WITH NO TEXT OVERLAY) */}
-      <section className="about-hero-video-section">
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="w-full h-full object-cover object-center filter brightness-[0.88] contrast-[1.05]"
-          poster="/Images/Shashtika_Heritage_Story.jpg"
-          aria-label="SHASHTIKA residential communities"
-        >
-          <source src="/Images/about-hero.mp4" type="video/mp4" />
-        </video>
+      {/* 1. HERO SECTION (CLEAN 100% VIEWPORT SCREEN FIT VIDEO/BG MATCHING HOME HERO) */}
+      <section className="about-hero-section hero-100vh-section">
+        {/* Edge-to-Edge Video or Fallback Image Background */}
+        <div className="about-hero-full-media">
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="w-full h-full object-cover object-center filter brightness-[0.92] contrast-[1.04]"
+            poster="/Images/Shashtika_Plot_Avenue.jpg"
+            aria-label="SHASHTIKA residential communities"
+          >
+            <source src="/Images/about-hero.mp4" type="video/mp4" />
+          </video>
+        </div>
         <div className="about-hero-video-overlay" />
-      </section>
-
-      {/* 2. HERO CONTENT SECTION (LOCATED BELOW THE VIDEO WITH ANIMATIONS & WATERMARK) */}
-      <section className="about-hero-content-section">
-        {/* Moving Wave Golden Glow SHASHTIKA Watermark */}
-        <div className="shashtika-wave-watermark select-none pointer-events-none">
-          SHASHTIKA
-        </div>
-
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-[3] flex flex-col items-center justify-center text-center">
-          <div className="architectural-tag mb-2" style={{ color: '#E5D2A6' }}>
-            SHASHTIKA HERITAGE
-          </div>
-
-          <h1 className="about-hero-title">
-            <span className="gold-glow-letters">25+ YEARS OF TRUST</span>
-          </h1>
-
-          <p className="font-body text-xs sm:text-sm lg:text-base text-[#D4C3A3] max-w-xl mx-auto leading-relaxed">
-            Transforming raw land into structured, clear-title residential communities across Kambalampatti, Siruvani and Kovilpalayam.
-          </p>
-        </div>
       </section>
 
       {/* 2. OUR STORY & 25+ YEAR PROVENANCE */}

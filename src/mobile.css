@@ -20,9 +20,10 @@
     --mobile-nav-width: 85vw;
   }
 
-  html, body {
+  html, body, #root, main {
     overflow-x: hidden !important;
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-tap-highlight-color: rgba(198, 161, 91, 0.2);
@@ -268,11 +269,24 @@
     border-bottom: 2px solid rgba(198, 161, 91, 0.45) !important;
   }
 
+  /* About Hero Section on Mobile: Clean Edge-to-Edge Cinematic Video Banner */
+  .about-hero-section {
+    height: 48svh !important;
+    min-height: 280px !important;
+    max-height: 420px !important;
+    padding: 0 !important;
+    display: block !important;
+    position: relative !important;
+    overflow: hidden !important;
+    border-bottom: 2px solid rgba(198, 161, 91, 0.45) !important;
+  }
+
   /* 4.2 Background Images Framing — Perfectly Centered & Un-Zoomed Like Desktop */
   .hero-full-image,
   .plots-full-image,
   .gallery-hero-bg-img,
   .contact-hero-bg-img,
+  .about-hero-full-media,
   .admin-hero-bg-img {
     position: absolute !important;
     inset: 0 !important;
@@ -465,6 +479,27 @@
     border-radius: 4px !important;
     box-sizing: border-box !important;
     transition: all 0.25s ease !important;
+  }
+
+  /* Compact Phone Screen (< 480px): Clean Full-Width Hero Action Buttons */
+  @media (max-width: 480px) {
+    .hero-fit-content .flex.flex-wrap.items-center.gap-4,
+    .hero-fit-content .flex.flex-wrap.gap-4.items-center {
+      flex-direction: column !important;
+      width: 100% !important;
+      gap: 9px !important;
+    }
+
+    .hero-fit-content .flex.flex-wrap.items-center.gap-4 a,
+    .hero-fit-content .flex.flex-wrap.gap-4.items-center a,
+    .hero-fit-content .btn,
+    .hero-fit-content .btn-primary,
+    .hero-fit-content .btn-outline-gold {
+      width: 100% !important;
+      justify-content: center !important;
+      padding: 12px 16px !important;
+      min-height: 44px !important;
+    }
   }
 
   /* Dual Slide Indicators on Mobile */
@@ -1523,15 +1558,28 @@
   }
 
   /* Hero Video Section */
+  .about-hero-section,
   .about-hero-video-section {
     height: 48svh !important;
-    min-height: 300px !important;
+    min-height: 280px !important;
     max-height: 420px !important;
     position: relative !important;
     overflow: hidden !important;
+    padding: 0 !important;
   }
 
+  .about-hero-full-media,
+  .about-hero-video-section {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .about-hero-full-media video,
   .about-hero-video-section video {
+    width: 100% !important;
+    height: 100% !important;
     object-fit: cover !important;
     object-position: center !important;
   }

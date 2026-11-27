@@ -1,151 +1,152 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { DEFAULT_GALLERY_IMAGES, loadMasterGalleryImages } from '../data/galleryData';
 
-// Project Database identical to the original archive
+// Project Database - Real SHASHTIKA Layouts & Developments matching Plots Page
 const galleryProjects = [
   {
-    id: 'proj-1',
+    id: 'proj-kambalampatti',
     category: 'plotted',
     categoryBadge: 'PLOTTED LAYOUT',
-    verticalLabel: 'SHASHTIKA GOLDEN VISTAS',
-    title: 'SHASHTIKA Golden Vistas',
-    modalTitle: 'SHASHTIKA GOLDEN VISTAS',
-    location: 'Pollachi Main Road, Coimbatore',
-    locationTag: 'POLLACHI MAIN ROAD',
-    tag: 'FLAGSHIP GATED COMMUNITY',
+    verticalLabel: 'KAMBALAMPATTI ENCLAVE',
+    title: 'Kambalampatti Village Layout',
+    modalTitle: 'SHASHTIKA KAMBALAMPATTI TOWNSHIP',
+    location: 'Kambalapatti Village, Anaimalai Taluk, Coimbatore District',
+    locationTag: 'ANAIMALAI TALUK CORRIDOR',
+    tag: '64 DTCP PLOTS • 40FT & 33FT ROADS',
     status: '100% DTCP APPROVED',
-    modalStatus: 'ONGOING LAYOUT',
+    modalStatus: 'DTCP NO: 02/2025',
     statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
-    img: '/Images/Hero_Arch.jpg',
-    cadLabel: 'CAD BLUEPRINT ACTIVE',
-    shortSpecs: '145 Units • 40ft Roads',
-    totalPlots: '228 DTCP Approved Plots',
-    roadWidth: '40 Ft Main Boulevard & 30 Ft Streets',
-    plotSizes: '2.0 to 10.0+ Cents (1,200 - 4,500 Sq.Ft)',
-    approval: 'DTCP Approval No. 123/2024 • RERA Registered',
-    price: 'Starting ₹ 21.60 Lakhs',
-    highlights: 'Grand architectural entrance arch, 24/7 security kiosk, underground drainage, solar streetlights, and 10% reserved landscape park area.',
-    description: 'Our flagship 22-acre gated plotted layout strategically located on Pollachi Main Road. Designed with wide 40ft asphalt roads, lush coconut groves, and instant bank loan approval.'
+    img: '/Images/Kambalampatti_Realistic_Plots.jpg',
+    cadLabel: 'DTCP NO: 02/2025',
+    shortSpecs: '64 Plots • 40ft & 33ft Roads',
+    totalPlots: '64 DTCP Approved Plots (1 Acre 80 Cents)',
+    roadWidth: '40 FT (12.00m) & 33 FT (10.00m) Panchayat Tar Roads',
+    plotSizes: '1,200 to 2,400 Sq.Ft (2.75 to 5.5 Cents)',
+    approval: 'DTCP Approval No. 02/2025 (ம.வ / கோ.உ.தி.மு. எண்: 02/2025)',
+    price: 'Budget-Friendly Direct Registry',
+    highlights: '100% DTCP approved (02/2025), S.F.No 209/1, 222/1A1 & 222/2A1B1, 10% land gifted to Panchayat for Children Park & Green Space, sweet natural groundwater, TANGEDCO electricity, 15 mins to Aliyar Dam & Pollachi.',
+    description: 'Prime 1 Acre 80 Cents gated plotted township located in Kambalapatti Village, Anaimalai Taluk. Features 64 clear-title plots with wide 40ft and 33ft asphalt tar roads, serene coconut grove ambiance, and 100% clear parent documents.'
   },
   {
-    id: 'proj-2',
-    category: 'villas',
-    categoryBadge: 'LUXURY VILLAS',
-    verticalLabel: 'SAKTHI PALM GROVE',
-    title: 'Sakthi Palm Grove',
-    modalTitle: 'SAKTHI PALM GROVE',
-    location: 'Kovaipudur Bypass Corridor, Coimbatore',
-    locationTag: 'KOVAIPUDUR ENCLAVE',
-    tag: 'LUXURY VILLA ENCLAVE',
-    status: 'LAUNCHING SOON',
-    modalStatus: 'LAUNCHING SOON',
+    id: 'proj-kovilpalayam',
+    category: 'plotted',
+    categories: ['plotted', 'villas'],
+    categoryBadge: 'VILLAS & PLOTS',
+    verticalLabel: 'KOVILPALAYAM MAGIZHUM NAGAR',
+    title: 'SHASHTIKA Magizhum Nagar',
+    modalTitle: 'SHASHTIKA MAGIZHUM NAGAR',
+    location: 'Pollachi Main Road State Highway Frontage, Kovilpalayam, Coimbatore',
+    locationTag: 'POLLACHI MAIN ROAD HIGHWAY',
+    tag: '32 DTCP VILLA PLOTS • STATE HIGHWAY',
+    status: 'DTCP APPROVED',
+    modalStatus: 'LIMITED 32 PLOTS',
     statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
-    img: '/Images/Hero_Villa.jpg',
-    cadLabel: 'VILLA ELEVATION CAD',
-    shortSpecs: '85 Villa Sites • Mountain View',
-    totalPlots: '85 Premium Villa Sites',
-    roadWidth: '40 Ft Asphalt Avenues',
-    plotSizes: '3.0 to 8.0 Cents (1,306 - 3,480 Sq.Ft)',
-    approval: 'DTCP Approved Layout',
-    price: 'Starting ₹ 28.50 Lakhs',
-    highlights: 'Panoramic Western Ghats mountain views, gated compound perimeter wall, rainwater harvesting pits, and children play garden.',
-    description: 'Exclusive villa plot enclave nestled in the serene foothills of Kovaipudur, featuring turnkey custom house construction by SHASHTIKA engineers.'
+    img: '/Images/Kovilpalayam_Realistic_Plots.jpg',
+    cadLabel: 'STATE HIGHWAY FRONTAGE',
+    shortSpecs: '32 Units • 40ft Highway Frontage',
+    totalPlots: '32 DTCP Approved Individual Villas & Plots',
+    roadWidth: '40 FT Highway & 30 FT / 24 FT Internal Tar Roads',
+    plotSizes: '1,200 to 2,400 Sq.Ft (2.75 to 5.5 Cents)',
+    approval: '100% DTCP Approved Layout (32 மனைகள் மட்டும்)',
+    price: 'Affordable Luxury Plot Pricing',
+    highlights: 'Direct frontage on 40 FT (12.20m) Pollachi Main Road State Highway, 10 mins from Pollachi Town centre, solar LED street lighting, abundant sweet groundwater table, gated community entrance arch.',
+    description: 'Exclusive 32-plot boutique gated residential layout situated directly on Pollachi Main Road State Highway at Kovilpalayam. Designed for premium custom villa construction with solar streetlights and instant Patta registration.'
   },
   {
-    id: 'proj-3',
-    category: 'completed',
-    categoryBadge: 'FARM PLOTS',
-    verticalLabel: 'SHASHTIKA GREEN ENCLAVE',
-    title: 'SHASHTIKA Green Enclave',
-    modalTitle: 'SHASHTIKA GREEN ENCLAVE',
-    location: 'Mahalingapuram, Pollachi',
-    locationTag: 'MAHALINGAPURAM',
-    tag: 'PREMIUM FARM PLOTS',
-    status: 'DELIVERED',
-    modalStatus: 'COMPLETED & DELIVERED',
-    statusBadgeClass: 'bg-[#C6A15B] text-[#1A0709]',
-    img: '/Images/Shashtika_Legacy_Appreciation.jpg',
-    cadLabel: 'FARM BOUNDARY MAP',
-    shortSpecs: '120 Farm Parcels • Sold Out',
-    totalPlots: '120 Agricultural-to-Residential Plots',
-    roadWidth: '30 Ft & 40 Ft Concrete Kerb Roads',
-    plotSizes: '5.0 to 15.0 Cents',
-    approval: '100% Clear Title • Parent Deed Verified',
-    price: 'Sold Out (High ROI Appreciation)',
-    highlights: 'Mature coconut plantations, drip irrigation, electricity connection to every plot boundary, and 24/7 water supply.',
-    description: 'A benchmark green farm plot development in Pollachi delivered with complete legal verification and 100% customer satisfaction.'
+    id: 'proj-siruvani',
+    category: 'plotted',
+    categoryBadge: 'FOOTHILLS PLOTS',
+    verticalLabel: 'SIRUVANI SAKTHIVEL AVENUE',
+    title: "SHASHTIKA Sakthivel's Avenue",
+    modalTitle: "SHASHTIKA SAKTHIVEL'S AVENUE",
+    location: 'Siruvani Main Road, WQWH+W57 Madawarayapuram, Coimbatore',
+    locationTag: 'SIRUVANI FOOTHILLS CORRIDOR',
+    tag: '47 DTCP APPROVED PLOTS • SIRUVANI WATER',
+    status: 'DTCP APPROVED',
+    modalStatus: 'DTCP NO: 261/2025',
+    statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
+    img: '/Images/Siruvani_Realistic_Plots.jpg',
+    cadLabel: 'DTCP NO: 261/2025',
+    shortSpecs: '47 Plots • 30ft & 28ft Tar Roads',
+    totalPlots: '47 DTCP Approved Plots (1 Acre 80 Cents)',
+    roadWidth: '30 FT & 28 FT Engineered Tar Roads',
+    plotSizes: '1,099 to 1,870 Sq.Ft (2.52 to 4.29 Cents)',
+    approval: 'DTCP Approval No. 261/2025 • S.F.NO-89/1A2A, 89/1A3A1 & 89/1A3B',
+    price: 'Starting ₹ 14.50 Lakhs',
+    highlights: 'Scenic Western Ghats foothills setting on Siruvani Main Road, dedicated layout water tank with pure sweet Siruvani drinking water, prime commercial entrance space reserve, 30ft & 28ft tar roads with concrete curbs.',
+    description: "Magnificent 47-plot foothills residential township spanning 1 Acre 80 Cents on Siruvani Main Road, Madawarayapuram. Breathtaking Western Ghats mountain vistas, abundant sweet Siruvani groundwater, and DTCP sanction 261/2025."
   },
   {
-    id: 'proj-4',
+    id: 'proj-infra',
     category: 'infra',
     categoryBadge: 'INFRASTRUCTURE',
-    verticalLabel: 'EACHANARI HERITAGE',
-    title: 'Eachanari Heritage Layout',
-    modalTitle: 'EACHANARI HERITAGE LAYOUT',
-    location: 'Eachanari Bypass Highway, Coimbatore',
-    locationTag: 'EACHANARI HIGHWAY',
-    tag: 'HIGHWAY CORRIDOR ENCLAVE',
-    status: 'FEW PLOTS LEFT',
-    modalStatus: 'FEW PLOTS AVAILABLE',
+    verticalLabel: 'SHASHTIKA GATED SECURITY',
+    title: 'Gated Security Arch & Infrastructure',
+    modalTitle: 'GRAND ENTRANCE ARCH & ROADS',
+    location: 'Kambalampatti, Kovilpalayam & Siruvani Enclaves',
+    locationTag: 'CIVIL INFRASTRUCTURE',
+    tag: 'ARCHITECTURAL GRAND ENTRY',
+    status: '100% COMPLETED',
+    modalStatus: 'INFRASTRUCTURE READY',
     statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
-    img: '/Images/Shashtika_Engineered_Roads.jpg',
-    cadLabel: 'HIGHWAY CORRIDOR CAD',
-    shortSpecs: '64 Parcels • 40ft Highway Road',
-    totalPlots: '64 Gated Layout Parcels',
-    roadWidth: '40 Ft Heavy-Duty Asphalt Road',
-    plotSizes: '2.5 to 6.0 Cents',
-    approval: 'DTCP Approval No. 88/2023',
-    price: 'Starting ₹ 24.80 Lakhs',
-    highlights: 'Direct connectivity to NH-209, 5 mins from top engineering institutions, underground utilities, and 24/7 solar lighting.',
-    description: 'Prime residential layout offering high connectivity to industrial corridors, top engineering colleges, and IT hubs.'
+    img: '/Images/Shashtika_Process_4_Arch.jpg',
+    cadLabel: '40FT ASPHALT INFRA',
+    shortSpecs: '40ft Tar Roads • Solar Lights',
+    totalPlots: 'All 3 Regional Townships',
+    roadWidth: '40 FT, 33 FT, 30 FT & 28 FT Heavy Tar Roads',
+    plotSizes: 'Grand Entrance Arch & Kerb Conduits',
+    approval: 'DTCP Sanctioned Layout Specifications',
+    price: 'Built-in Township Infrastructure',
+    highlights: 'Heavy-duty asphalt tar roads laid on stone base, underground stormwater drainage conduits, automatic solar LED streetlights, and signature grand entrance arch with security cabin.',
+    description: 'Every SHASHTIKA gated township is engineered with long-lasting black tar roads, pre-cast concrete kerb drainage, dedicated TANGEDCO power transformers, and signature architectural entrance arches.'
   },
   {
-    id: 'proj-5',
-    category: 'plotted',
-    categoryBadge: 'URBAN PLOTS',
-    verticalLabel: 'PEELAMEDU PARK VISTAS',
-    title: 'Peelamedu Park Vistas',
-    modalTitle: 'PEELAMEDU PARK VISTAS',
-    location: 'Peelamedu Main Rd, Coimbatore',
-    locationTag: 'PEELAMEDU ROAD',
-    tag: 'URBAN PLOTTED COMMUNITY',
-    status: 'COMPLETED',
-    modalStatus: 'COMPLETED',
+    id: 'proj-villas',
+    category: 'villas',
+    categoryBadge: 'LUXURY VILLAS',
+    verticalLabel: 'CUSTOM LUXURY VILLAS',
+    title: 'Turnkey Luxury Villa Construction',
+    modalTitle: 'SHASHTIKA CUSTOM LUXURY VILLAS',
+    location: 'Kovilpalayam & Siruvani Mountain View Corridors',
+    locationTag: 'TURNKEY CONSTRUCTION',
+    tag: 'CUSTOM ARCHITECTURAL ELEVATIONS',
+    status: 'ORDERS OPEN',
+    modalStatus: 'TURNKEY HOMES',
     statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
-    img: '/Images/Plots_Hero_Bg.jpg',
-    cadLabel: 'URBAN SURVEY GRID',
-    shortSpecs: '42 Urban Sites • Airport Corridor',
-    totalPlots: '42 Urban Plots',
-    roadWidth: '30 Ft Internal Roads',
-    plotSizes: '2.0 to 4.5 Cents',
-    approval: 'DTCP & Local Body Approved',
-    price: 'Starting ₹ 32.00 Lakhs',
-    highlights: 'Gated entrance, corporation water supply connection, proximity to Coimbatore International Airport & major hospitals.',
-    description: 'Urban plotted layout offering prime city convenience near Coimbatore International Airport and major healthcare hubs.'
+    img: '/Images/Hero_Villa.jpg',
+    cadLabel: '3D VILLA ELEVATION',
+    shortSpecs: 'Turnkey Construction • 3D Design',
+    totalPlots: 'Custom Villa Plots Across Layouts',
+    roadWidth: '40 FT & 30 FT Asphalt Avenues',
+    plotSizes: '2.5 to 10.0+ Cents',
+    approval: 'DTCP Approved & Building Sanction',
+    price: 'Custom Estimates (Plot + Construction)',
+    highlights: 'Turnkey villa construction by SHASHTIKA in-house civil engineering team, 100% Vastu compliance, premium teakwood woodwork, branded fixtures, and panoramic Western Ghats backdrop.',
+    description: 'Turnkey custom architectural villa construction service on your chosen SHASHTIKA plot. From 3D elevation planning and foundation to complete handover with 10-year structural warranty.'
   },
   {
-    id: 'proj-6',
-    category: 'plotted',
-    categoryBadge: 'PARK LAYOUT',
-    verticalLabel: 'SHASHTIKA HERITAGE GARDENS',
-    title: 'SHASHTIKA Heritage Gardens',
-    modalTitle: 'SHASHTIKA HERITAGE GARDENS',
-    location: 'Hope College Corridor, Coimbatore',
-    locationTag: 'HOPE COLLEGE',
-    tag: 'HERITAGE LANDSCAPE LAYOUT',
-    status: 'ONGOING',
-    modalStatus: 'ONGOING',
-    statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
-    img: '/Images/Shashtika_Heritage_Story.jpg',
-    cadLabel: 'PARK LAYOUT BLUEPRINT',
-    shortSpecs: '96 Gated Sites • Park Included',
-    totalPlots: '96 Gated Residential Plots',
-    roadWidth: '40 Ft & 30 Ft Asphalt Roads',
-    plotSizes: '2.75 to 7.5 Cents',
-    approval: 'DTCP & RERA Approved',
-    price: 'Starting ₹ 29.90 Lakhs',
-    highlights: 'Lush avenue trees, compound wall security, underground drainage lines, and walking track.',
-    description: 'Heritage residential community combining eco-friendly landscaping with robust civil infrastructure built under SHASHTIKA.'
+    id: 'proj-delivered',
+    category: 'completed',
+    categoryBadge: 'DELIVERED',
+    verticalLabel: 'SPOT REGISTRATION & PATTA',
+    title: 'Demarcated Plots & Patta Handover',
+    modalTitle: '100% SPOT REGISTRATION & PATTA HANDOVER',
+    location: 'Anaimalai & Coimbatore Sub-Registrar Offices',
+    locationTag: 'LEGAL CERTAINTY & DELIVERED',
+    tag: '25+ YEARS OF HERITAGE & TRUST',
+    status: '100% DELIVERED',
+    modalStatus: 'INSTANT PATTA HANDOVER',
+    statusBadgeClass: 'bg-[#C6A15B] text-[#1A0709]',
+    img: '/Images/Cornerstone_Handover.jpg',
+    cadLabel: 'LEGAL TITLE WARRANTY',
+    shortSpecs: '30-Yr Legal Search • Spot Patta',
+    totalPlots: 'Over 1,750+ Plots Delivered Since 1999',
+    roadWidth: 'Numbered Concrete Boundary Stones',
+    plotSizes: 'Demarcated Corner Stones On All 4 Corners',
+    approval: '100% Dispute-Free Legal Title Warranty',
+    price: 'Complete Legal & Patta Support',
+    highlights: '30+ years clean parent deed & Encumbrance Certificate (EC) audit, zero mortgages, numbered concrete boundary stones planted on all 4 corners, spot registration at SRO, and individual Patta transfer.',
+    description: 'Backed by 25+ years of trust since 1999, SHASHTIKA delivers dispute-free ownership. We assist you with complete documentation, bank loan support up to 80%, hassle-free registration, and Patta in your name.'
   }
 ];
 
@@ -188,7 +189,7 @@ export default function GalleryPage() {
 
   const filteredProjects = galleryProjects.filter(p => {
     if (activeFilter === 'all') return true;
-    return p.category === activeFilter;
+    return p.category === activeFilter || (p.categories && p.categories.includes(activeFilter));
   });
 
   const handleCardClick = (proj) => {
@@ -213,9 +214,9 @@ export default function GalleryPage() {
   return (
     <div className="bg-[#F8F3EA] min-h-screen text-[#1A0709]">
       {/* =========================================================================
-          HERO COMPACT SECTION
+          HERO COMPACT SECTION (100% VIEWPORT SCREEN FIT MATCHING HOME HERO)
           ========================================================================= */}
-      <section className="gallery-hero-compact">
+      <section className="gallery-hero-compact hero-100vh-section">
         {/* Full Edge-to-Edge Entrance Arch Background Image */}
         <div className="gallery-hero-bg-img" />
 
@@ -442,12 +443,12 @@ export default function GalleryPage() {
 
           {/* 1. CONTINUOUS DUAL-TRACK AUTO-SCROLLING MARQUEE */}
           <div className="mb-14">
-            <div className="flex items-center justify-between mb-3 px-1">
-              <span className="font-mono text-xs font-bold text-gold-dark tracking-wider uppercase flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                LIVE SITE PHOTOGRAPHY REEL (AUTO-SCROLLING • HOVER TO PAUSE)
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+              <span className="font-mono text-[10.5px] sm:text-xs font-bold text-gold-dark tracking-wider uppercase flex items-center gap-1.5 flex-wrap">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0" />
+                LIVE SITE PHOTOGRAPHY REEL <span className="hidden sm:inline">(AUTO-SCROLLING • HOVER TO PAUSE)</span>
               </span>
-              <span className="hidden sm:inline font-mono text-xs text-espresso-600">
+              <span className="font-mono text-[11px] sm:text-xs text-espresso-600">
                 Click any image to enlarge
               </span>
             </div>

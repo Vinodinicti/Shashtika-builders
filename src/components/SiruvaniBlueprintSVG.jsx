@@ -60,7 +60,7 @@ export default function SiruvaniBlueprintSVG({
   };
 
   // Helper to render plots with clean Kambalampatti typography
-  const renderPlot = (plotNum, x, y, width, height, watermark = null) => {
+  const renderPlot = (plotNum, x, y, width, height) => {
     const plot = getPlotObj(plotNum);
     if (!plot) return null;
 
@@ -72,7 +72,7 @@ export default function SiruvaniBlueprintSVG({
 
     return (
       <g
-        key={plotNum}
+        key={`plot-${plotNum}-${x}-${y}`}
         onClick={() => onSelectPlot(plot)}
         className="cursor-pointer transition-transform duration-150 group"
         style={{
@@ -93,23 +93,6 @@ export default function SiruvaniBlueprintSVG({
           filter={isSelected ? 'url(#selected-glow-siru)' : 'url(#plot-shadow-siru)'}
           className="transition-colors duration-150 hover:brightness-110"
         />
-
-        {/* Watermark for Sold or Booked (Subtle like the blueprint) */}
-        {watermark && (
-          <text
-            x={cx}
-            y={cy - 14}
-            textAnchor="middle"
-            fill={s.textColor}
-            opacity="0.25"
-            fontFamily="sans-serif"
-            fontSize="8"
-            fontWeight="900"
-            letterSpacing="0.8"
-          >
-            {watermark}
-          </text>
-        )}
 
         {/* 2-Digit Plot Number (Clean bold format enlarged for clear visibility) */}
         <text
@@ -261,17 +244,17 @@ export default function SiruvaniBlueprintSVG({
       {/* ============================================================== */}
 
       {/* --- TOP ROW: LEFT GROUP (PLOTS 01 TO 08) --- */}
-      {renderPlot(1, 30, 70, 48, 125, "SOLD")}
-      {renderPlot(2, 78, 70, 36, 125, "SOLD")}
-      {renderPlot(3, 114, 70, 36, 125, "SOLD")}
-      {renderPlot(4, 150, 70, 36, 125, "SOLD")}
+      {renderPlot(1, 30, 70, 48, 125)}
+      {renderPlot(2, 78, 70, 36, 125)}
+      {renderPlot(3, 114, 70, 36, 125)}
+      {renderPlot(4, 150, 70, 36, 125)}
       {renderPlot(5, 186, 70, 36, 125)}
       {renderPlot(6, 222, 70, 36, 125)}
       {renderPlot(7, 258, 70, 38, 125)}
       {renderPlot(8, 296, 70, 38, 125)}
       {/* Plots 27 & 28 top branch (or booked continuation) */}
-      {renderPlot(27, 334, 70, 53, 125, "BOOKED")}
-      {renderPlot(28, 387, 70, 53, 125, "BOOKED")}
+      {renderPlot(27, 334, 70, 53, 125)}
+      {renderPlot(28, 387, 70, 53, 125)}
 
       {/* --- TOP ROW: RIGHT GROUP (PLOTS 29 TO 36 & COMMERCIAL SPACE) --- */}
       {renderPlot(29, 475, 70, 37, 125)}
@@ -282,7 +265,7 @@ export default function SiruvaniBlueprintSVG({
       {renderPlot(34, 660, 70, 37, 125)}
       {renderPlot(35, 697, 70, 37, 125)}
       {renderPlot(36, 734, 70, 37, 125)}
-      {renderPlot(16, 771, 70, 44, 125, "SOLD")}
+      {renderPlot(16, 771, 70, 44, 125)}
 
       {/* Commercial Space 1 (Top East: 89/1A2A) - Matching Flyer Exactly */}
       <g className="cursor-default">
@@ -329,7 +312,7 @@ export default function SiruvaniBlueprintSVG({
       </g>
 
       {/* --- BOTTOM ROW: BLOCK A (PLOTS 47, 46, 45) --- */}
-      {renderPlot(47, 30, 240, 78, 98, "SOLD")}
+      {renderPlot(47, 30, 240, 78, 98)}
       {renderPlot(46, 30, 338, 78, 103)}
       {renderPlot(45, 30, 441, 78, 104)}
 
@@ -353,17 +336,17 @@ export default function SiruvaniBlueprintSVG({
       {renderPlot(38, 340, 338, 78, 103)}
       {renderPlot(39, 340, 441, 78, 104)}
       {/* Right Column of Block C */}
-      {renderPlot(36, 418, 240, 84, 98, "SOLD")}
+      {renderPlot(36, 418, 240, 84, 98)}
       {renderPlot(35, 418, 338, 84, 103)}
       {renderPlot(34, 418, 441, 84, 104)}
 
       {/* --- BOTTOM ROW: BLOCK D (BOOKED BLOCK) --- */}
-      {renderPlot(25, 538, 240, 78, 98, "BOOKED")}
-      {renderPlot(26, 538, 338, 78, 103, "BOOKED")}
+      {renderPlot(25, 538, 240, 78, 98)}
+      {renderPlot(26, 538, 338, 78, 103)}
       {renderPlot(24, 538, 441, 78, 104)}
       {/* Right Column of Block D */}
-      {renderPlot(23, 616, 240, 84, 98, "BOOKED")}
-      {renderPlot(22, 616, 338, 84, 103, "BOOKED")}
+      {renderPlot(23, 616, 240, 84, 98)}
+      {renderPlot(22, 616, 338, 84, 103)}
       {renderPlot(19, 616, 441, 84, 104)}
 
       {/* --- BOTTOM ROW: BLOCK E (PLOTS 18 TO 13) --- */}
@@ -371,7 +354,7 @@ export default function SiruvaniBlueprintSVG({
       {renderPlot(17, 735, 338, 78, 103)}
       {renderPlot(21, 735, 441, 78, 104)}
       {/* Right Column of Block E */}
-      {renderPlot(15, 813, 240, 85, 98, "SOLD")}
+      {renderPlot(15, 813, 240, 85, 98)}
       {renderPlot(14, 813, 338, 85, 103)}
       {renderPlot(13, 813, 441, 85, 104)}
 

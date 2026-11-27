@@ -192,9 +192,9 @@ export default function ContactPage() {
   return (
     <div className="bg-[#F8F3EA] min-h-screen text-[#1A0709]">
       {/* =========================================================================
-          HERO COMPACT SECTION FOR CONTACT PAGE
+          HERO COMPACT SECTION (100% VIEWPORT SCREEN FIT MATCHING HOME HERO)
           ========================================================================= */}
-      <section className="contact-hero-section">
+      <section className="contact-hero-section hero-100vh-section">
         {/* Full Edge-to-Edge Background Image */}
         <div className="contact-hero-bg-img" />
 
@@ -219,7 +219,7 @@ export default function ContactPage() {
                 }}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded bg-gold-primary text-espresso-950 font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-gold-light hover:bg-gold-light transition-all shadow-[0_6px_20px_rgba(0,0,0,0.4)] cursor-pointer"
               >
-                SEND ENQUIRY ↓
+                SEND ENQUIRY
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>

@@ -29,15 +29,15 @@ export default function NavigationDrawer({ isOpen, onClose, currentRoute = 'home
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-[100] flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300"
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 z-10"
         onClick={onClose}
       />
 
       {/* Drawer Container with Crisp White Theme & Gold Border - Matches Header & Footer */}
-      <div className="nav-drawer-panel relative w-[52vw] min-w-[195px] max-w-[240px] sm:w-[350px] sm:max-w-[360px] bg-white h-full border-l-2 border-gold-primary/60 p-4 sm:p-7 flex flex-col justify-between shadow-[-15px_0_45px_rgba(26,7,9,0.18)] z-10 transition-transform duration-300">
+      <div className="nav-drawer-panel relative w-[52vw] min-w-[195px] max-w-[240px] sm:w-[350px] sm:max-w-[360px] bg-white h-full border-l-2 border-gold-primary/60 p-4 sm:p-7 flex flex-col justify-between shadow-[-15px_0_45px_rgba(26,7,9,0.18)] z-20 transition-transform duration-300">
         <div>
           {/* Header */}
           <div className="flex items-center justify-between pb-3 sm:pb-4">
