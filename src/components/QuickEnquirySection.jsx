@@ -75,30 +75,40 @@ export default function QuickEnquirySection() {
 
           {/* Header */}
           <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="architectural-tag text-[#99793B] font-bold mb-2">
+            <span 
+              className="inline-flex items-center gap-2 text-xs font-bold tracking-[1.5px] uppercase text-[#99793B] mb-2"
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            >
+              <span className="w-5 h-[1.5px] bg-gold-primary inline-block" />
               INSTANT LAYOUT &amp; PLOT ENQUIRY
             </span>
-            <h2 className="reviews-main-title">
+            <h2 className="reviews-main-title" style={{ fontFamily: 'var(--font-heading)', letterSpacing: '0.04em' }}>
               QUICK PLOT &amp; VILLA ENQUIRY
             </h2>
-            <p className="font-body text-xs sm:text-sm text-[#521D24] leading-relaxed">
+            <p 
+              className="text-xs sm:text-sm text-[#521D24] leading-relaxed font-medium"
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            >
               Submit your target area and contact details for instant AI lead priority evaluation and project engineer callback.
             </p>
           </div>
 
           {submittedLead ? (
-            <div className="max-w-xl mx-auto p-6 rounded-xl bg-[#FAF7F2] border-2 border-gold-primary shadow-md text-center animate-fadeIn">
+            <div 
+              className="max-w-xl mx-auto p-6 rounded-xl bg-[#FAF7F2] border-2 border-gold-primary shadow-md text-center animate-fadeIn"
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            >
               <div className="w-12 h-12 rounded-full bg-[#1A0709] text-gold-light text-2xl font-bold flex items-center justify-center mx-auto mb-3 border border-gold-primary/50 shadow-sm">
                 ✓
               </div>
               <h4 className="font-heading font-bold text-lg text-[#1A0709] mb-1">
                 Enquiry Successfully Submitted!
               </h4>
-              <p className="font-mono text-xs text-[#521D24] mb-4">
+              <p className="text-xs text-[#521D24] mb-4">
                 Lead ID: {submittedLead.id} • Status: <strong className="text-gold-antique">{submittedLead.aiPriority}</strong>
               </p>
               
-              <div className="p-3.5 rounded bg-white border border-gold-border/40 text-xs text-[#1A0709] font-mono space-y-1 mb-5 text-left shadow-xs">
+              <div className="p-3.5 rounded bg-white border border-gold-border/40 text-xs text-[#1A0709] space-y-1 mb-5 text-left shadow-xs">
                 <p>AI Score: <strong className="text-gold-antique">{submittedLead.aiScore}/100</strong></p>
                 <p>Action: {submittedLead.recommendedAction}</p>
               </div>
@@ -109,7 +119,7 @@ export default function QuickEnquirySection() {
                   setSubmittedLead(null);
                   setFormData({ name: '', mobile: '', area: '' });
                 }}
-                className="font-mono text-xs text-gold-antique hover:text-[#1A0709] underline uppercase cursor-pointer font-bold"
+                className="text-xs text-gold-antique hover:text-[#1A0709] underline uppercase cursor-pointer font-bold tracking-wider"
               >
                 ← Submit Another Enquiry
               </button>
@@ -118,7 +128,10 @@ export default function QuickEnquirySection() {
             <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-3 sm:space-y-4">
               <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                 <div>
-                  <label className="block font-mono text-[10px] tracking-wider text-[#1A0709] font-bold uppercase mb-1.5">
+                  <label 
+                    className="block text-[11px] sm:text-xs text-[#1A0709] font-bold uppercase mb-1.5"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: '0.08em' }}
+                  >
                     FULL NAME *
                   </label>
                   <input
@@ -127,12 +140,16 @@ export default function QuickEnquirySection() {
                     placeholder="e.g. Ramesh Kumar"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-3 rounded bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-gold-primary focus:bg-white focus:ring-1 focus:ring-gold-primary/30 transition-all"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                    className="w-full px-4 py-3 rounded bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-gold-primary focus:bg-white focus:ring-1 focus:ring-gold-primary/30 transition-all font-medium"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[10px] tracking-wider text-[#1A0709] font-bold uppercase mb-1.5">
+                  <label 
+                    className="block text-[11px] sm:text-xs text-[#1A0709] font-bold uppercase mb-1.5"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: '0.08em' }}
+                  >
                     MOBILE NO *
                   </label>
                   <input
@@ -141,13 +158,17 @@ export default function QuickEnquirySection() {
                     placeholder="e.g. 98422 10542"
                     value={formData.mobile}
                     onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                    className="w-full px-4 py-3 rounded bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-gold-primary focus:bg-white focus:ring-1 focus:ring-gold-primary/30 transition-all"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                    className="w-full px-4 py-3 rounded bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-gold-primary focus:bg-white focus:ring-1 focus:ring-gold-primary/30 transition-all font-medium"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] tracking-wider text-[#1A0709] font-bold uppercase mb-1.5">
+                <label 
+                  className="block text-[11px] sm:text-xs text-[#1A0709] font-bold uppercase mb-1.5"
+                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: '0.08em' }}
+                >
                   AREA / LOCATION *
                 </label>
                 <input
@@ -156,7 +177,8 @@ export default function QuickEnquirySection() {
                   placeholder="e.g. Kambalampatti, Siruvani, Kovilpalayam"
                   value={formData.area}
                   onChange={(e) => setFormData({ ...formData, area: e.target.value })}
-                  className="w-full px-4 py-3 rounded bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-gold-primary focus:bg-white focus:ring-1 focus:ring-gold-primary/30 transition-all"
+                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  className="w-full px-4 py-3 rounded bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-gold-primary focus:bg-white focus:ring-1 focus:ring-gold-primary/30 transition-all font-medium"
                 />
               </div>
 
@@ -164,7 +186,8 @@ export default function QuickEnquirySection() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-3.5 rounded bg-[#1A0709] hover:bg-[#2D0E12] text-white font-mono text-xs font-bold tracking-widest uppercase transition-all shadow-md disabled:opacity-50 cursor-pointer border border-gold-primary/40 hover:border-gold-primary"
+                  style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: '1.2px' }}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-3.5 rounded bg-[#1A0709] hover:bg-[#2D0E12] text-white text-xs sm:text-sm font-bold uppercase transition-all shadow-md disabled:opacity-50 cursor-pointer border border-gold-primary/40 hover:border-gold-primary"
                 >
                   <span>{loading ? 'EVALUATING AI SCORE...' : 'SUBMIT ENQUIRY'}</span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

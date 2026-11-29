@@ -6,9 +6,9 @@ export default function ContactPage() {
     phone: '',
     email: '',
     location: 'Kambalampatti',
-    purpose: 'Residential Construction',
+    purpose: '2 BHK Individual Villa',
     timeline: 'Within 15 Days (Immediate)',
-    budget: 'Below ₹25 Lakhs',
+    budget: 'Below ₹10 Lakhs',
     plot: '',
     message: ''
   });
@@ -180,10 +180,10 @@ export default function ContactPage() {
       name: '',
       phone: '',
       email: '',
-      location: 'Coimbatore',
-      purpose: 'Residential Construction',
+      location: 'Kambalampatti',
+      purpose: '2 BHK Individual Villa',
       timeline: 'Within 15 Days (Immediate)',
-      budget: 'Below ₹25 Lakhs',
+      budget: 'Below ₹10 Lakhs',
       plot: '',
       message: ''
     });
@@ -382,31 +382,31 @@ export default function ContactPage() {
 
             {/* RIGHT COLUMN: SITE VISIT & PLOT ENQUIRY FORM */}
             <div id="enquiry-form-section" className="contact-form-box">
-              <div className="mb-4 sm:mb-6">
+              <div className="mb-2.5 sm:mb-3">
                 <span className="architectural-tag">PROPERTY &amp; SITE VISIT ENQUIRY</span>
                 <h2 style={{
                   fontFamily: 'var(--font-heading)',
-                  fontSize: 'clamp(1.25rem, 2vw, 1.7rem)',
+                  fontSize: 'clamp(1.2rem, 1.8vw, 1.55rem)',
                   color: '#1A0709',
-                  marginTop: '4px',
-                  marginBottom: '4px',
+                  marginTop: '3px',
+                  marginBottom: '2px',
                   fontWeight: 800
                 }}>
                   SCHEDULE A SITE VISIT OR PLOT ENQUIRY
                 </h2>
-                <p style={{ color: '#521D24', fontSize: '0.82rem', lineHeight: '1.45' }}>
+                <p style={{ color: '#521D24', fontSize: '0.8rem', lineHeight: '1.4', marginBottom: '8px' }}>
                   Fill out your details below. Our project engineers will connect within 2 hours with verified plot layouts and pricing.
                 </p>
               </div>
 
               {errorMessage && (
-                <div className="mb-4 p-3 bg-red-100 border border-red-300 text-red-800 rounded text-xs">
+                <div className="mb-2 p-2.5 bg-red-100 border border-red-300 text-red-800 rounded text-xs">
                   {errorMessage}
                 </div>
               )}
 
               {submittedLead && (
-                <div className="mb-4 p-3.5 bg-emerald-50 border border-emerald-400 text-emerald-900 rounded-md">
+                <div className="mb-2.5 p-3 bg-emerald-50 border border-emerald-400 text-emerald-900 rounded-md">
                   <div className="flex items-center gap-2 font-bold mb-1 text-sm">
                     <span className="text-base">✓</span> Enquiry Successfully Submitted!
                   </div>
@@ -418,7 +418,7 @@ export default function ContactPage() {
 
               <form id="contact-form" onSubmit={handleSubmit}>
                 {/* 2 & 2 Pair 1: Full Name & Phone Number */}
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-3 sm:mb-4">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-2 sm:mb-2.5">
                   <div className="form-group mb-0">
                     <label className="form-label">FULL NAME *</label>
                     <input
@@ -447,7 +447,7 @@ export default function ContactPage() {
                 </div>
 
                 {/* 2 & 2 Pair 2: Email & Preferred Location */}
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-3 sm:mb-4">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-2 sm:mb-2.5">
                   <div className="form-group mb-0">
                     <label className="form-label">EMAIL ADDRESS</label>
                     <input
@@ -478,7 +478,7 @@ export default function ContactPage() {
                 </div>
 
                 {/* 2 & 2 Pair 3: Buying Purpose & Timeline */}
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-3 sm:mb-4">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-2 sm:mb-2.5">
                   <div className="form-group mb-0">
                     <label className="form-label">PURPOSE *</label>
                     <select
@@ -488,10 +488,11 @@ export default function ContactPage() {
                       className="form-select"
                       required
                     >
-                      <option value="Residential Construction">Residential Villa Construction</option>
-                      <option value="Investment & Appreciation">Investment &amp; Land Appreciation</option>
-                      <option value="Commercial / Office">Commercial Space</option>
-                      <option value="Farm Plot Retreat">Farm House Retreat</option>
+                      <option value="2 BHK Individual Villa">2 BHK Individual Villa</option>
+                      <option value="3 BHK Luxury Villa">3 BHK Luxury Villa</option>
+                      <option value="Duplex / Custom Villa">Duplex / Custom Villa</option>
+                      <option value="Residential Plot Purchase">Residential Plot Purchase</option>
+                      <option value="Investment & Land Appreciation">Investment &amp; Land Appreciation</option>
                     </select>
                   </div>
 
@@ -513,7 +514,7 @@ export default function ContactPage() {
                 </div>
 
                 {/* 2 & 2 Pair 4: Estimated Budget & Plot of Interest */}
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-3 sm:mb-4">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-2 sm:mb-2.5">
                   <div className="form-group mb-0">
                     <label className="form-label">BUDGET *</label>
                     <select
@@ -523,9 +524,11 @@ export default function ContactPage() {
                       className="form-select"
                       required
                     >
-                      <option value="Below ₹25 Lakhs">Below ₹25 Lakhs</option>
+                      <option value="Below ₹10 Lakhs">Below ₹10 Lakhs</option>
+                      <option value="₹10 Lakhs - ₹25 Lakhs">₹10 Lakhs – ₹25 Lakhs</option>
                       <option value="₹25 Lakhs - ₹50 Lakhs">₹25 Lakhs – ₹50 Lakhs</option>
-                      <option value="₹50 Lakhs - ₹1 Crore">₹50 Lakhs – ₹1 Crore</option>
+                      <option value="₹50 Lakhs - ₹75 Lakhs">₹50 Lakhs – ₹75 Lakhs</option>
+                      <option value="₹75 Lakhs - ₹1 Crore">₹75 Lakhs – ₹1 Crore</option>
                       <option value="Above ₹1 Crore">Above ₹1 Crore</option>
                     </select>
                   </div>
@@ -544,7 +547,7 @@ export default function ContactPage() {
                 </div>
 
                 {/* Additional Specifications / Notes */}
-                <div className="form-group mb-4">
+                <div className="form-group mb-2.5 sm:mb-3">
                   <label className="form-label">SPECIFICATIONS / NOTES</label>
                   <textarea
                     name="message"
@@ -560,7 +563,7 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-primary w-full justify-center text-center cursor-pointer disabled:opacity-50 py-3 sm:py-3.5"
+                  className="btn-primary w-full justify-center text-center cursor-pointer disabled:opacity-50 py-2.5 sm:py-3"
                   style={{ width: '100%' }}
                 >
                   {submitting ? 'PROCESSING ENQUIRY...' : 'SUBMIT ENQUIRY'}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { DEFAULT_GALLERY_IMAGES, loadMasterGalleryImages } from '../data/galleryData';
+import { DEFAULT_GALLERY_IMAGES, loadMasterGalleryImages, GALLERY_CATEGORIES } from '../data/galleryData';
 
 // Project Database - Real SHASHTIKA Layouts & Developments matching Plots Page
 const galleryProjects = [
@@ -16,7 +16,7 @@ const galleryProjects = [
     status: '100% DTCP APPROVED',
     modalStatus: 'DTCP NO: 02/2025',
     statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
-    img: '/Images/Kambalampatti_Realistic_Plots.jpg',
+    img: '/Images/Shashtika_Palm_Layout.jpg',
     cadLabel: 'DTCP NO: 02/2025',
     shortSpecs: '64 Plots • 40ft & 33ft Roads',
     totalPlots: '64 DTCP Approved Plots (1 Acre 80 Cents)',
@@ -65,7 +65,7 @@ const galleryProjects = [
     status: 'DTCP APPROVED',
     modalStatus: 'DTCP NO: 261/2025',
     statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
-    img: '/Images/Siruvani_Realistic_Plots.jpg',
+    img: '/Images/Shashtika_Plot_Milestone_Avenue.jpg',
     cadLabel: 'DTCP NO: 261/2025',
     shortSpecs: '47 Plots • 30ft & 28ft Tar Roads',
     totalPlots: '47 DTCP Approved Plots (1 Acre 80 Cents)',
@@ -89,7 +89,7 @@ const galleryProjects = [
     status: '100% COMPLETED',
     modalStatus: 'INFRASTRUCTURE READY',
     statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
-    img: '/Images/Shashtika_Process_4_Arch.jpg',
+    img: '/Images/Shashtika_Grand_Entrance_Arch.jpg',
     cadLabel: '40FT ASPHALT INFRA',
     shortSpecs: '40ft Tar Roads • Solar Lights',
     totalPlots: 'All 3 Regional Townships',
@@ -113,7 +113,7 @@ const galleryProjects = [
     status: 'ORDERS OPEN',
     modalStatus: 'TURNKEY HOMES',
     statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
-    img: '/Images/Hero_Villa.jpg',
+    img: '/Images/Shashtika_Luxury_Pool_Villa.jpg',
     cadLabel: '3D VILLA ELEVATION',
     shortSpecs: 'Turnkey Construction • 3D Design',
     totalPlots: 'Custom Villa Plots Across Layouts',
@@ -137,7 +137,7 @@ const galleryProjects = [
     status: '100% DELIVERED',
     modalStatus: 'INSTANT PATTA HANDOVER',
     statusBadgeClass: 'bg-[#C6A15B] text-[#1A0709]',
-    img: '/Images/Cornerstone_Handover.jpg',
+    img: '/Images/Shashtika_Plot_Milestone_Avenue.jpg',
     cadLabel: 'LEGAL TITLE WARRANTY',
     shortSpecs: '30-Yr Legal Search • Spot Patta',
     totalPlots: 'Over 1,750+ Plots Delivered Since 1999',
@@ -376,24 +376,6 @@ export default function GalleryPage() {
                   {/* Dedicated Image Container */}
                   <div className="gallery-item-img-wrap">
                     <img src={proj.img} alt={proj.title} loading="lazy" />
-
-                    {/* Top Classifying Bar Badges */}
-                    <div className="gallery-classifying-bar">
-                      <div className="gallery-badge-left">
-                        <span className="gallery-classifying-badge">
-                          {proj.categoryBadge}
-                        </span>
-                        <span className="gallery-cad-pill">
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <path d="M12 5v14M5 12h14" />
-                          </svg>
-                          {proj.cadLabel}
-                        </span>
-                      </div>
-                      <span className="gallery-status-badge">
-                        {proj.status}
-                      </span>
-                    </div>
                   </div>
 
                   {/* Card Bottom Body */}
@@ -423,31 +405,24 @@ export default function GalleryPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Section Heading */}
-          <div className="text-center max-w-3xl mx-auto mb-10">
+          <div className="text-center max-w-3xl mx-auto mb-8">
             <span className="architectural-tag">VISUAL ARCHIVE &amp; LIVE SITE REEL</span>
             <h2 style={{
               fontFamily: 'var(--font-heading)',
               fontSize: 'clamp(1.5rem, 2.3vw, 2.2rem)',
               color: '#1A0709',
               marginTop: '6px',
-              marginBottom: '10px',
+              marginBottom: '4px',
               fontWeight: 800,
               letterSpacing: '0.5px'
             }}>
               PROJECT DEVELOPMENTS &amp; PHOTO GALLERY
             </h2>
-            <p style={{ color: '#521D24', fontSize: '0.92rem', lineHeight: '1.6' }}>
-              Explore real photographs from our completed and ongoing plotted layouts, grand entrance arches, 40ft blacktop tar roads, underground drainage, and landscape development across Coimbatore &amp; Pollachi.
-            </p>
           </div>
 
-          {/* 1. CONTINUOUS DUAL-TRACK AUTO-SCROLLING MARQUEE */}
+          {/* CONTINUOUS DUAL-TRACK AUTO-SCROLLING MARQUEE REEL */}
           <div className="mb-14">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
-              <span className="font-mono text-[10.5px] sm:text-xs font-bold text-gold-dark tracking-wider uppercase flex items-center gap-1.5 flex-wrap">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0" />
-                LIVE SITE PHOTOGRAPHY REEL <span className="hidden sm:inline">(AUTO-SCROLLING • HOVER TO PAUSE)</span>
-              </span>
+            <div className="flex justify-end mb-3 px-1">
               <span className="font-mono text-[11px] sm:text-xs text-espresso-600">
                 Click any image to enlarge
               </span>
@@ -466,25 +441,7 @@ export default function GalleryPage() {
                       onClick={() => openLightboxByImgId(item.id)}
                     >
                       <img src={item.src} alt={item.title} loading="lazy" />
-                      <div className="gallery-marquee-overlay">
-                        <div className="flex justify-between items-start">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#1A0709] text-gold-light border border-gold-primary/50 shadow-xs">
-                            {item.categoryLabel}
-                          </span>
-                          <span className="w-6 h-6 rounded-full bg-gold-primary text-espresso-950 flex items-center justify-center text-xs font-bold shadow-sm">
-                            +
-                          </span>
-                        </div>
-                        <div>
-                          <h4 className="font-heading text-xs font-bold text-cream line-clamp-1 leading-snug">
-                            {item.title}
-                          </h4>
-                          <span className="font-mono text-[10px] text-gold-light/90 flex items-center gap-1 mt-0.5">
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-gold-primary shrink-0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                            {item.location}
-                          </span>
-                        </div>
-                      </div>
+                      <div className="gallery-marquee-zoom-btn">+</div>
                     </div>
                   ));
                 })()}
@@ -504,25 +461,7 @@ export default function GalleryPage() {
                       onClick={() => openLightboxByImgId(item.id)}
                     >
                       <img src={item.src} alt={item.title} loading="lazy" />
-                      <div className="gallery-marquee-overlay">
-                        <div className="flex justify-between items-start">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#1A0709] text-gold-light border border-gold-primary/50 shadow-xs">
-                            {item.categoryLabel}
-                          </span>
-                          <span className="w-6 h-6 rounded-full bg-gold-primary text-espresso-950 flex items-center justify-center text-xs font-bold shadow-sm">
-                            +
-                          </span>
-                        </div>
-                        <div>
-                          <h4 className="font-heading text-xs font-bold text-cream line-clamp-1 leading-snug">
-                            {item.title}
-                          </h4>
-                          <span className="font-mono text-[10px] text-gold-light/90 flex items-center gap-1 mt-0.5">
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-gold-primary shrink-0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                            {item.location}
-                          </span>
-                        </div>
-                      </div>
+                      <div className="gallery-marquee-zoom-btn">+</div>
                     </div>
                   ));
                 })()}

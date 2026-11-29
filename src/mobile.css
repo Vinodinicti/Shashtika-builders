@@ -568,16 +568,29 @@
 
   .hero-stats-banner .stat-card {
     width: 100% !important;
-    height: 52px !important;
+    height: 56px !important;
     padding: 4px 6px !important;
-    background: #FFFFFF !important;
-    border: 1.5px solid #C6A15B !important;
-    border-radius: 6px !important;
+    background: 
+      radial-gradient(circle at 0% 0%, rgba(198, 161, 91, 0.32) 0%, transparent 55%),
+      radial-gradient(circle at 100% 0%, rgba(198, 161, 91, 0.32) 0%, transparent 55%),
+      radial-gradient(circle at 0% 100%, rgba(40, 25, 20, 0.18) 0%, transparent 55%),
+      radial-gradient(circle at 100% 100%, rgba(40, 25, 20, 0.18) 0%, transparent 55%),
+      radial-gradient(circle at center, #FFFFFF 35%, #FAF4EB 100%) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(198, 161, 91, 0.42) !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+    border-radius: 12px !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 
+      0 8px 22px rgba(0, 0, 0, 0.25),
+      0 0 16px rgba(198, 161, 91, 0.30),
+      0 0 24px rgba(0, 0, 0, 0.15),
+      inset 0 0 14px rgba(186, 148, 108, 0.22),
+      inset 0 0 6px rgba(255, 255, 255, 0.9) !important;
     position: relative !important;
     overflow: hidden !important;
   }
@@ -711,32 +724,47 @@
   /* Location Cards Grid: 1 on Screen (Full-width single card layout) on Mobile */
   .location-cards-grid {
     grid-template-columns: 1fr !important;
-    gap: 20px !important;
-    max-width: 500px !important;
+    gap: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
     margin: 0 auto !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
   }
 
   .location-card {
-    border-radius: 16px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2) !important;
+    box-sizing: border-box !important;
   }
 
   .location-card-blob {
-    width: 180px !important;
-    height: 180px !important;
+    width: 140px !important;
+    height: 140px !important;
+    opacity: 0.6 !important;
   }
 
   .location-card-img-wrap {
     height: 180px !important;
     min-height: 180px !important;
-    max-height: 200px !important;
-    border-radius: 15px 15px 0 0 !important;
+    max-height: 190px !important;
+    width: 100% !important;
+    border-radius: 13px 13px 0 0 !important;
+  }
+
+  .location-card-img-wrap img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
   }
 
   .location-card-tag {
     top: 10px !important;
     left: 10px !important;
-    font-size: 0.62rem !important;
+    font-size: 0.60rem !important;
     padding: 3px 8px !important;
     letter-spacing: 0.6px !important;
     border-radius: 4px !important;
@@ -745,31 +773,34 @@
   .location-approval-badge {
     top: 10px !important;
     right: 10px !important;
-    font-size: 0.60rem !important;
+    font-size: 0.58rem !important;
     padding: 3px 8px !important;
     letter-spacing: 0.6px !important;
     border-radius: 4px !important;
   }
 
   .location-card-body {
-    padding: 16px 18px 18px !important;
-    border-radius: 0 0 15px 15px !important;
+    padding: 14px 14px 16px !important;
+    border-radius: 0 0 13px 13px !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
+    background: #FFFDF8 !important;
+    box-sizing: border-box !important;
   }
 
   .location-card-body .architectural-tag {
-    font-size: 0.60rem !important;
-    margin-bottom: 4px !important;
+    font-size: 0.58rem !important;
+    margin-bottom: 3px !important;
     letter-spacing: 0.6px !important;
   }
 
   .location-card-title {
-    font-size: 1.15rem !important;
+    font-size: 1.08rem !important;
     line-height: 1.3 !important;
     margin-top: 2px !important;
     font-weight: 800 !important;
+    color: #1A0709 !important;
   }
 
   /* Clear description preview on front card */
@@ -778,60 +809,76 @@
     -webkit-line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
-    font-size: 0.82rem !important;
-    line-height: 1.45 !important;
+    font-size: 0.80rem !important;
+    line-height: 1.4 !important;
     color: #4A3E38 !important;
-    margin-top: 4px !important;
+    margin-top: 3px !important;
     margin-bottom: 6px !important;
   }
 
   /* Full Specs Row on front card */
   .location-card-specs-row {
-    margin-top: 10px !important;
-    padding: 8px 12px !important;
+    margin-top: 8px !important;
+    padding: 8px 10px !important;
     background-color: #FAF4EB !important;
     border: 1px solid rgba(198, 161, 91, 0.28) !important;
-    border-radius: 6px !important;
+    border-radius: 8px !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
   }
 
   .location-spec-col-road {
     display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
   }
 
   .location-spec-col-price {
     display: block !important;
+    flex: 0 0 auto !important;
     text-align: right !important;
   }
 
   .location-spec-lbl {
-    font-size: 0.58rem !important;
-    letter-spacing: 0.6px !important;
+    font-size: 0.56rem !important;
+    letter-spacing: 0.5px !important;
+    display: block !important;
+    color: #8C6D37 !important;
   }
 
   .location-spec-val {
-    font-size: 0.84rem !important;
+    font-size: 0.76rem !important;
     font-weight: 800 !important;
+    line-height: 1.25 !important;
+    display: block !important;
+  }
+
+  .location-spec-col-price .location-spec-val {
+    font-size: 0.80rem !important;
+    color: #8B1E2B !important;
+    white-space: nowrap !important;
   }
 
   /* Action Button */
   .location-card-btn {
-    margin-top: 12px !important;
+    margin-top: 10px !important;
     width: 100% !important;
-    font-size: 0.72rem !important;
+    font-size: 0.74rem !important;
     padding: 10px 14px !important;
     min-height: 40px !important;
     text-align: center !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    border-radius: 6px !important;
+    border-radius: 8px !important;
     letter-spacing: 0.5px !important;
     white-space: nowrap !important;
     font-weight: 800 !important;
+    box-sizing: border-box !important;
   }
 }
 
@@ -2195,15 +2242,15 @@
 
   .contact-form-box p {
     font-size: 0.80rem !important;
-    line-height: 1.4 !important;
-    margin-bottom: 14px !important;
+    line-height: 1.35 !important;
+    margin-bottom: 8px !important;
   }
 
   .contact-form-box .form-label,
   #contact-form .form-label {
     font-size: 0.60rem !important;
     letter-spacing: 0.6px !important;
-    margin-bottom: 3px !important;
+    margin-bottom: 2px !important;
     font-weight: 700 !important;
     color: #1A0709 !important;
     white-space: nowrap !important;
@@ -2218,10 +2265,10 @@
   #contact-form input,
   #contact-form select,
   #contact-form textarea {
-    padding: 8px 10px !important;
-    min-height: 42px !important;
-    font-size: 13.5px !important;
-    border-radius: 8px !important;
+    padding: 6px 10px !important;
+    min-height: 38px !important;
+    font-size: 13px !important;
+    border-radius: 6px !important;
     background: #FAF7F2 !important;
     border: 1px solid rgba(198, 161, 91, 0.45) !important;
     width: 100% !important;
@@ -2231,14 +2278,16 @@
 
   .contact-form-box textarea,
   #contact-form textarea {
-    min-height: 72px !important;
-    padding-top: 10px !important;
+    min-height: 56px !important;
+    padding-top: 8px !important;
   }
 
   .contact-form-box button[type="submit"],
   #contact-form button[type="submit"] {
     width: 100% !important;
-    padding: 13px 20px !important;
+    padding: 10px 16px !important;
+    font-size: 0.84rem !important;
+    min-height: 42px !important;
     font-size: 0.86rem !important;
     min-height: 46px !important;
     letter-spacing: 1.2px !important;

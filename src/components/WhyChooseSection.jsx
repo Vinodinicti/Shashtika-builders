@@ -300,14 +300,14 @@ export default function WhyChooseSection() {
                 alt="SHASHTIKA Entrance Grand Arch Layout"
                 className="why-choose-arch-img"
               />
-              {/* Luxury Floating Pill Badge */}
-              <div className="why-choose-arch-badge">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10" />
-                  <circle cx="12" cy="12" r="3.5" />
-                </svg>
-                SHASHTIKA GROUPS • 25+ YEARS TRUST
-              </div>
+            </div>
+            {/* Luxury Floating Pill Badge Below the Image */}
+            <div className="why-choose-arch-badge">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="3.5" />
+              </svg>
+              SHASHTIKA GROUPS • 25+ YEARS TRUST
             </div>
           </div>
 
