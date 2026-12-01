@@ -16,6 +16,14 @@ export default defineConfig({
     }
   },
   build: {
-    emptyOutDir: false
+    emptyOutDir: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'icons-vendor': ['lucide-react']
+        }
+      }
+    }
   }
 });

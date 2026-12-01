@@ -6,18 +6,18 @@ export function generateMasterplanSVG(prefix, highwayName, boulevardName) {
   // Top Highway (Royal Burgundy Noir)
   svg += `<rect x="15" y="10" width="820" height="34" fill="#1A0709" rx="4"/>`;
   svg += `<line x1="15" y1="27" x2="835" y2="27" stroke="#C6A15B" stroke-dasharray="8 6" stroke-width="1.5"/>`;
-  svg += `<text x="425" y="22" font-family="'Space Mono', monospace" font-size="10.5" fill="#FAF7F2" text-anchor="middle" font-weight="bold" letter-spacing="2">${highwayName}</text>`;
+  svg += `<text x="425" y="22" font-family="'Outfit', 'Plus Jakarta Sans', sans-serif" font-size="10.5" fill="#FAF7F2" text-anchor="middle" font-weight="bold" letter-spacing="2">${highwayName}</text>`;
   
   // Central Main Boulevard (Horizontal)
   svg += `<rect x="15" y="210" width="820" height="28" fill="#2D0E12"/>`;
-  svg += `<text x="425" y="228" font-family="'Space Mono', monospace" font-size="9.5" fill="#E5D2A6" text-anchor="middle" letter-spacing="2">${boulevardName}</text>`;
+  svg += `<text x="425" y="228" font-family="'Outfit', 'Plus Jakarta Sans', sans-serif" font-size="9.5" fill="#E5D2A6" text-anchor="middle" letter-spacing="2">${boulevardName}</text>`;
   
   // Central Avenue Street (Vertical)
   svg += `<rect x="410" y="44" width="30" height="385" fill="#2D0E12"/>`;
   
   // Entrance Gate Marker
   svg += `<rect x="402" y="44" width="46" height="8" fill="#C6A15B" rx="2"/>`;
-  svg += `<text x="425" y="40" font-family="'Space Mono', monospace" font-size="7.5" fill="#1A0709" text-anchor="middle" font-weight="bold">GRAND ARCH ENTRY</text>`;
+  svg += `<text x="425" y="40" font-family="'Outfit', 'Plus Jakarta Sans', sans-serif" font-size="7.5" fill="#1A0709" text-anchor="middle" font-weight="bold">GRAND ARCH ENTRY</text>`;
   
   function renderBlock(startX, startY, rows, cols, startNum, isBlockC = false) {
     let blockSvg = '';
@@ -32,7 +32,7 @@ export function generateMasterplanSVG(prefix, highwayName, boulevardName) {
         if (isBlockC && r === 2 && c >= 4) {
           if (c === 4 && r === 2) {
             blockSvg += `<rect x="${x}" y="${y}" width="${3 * dx - 5}" height="${h}" fill="#A8664B" stroke="#2D0E12" rx="4"/>`;
-            blockSvg += `<text x="${x + (3 * dx - 5) / 2}" y="${y + 25}" font-family="'Space Mono', monospace" font-size="9" fill="#FAF7F2" text-anchor="middle" font-weight="bold">CENTRAL PARK & CLUBHOUSE</text>`;
+            blockSvg += `<text x="${x + (3 * dx - 5) / 2}" y="${y + 25}" font-family="'Outfit', 'Plus Jakarta Sans', sans-serif" font-size="9" fill="#FAF7F2" text-anchor="middle" font-weight="bold">CENTRAL PARK & CLUBHOUSE</text>`;
           }
           continue;
         }
@@ -57,7 +57,7 @@ export function generateMasterplanSVG(prefix, highwayName, boulevardName) {
         
         blockSvg += `<g class="plot-item" style="cursor: pointer;">`;
         blockSvg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="1.3" rx="3"/>`;
-        blockSvg += `<text x="${x + w/2}" y="${y + h/2 + 3.5}" font-family="'Space Mono', monospace" font-size="9.5" fill="${textFill}" font-weight="${fontW}" text-anchor="middle">${pId}</text>`;
+        blockSvg += `<text x="${x + w/2}" y="${y + h/2 + 3.5}" font-family="'Outfit', 'Plus Jakarta Sans', sans-serif" font-size="9.5" fill="${textFill}" font-weight="${fontW}" text-anchor="middle">${pId}</text>`;
         blockSvg += `</g>`;
       }
     }

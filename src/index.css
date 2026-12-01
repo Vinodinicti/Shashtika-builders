@@ -31,7 +31,7 @@
 
   --font-heading: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
   --font-body: 'Inter', 'Plus Jakarta Sans', -apple-system, sans-serif;
-  --font-mono: 'Space Mono', monospace;
+  --font-mono: 'Outfit', 'Plus Jakarta Sans', sans-serif;
 
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -247,6 +247,11 @@ body {
   letter-spacing: 1px;
   max-width: 520px;
   text-shadow: 0 3px 15px rgba(0, 0, 0, 0.95), 0 0 25px rgba(0, 0, 0, 0.7);
+}
+
+.hero-headline .home-hero-title-line {
+  font-size: clamp(1.45rem, 2.6vw, 2.15rem);
+  line-height: 1.15;
 }
 
 .gold-hero-badge {
@@ -2595,6 +2600,11 @@ body {
   z-index: 3;
 }
 
+/* Ensure clean numeric alignment for Outfit across UI tables, badges & counters */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
 .availability-bar {
   display: flex;
   flex-wrap: wrap;
@@ -4487,7 +4497,7 @@ body {
 }
 
 .admin-menu-kicker {
-  font-family: 'Space Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 0.56rem;
   font-weight: 700;
   letter-spacing: 1.8px;

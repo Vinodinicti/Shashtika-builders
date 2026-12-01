@@ -56,7 +56,7 @@ export default {
       fontFamily: {
         heading: ['Cinzel', 'Cormorant Garamond', 'Georgia', 'serif'],
         body: ['Inter', 'Plus Jakarta Sans', '-apple-system', 'sans-serif'],
-        mono: ['Space Mono', 'monospace'],
+        mono: ['Outfit', 'Plus Jakarta Sans', 'sans-serif'],
       },
       boxShadow: {
         'soft': '0 10px 30px rgba(26, 7, 9, 0.08)',

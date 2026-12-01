@@ -2,7 +2,7 @@
    SHASHTIKA - DEDICATED MASTER MOBILE STYLESHEET (mobile.css)
    Pioneering Luxury Plotted Construction & Estates
    Brand Palette: Creamy Biscuit Canvas (#F5EFEB) + Deep Espresso/Burgundy Noir (#1A0709) + Royal Gold (#C6A15B)
-   Architectural Typography: Cinzel / Cormorant Garamond / Inter / Space Mono
+   Architectural Typography: Cinzel / Cormorant Garamond / Inter / Outfit
    RULE: Absolute parity of elegance between Desktop and Mobile.
    ========================================================================== */
 
@@ -432,6 +432,11 @@
     text-align: left !important;
     max-width: 100% !important;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9) !important;
+  }
+
+  .hero-headline .home-hero-title-line {
+    font-size: clamp(1.42rem, 5.2vw, 1.9rem) !important;
+    line-height: 1.14 !important;
   }
 
   /* Editorial Subtext */
@@ -2988,6 +2993,8 @@
     border: 1px solid rgba(198, 161, 91, 0.35) !important;
   }
 
+  .contact-detail-card:nth-child(3),
+  .contact-detail-card:nth-child(4),
   .contact-detail-card:nth-child(5),
   .contact-detail-card:nth-child(6) {
     grid-column: span 2 !important;
@@ -3008,9 +3015,16 @@
     font-size: 0.72rem !important;
     line-height: 1.3 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
     text-overflow: unset !important;
     overflow: visible !important;
+  }
+
+  .contact-detail-card:nth-child(1) a,
+  .contact-detail-card:nth-child(3) a,
+  .contact-detail-card:nth-child(4) span:not(.font-mono) {
+    white-space: nowrap !important;
+    font-size: 0.70rem !important;
   }
 
   .contact-detail-card span.font-mono {

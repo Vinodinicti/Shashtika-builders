@@ -257,7 +257,7 @@ export default function GalleryPage() {
   };
 
   return (
-    <div className="bg-[#F8F3EA] min-h-screen text-[#1A0709]">
+    <div className="gallery-page-container bg-[#F8F3EA] min-h-screen text-[#1A0709]">
       {/* =========================================================================
           HERO COMPACT SECTION (100% VIEWPORT SCREEN FIT MATCHING HOME HERO)
           ========================================================================= */}
@@ -274,9 +274,9 @@ export default function GalleryPage() {
             <h1 className="hero-headline">
               <span className="gold-hero-badge">OUR PORTFOLIO</span>
               <br />
-              <span style={{ color: '#E5D2A6' }}>REAL ESTATE</span>
+              <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>REAL ESTATE</span>
               <br />
-              <span style={{ color: '#E5D2A6' }}>DEVELOPMENTS</span>
+              <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>DEVELOPMENTS</span>
             </h1>
 
             <div className="flex flex-wrap items-center gap-4 mt-6">

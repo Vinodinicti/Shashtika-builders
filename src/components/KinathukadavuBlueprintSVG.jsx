@@ -61,7 +61,7 @@ export default function KinathukadavuBlueprintSVG({
           y={y + 20}
           textAnchor="middle"
           fill="#FFFFFF"
-          fontFamily="'Space Mono', monospace"
+          fontFamily="'Outfit', 'Plus Jakarta Sans', sans-serif"
           fontSize="10"
           fontWeight="900"
         >
@@ -74,7 +74,7 @@ export default function KinathukadavuBlueprintSVG({
           y={y + 18}
           textAnchor="middle"
           fill="#1A0709"
-          fontFamily="'Space Mono', monospace"
+          fontFamily="'Outfit', 'Plus Jakarta Sans', sans-serif"
           fontSize="11"
           fontWeight="bold"
         >
@@ -147,7 +147,7 @@ export default function KinathukadavuBlueprintSVG({
       <g id="north-highway">
         <rect x="35" y="62" width="1020" height="48" fill="#D9D5CA" stroke="#1A0709" strokeWidth="1.5" />
         <line x1="35" y1="86" x2="1055" y2="86" stroke="#FFFFFF" strokeWidth="2.5" strokeDasharray="12 8" />
-        <text x="545" y="91" textAnchor="middle" fontFamily="'Space Mono', monospace" fontSize="11" fontWeight="bold" fill="#1A0709" letterSpacing="2">
+        <text x="545" y="91" textAnchor="middle" fontFamily="'Outfit', 'Plus Jakarta Sans', sans-serif" fontSize="11" fontWeight="bold" fill="#1A0709" letterSpacing="2">
           40.00 FT (12.00M) MAIN HIGHWAY CORRIDOR ACCESS ROAD (NORTH)
         </text>
       </g>
@@ -166,7 +166,7 @@ export default function KinathukadavuBlueprintSVG({
       <g id="cross-road-1">
         <rect x="35" y="192" width="1020" height="36" fill="#E8E5DD" stroke="#1A0709" strokeWidth="1.2" />
         <line x1="35" y1="210" x2="1055" y2="210" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="10 6" />
-        <text x="545" y="214" textAnchor="middle" fontFamily="'Space Mono', monospace" fontSize="10" fontWeight="bold" fill="#4A5568" letterSpacing="1.5">
+        <text x="545" y="214" textAnchor="middle" fontFamily="'Outfit', 'Plus Jakarta Sans', sans-serif" fontSize="10" fontWeight="bold" fill="#4A5568" letterSpacing="1.5">
           30.00 FT (9.00M) RESIDENTIAL LAYOUT ROAD A
         </text>
       </g>
@@ -195,7 +195,7 @@ export default function KinathukadavuBlueprintSVG({
       <g id="central-boulevard">
         <rect x="35" y="380" width="1020" height="44" fill="#D9D5CA" stroke="#1A0709" strokeWidth="1.5" />
         <line x1="35" y1="402" x2="1055" y2="402" stroke="#FFFFFF" strokeWidth="2.5" strokeDasharray="12 8" />
-        <text x="545" y="407" textAnchor="middle" fontFamily="'Space Mono', monospace" fontSize="10.5" fontWeight="bold" fill="#1A0709" letterSpacing="2">
+        <text x="545" y="407" textAnchor="middle" fontFamily="'Outfit', 'Plus Jakarta Sans', sans-serif" fontSize="10.5" fontWeight="bold" fill="#1A0709" letterSpacing="2">
           33.00 FT (10.00M) CENTRAL AVENUE BOULEVARD
         </text>
       </g>
@@ -224,7 +224,7 @@ export default function KinathukadavuBlueprintSVG({
       <g id="cross-road-2">
         <rect x="35" y="576" width="1020" height="34" fill="#E8E5DD" stroke="#1A0709" strokeWidth="1.2" />
         <line x1="35" y1="593" x2="1055" y2="593" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="10 6" />
-        <text x="545" y="597" textAnchor="middle" fontFamily="'Space Mono', monospace" fontSize="10" fontWeight="bold" fill="#4A5568" letterSpacing="1.5">
+        <text x="545" y="597" textAnchor="middle" fontFamily="'Outfit', 'Plus Jakarta Sans', sans-serif" fontSize="10" fontWeight="bold" fill="#4A5568" letterSpacing="1.5">
           24.00 FT (7.20M) RESIDENTIAL LAYOUT ROAD B
         </text>
       </g>

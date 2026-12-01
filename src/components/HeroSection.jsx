@@ -133,9 +133,9 @@ export default function HeroSection({ isLoaded = true, homeNavCount = 0 }) {
           <h1 className="hero-headline">
             <span className="gold-hero-badge">TAMILNADU NO 1</span>
             <br />
-            <span style={{ color: '#E5D2A6' }}>BIGGEST FARM</span>
+            <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>BIGGEST FARM</span>
             <br />
-            <span style={{ color: '#E5D2A6' }}>PLOTS</span>
+            <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>PLOTS</span>
           </h1>
 
           <div className="flex flex-wrap items-center gap-4 mt-6">

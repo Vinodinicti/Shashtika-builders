@@ -410,9 +410,9 @@ export default function PlotsPage() {
             <h1 className="hero-headline">
               <span className="gold-hero-badge">FIND YOUR PLOT</span>
               <br />
-              <span style={{ color: '#E5D2A6' }}>YOUR FUTURE</span>
+              <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>YOUR FUTURE</span>
               <br />
-              <span style={{ color: '#E5D2A6' }}>STARTS HERE</span>
+              <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>STARTS HERE</span>
             </h1>
 
             <div className="flex flex-wrap items-center gap-4 mt-6">
