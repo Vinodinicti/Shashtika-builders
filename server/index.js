@@ -79,69 +79,158 @@ connectDB().then((connected) => {
 });
 
 // =========================================================================
-// AI LEAD PRIORITIZATION SCORING ALGORITHM
+// AI LEAD PRIORITIZATION SCORING ALGORITHM (0-100 SCALE)
+// Evaluates 5 dimensions: Timeline (30), Budget (25), Purpose (15),
+// Plot & Location Specificity (15), and Contact/Activity Signals (15).
+// Thresholds: 80-100 HOT | 50-79 WARM | <50 COLD
 // =========================================================================
 function evaluateAiLeadScore(body) {
-  let score = 70;
+  let score = 0;
   const reasons = [];
 
   const rawPlot = String(body.plotNumber || body.targetPlot || body.plot || '').trim();
+  const rawLocation = String(body.project || body.location || body.area || '').trim();
   const rawMessage = String(body.message || body.notes || body.specification || '').trim();
+  const timeline = String(body.timeline || '').trim();
+  const budget = String(body.budget || '').trim();
+  const purpose = String(body.purpose || body.paymentMode || '').trim();
+  const phoneDigits = String(body.phone || body.mobile || '').replace(/\D/g, '');
+  const email = String(body.email || '').trim();
 
-  // 1. SPECIFIC PLOT PICKED (e.g. Plot #01, Plot #14, East Facing, etc.)
-  const hasSpecificPlot = rawPlot && !/general|layout|any/i.test(rawPlot);
+  // 1. TIMELINE URGENCY (up to 30 pts)
+  const isLongTerm = /6\+|planning|flexible/i.test(timeline);
+  if (/15\s*days|immediate|7\s*days|urgent|ready/i.test(timeline)) {
+    score += 30;
+    reasons.push('Immediate timeline (within 15 days)');
+  } else if (/1\s*to\s*3|30\s*days|1-3/i.test(timeline)) {
+    score += 22;
+    reasons.push('Near-term timeline (1–3 months)');
+  } else if (/3\s*to\s*6|45-60|3-6/i.test(timeline)) {
+    score += 12;
+    reasons.push('Mid-term timeline (3–6 months)');
+  } else if (isLongTerm) {
+    score += 5;
+    reasons.push('Long-term planning horizon (6+ months)');
+  } else {
+    score += 18;
+    reasons.push('Active callback enquiry');
+  }
+
+  // 2. BUDGET CAPACITY (up to 25 pts)
+  if (/above\s*₹?\s*1\s*cr|1\s*crore|75\s*lakhs/i.test(budget)) {
+    score += 25;
+    reasons.push('High-value villa/estate budget (₹75L–₹1Cr+)');
+  } else if (/50\s*lakhs|25\s*lakhs|40\.00|35l|30l/i.test(budget)) {
+    score += 20;
+    reasons.push('Strong plot/villa budget (₹25L–₹75L)');
+  } else if (/10\s*lakhs|14\.5|15\s*lakhs|18\.5|20\s*lakhs/i.test(budget)) {
+    score += 15;
+    reasons.push('DTCP plot budget range (₹10L–₹25L)');
+  } else if (/below\s*₹?\s*10/i.test(budget)) {
+    score += 6;
+    reasons.push('Entry budget (<₹10L — needs advisory)');
+  } else {
+    score += 12;
+    reasons.push('Budget to be confirmed on call');
+  }
+
+  // 3. BUYING PURPOSE (up to 15 pts)
+  if (/villa|duplex|residential construction/i.test(purpose)) {
+    score += 15;
+    reasons.push(`Direct construction intent (${purpose})`);
+  } else if (/residential plot|plot purchase|house site/i.test(purpose)) {
+    score += 13;
+    reasons.push('Direct residential plot purchase');
+  } else if (/investment|appreciation|nri/i.test(purpose)) {
+    score += 10;
+    reasons.push('Investment & appreciation buyer');
+  } else {
+    score += 10;
+  }
+
+  // 4. PLOT & LOCATION SPECIFICITY (up to 15 pts)
+  const plotDetectedInArea = /\bplot\b|\bp-\d+|\b#\d+/i.test(rawLocation);
+  const hasSpecificPlot = (rawPlot && !/^(general|general layout enquiry|general enquiry|any|n\/a)$/i.test(rawPlot) && !/general\s*(layout|enquiry)/i.test(rawPlot)) || plotDetectedInArea;
+  const hasSpecificLocation = rawLocation && !/all\s*(3\s*)?locations|corridors/i.test(rawLocation);
+
   if (hasSpecificPlot) {
-    score += 10;
-    reasons.push(`Specific plot chosen (${rawPlot})`);
-  }
-
-  // 2. DETAILED SPECIFICATIONS OR CUSTOM NOTES TYPED
-  const hasCustomNotes = rawMessage && rawMessage.length >= 8 && !/^(site visit request)$/i.test(rawMessage);
-  if (hasCustomNotes) {
-    score += 10;
-    reasons.push('Custom specifications & buyer requirements provided');
-  }
-
-  // CRITICAL RULE: If customer is specific picking plot number AND typing specifications or notes -> AUTOMATIC HIGH PRIORITY / HOT LEAD (92-98)
-  if (hasSpecificPlot && hasCustomNotes) {
-    score = Math.max(score, 94);
-    reasons.push('HIGH PRIORITY: Specific Plot + Custom Specifications/Notes');
-  }
-
-  if (body.phone && String(body.phone).replace(/\D/g, '').length >= 10) {
-    score += 5;
-    reasons.push('Verified phone number');
-  }
-
-  if (body.siteVisitRequested || /visit|site|see|inspect/i.test(rawMessage)) {
-    score += 5;
-    reasons.push('Direct site visit requested');
-  }
-
-  const budget = String(body.budget || '');
-  if (/50|lakh|crore|40|35|30/i.test(budget)) {
+    score += 15;
+    reasons.push(`Specific plot selected (${rawPlot && !/general/i.test(rawPlot) ? rawPlot : rawLocation})`);
+  } else if (hasSpecificLocation) {
+    score += 7;
+    reasons.push(`Target location specified (${rawLocation})`);
+  } else {
     score += 4;
-    reasons.push('Confirmed budget allocation');
   }
 
-  score = Math.min(score, 98);
-
-  // If specific plot and custom notes, strictly guarantee High Priority HOT category (>= 90)
-  if (hasSpecificPlot && hasCustomNotes) {
-    score = Math.max(score, 92);
+  // 5. CONTACT QUALITY & ACTIVITY SIGNALS (up to 15 pts)
+  if (phoneDigits.length >= 10) {
+    score += 6;
+    reasons.push('Verified 10-digit phone');
+  }
+  if (email && email.includes('@') && email !== 'N/A') {
+    score += 3;
+    reasons.push('Email verified');
   }
 
-  const priority = score >= 80 ? 'HIGH PRIORITY' : (score >= 60 ? 'MEDIUM PRIORITY' : 'STANDARD');
-  const category = score >= 80 ? 'HOT' : (score >= 60 ? 'WARM' : 'COLD');
+  const isBoilerplateNote = !rawMessage ||
+    rawMessage.length < 8 ||
+    /^(site visit request|interested in dtcp approved layout plot\.?)$/i.test(rawMessage) ||
+    /^Enquiry for /i.test(rawMessage) ||
+    /^Residential Construction\s*•\s*Site visit request$/i.test(rawMessage);
+
+  const hasCustomNotes = !isBoilerplateNote;
+  if (hasCustomNotes) {
+    score += 6;
+    reasons.push('Custom requirements / specifications provided');
+  }
+
+  // HIGH-INTENT OVERRIDE: Specific plot + custom notes + non-long-term timeline
+  if (hasSpecificPlot && hasCustomNotes && !isLongTerm) {
+    score = Math.max(score, 90);
+    reasons.push('HIGH PRIORITY: Specific plot + custom specifications');
+  }
+
+  score = Math.min(Math.max(Math.round(score), 15), 98);
+
+  const priority = score >= 80 ? 'HIGH PRIORITY' : (score >= 50 ? 'MEDIUM PRIORITY' : 'STANDARD');
+  const category = score >= 80 ? 'HOT' : (score >= 50 ? 'WARM' : 'COLD');
+
+  const recommendedAction = category === 'HOT'
+    ? `Call immediately regarding ${hasSpecificPlot ? (rawPlot || rawLocation) : (rawLocation || 'priority plot')}; buyer shows high intent for site visit & booking.`
+    : category === 'WARM'
+    ? `Follow up within 24 hours with ${hasSpecificLocation ? rawLocation : 'DTCP layout'} pricing sheet, site photos & visit slots.`
+    : 'Nurture via WhatsApp brochure & share upcoming phase launches / installment options.';
 
   return {
     score,
     priority,
     category,
-    summary: `Customer intent evaluated at ${score}/100 (${priority}): ${reasons.join(', ')}.`,
-    recommendedAction: score >= 80
-      ? `Call immediately regarding ${rawPlot || 'selected plot'}; client specified custom requirements and is ready for site booking.`
-      : 'Schedule automated follow-up & layout brochure sharing'
+    summary: `AI Intent ${score}/100 (${category} • ${priority}): ${reasons.join('; ')}.`,
+    recommendedAction
+  };
+}
+
+function normalizeLeadRecord(doc) {
+  if (!doc) return doc;
+  const statusToAction = {
+    NEW: 'NEW LEAD',
+    ACKNOWLEDGED: 'ACKNOWLEDGED',
+    CONTACTED: 'CONTACTED',
+    IN_PROGRESS: 'IN PROGRESS',
+    SITE_VISIT_SCHEDULED: 'SITE VISIT SCHEDULED',
+    BOOKED: 'TOKEN PAID',
+    CLOSED: 'REJECTED'
+  };
+  const actionTaken = doc.actionTaken || statusToAction[doc.status] || 'NEW LEAD';
+  const isNew = typeof doc.isRead === 'boolean'
+    ? !doc.isRead
+    : (typeof doc.isNew === 'boolean' ? doc.isNew : actionTaken === 'NEW LEAD');
+  return {
+    ...doc,
+    purpose: doc.purpose || doc.paymentMode || 'Residential Villa / Plot',
+    actionTaken,
+    isNew
   };
 }
 
@@ -177,7 +266,7 @@ app.get('/api/enquiries', async (req, res) => {
         success: true,
         count: enquiries.length,
         storage: 'MongoDB',
-        data: enquiries
+        data: enquiries.map(normalizeLeadRecord)
       });
     }
 
@@ -187,7 +276,7 @@ app.get('/api/enquiries', async (req, res) => {
       success: true,
       count: enquiries.length,
       storage: 'Local JSON',
-      data: enquiries
+      data: enquiries.map(normalizeLeadRecord)
     });
   } catch (err) {
     console.error('Error fetching enquiries:', err.message);
@@ -196,7 +285,7 @@ app.get('/api/enquiries', async (req, res) => {
       success: true,
       count: enquiries.length,
       storage: 'Local JSON (Error Fallback)',
-      data: enquiries
+      data: enquiries.map(normalizeLeadRecord)
     });
   }
 });
@@ -205,16 +294,16 @@ app.get('/api/enquiries', async (req, res) => {
 app.post('/api/enquiries', async (req, res) => {
   try {
     const customerName = (req.body.customerName || req.body.name || '').trim();
-    const phone = (req.body.phone || '').trim();
+    const phone = (req.body.phone || req.body.mobile || '').trim();
     const email = (req.body.email || '').trim();
-    const { project, plotNumber, message, budget, timeline, paymentMode, siteVisitRequested } = req.body;
+    const { project, plotNumber, message, budget, timeline, purpose, paymentMode, siteVisitRequested } = req.body;
 
     if (!customerName || !phone) {
       return res.status(400).json({ success: false, error: 'Name and phone number are required.' });
     }
 
     // AI Evaluation
-    const aiEval = evaluateAiLeadScore(req.body);
+    const aiEval = evaluateAiLeadScore({ ...req.body, phone });
 
     const enquiryPayload = {
       id: `ENQ-${Date.now().toString().slice(-6)}`,
@@ -224,8 +313,9 @@ app.post('/api/enquiries', async (req, res) => {
       project: project || 'Coimbatore & Pollachi Corridors',
       plotNumber: plotNumber || 'General Layout Enquiry',
       message: message || 'Interested in DTCP approved layout plot.',
-      budget: budget || '₹ 25.00 - 40.00 Lakhs',
-      timeline: timeline || 'Immediate (Within 15 Days)',
+      budget: budget || 'To Be Confirmed',
+      timeline: timeline || 'Callback Requested',
+      purpose: (purpose || paymentMode || 'Residential Villa / Plot').trim(),
       paymentMode: paymentMode || 'Bank Loan / Self Funded',
       siteVisitRequested: Boolean(siteVisitRequested),
       aiScore: aiEval.score,
@@ -234,6 +324,8 @@ app.post('/api/enquiries', async (req, res) => {
       aiSummary: aiEval.summary,
       recommendedAction: aiEval.recommendedAction,
       status: 'NEW',
+      actionTaken: 'NEW LEAD',
+      isRead: false,
       createdAt: new Date().toISOString()
     };
 
@@ -248,16 +340,18 @@ app.post('/api/enquiries', async (req, res) => {
       }
     }
 
+    const normalizedSaved = normalizeLeadRecord(savedLead);
+
     // Always keep local JSON cache synchronized
     const localList = readEnquiries();
-    localList.unshift(enquiryPayload);
+    localList.unshift(normalizedSaved);
     saveEnquiries(localList);
 
     return res.status(201).json({
       success: true,
       message: 'Enquiry submitted successfully with AI lead evaluation.',
       storage: isDbConnected() ? 'MongoDB' : 'Local JSON Cache',
-      lead: savedLead
+      lead: normalizedSaved
     });
   } catch (err) {
     console.error('Error creating enquiry:', err.message);
@@ -269,14 +363,40 @@ app.post('/api/enquiries', async (req, res) => {
 app.patch('/api/enquiries/:id', async (req, res) => {
   try {
     const enquiryId = req.params.id;
-    const updates = req.body;
+    const rawUpdates = { ...req.body };
+
+    const actionToStatus = {
+      'NEW LEAD': 'NEW',
+      'ACKNOWLEDGED': 'ACKNOWLEDGED',
+      'CONTACTED': 'CONTACTED',
+      'IN PROGRESS': 'IN_PROGRESS',
+      'SITE VISIT SCHEDULED': 'SITE_VISIT_SCHEDULED',
+      'TOKEN PAID': 'BOOKED',
+      'REJECTED': 'CLOSED'
+    };
+
+    const sanitizedUpdates = {};
+    if (rawUpdates.assignedStaff !== undefined) sanitizedUpdates.assignedStaff = String(rawUpdates.assignedStaff);
+    if (rawUpdates.adminNotes !== undefined) sanitizedUpdates.adminNotes = String(rawUpdates.adminNotes);
+    if (rawUpdates.actionTaken !== undefined) {
+      sanitizedUpdates.actionTaken = String(rawUpdates.actionTaken);
+      if (!rawUpdates.status && actionToStatus[sanitizedUpdates.actionTaken]) {
+        sanitizedUpdates.status = actionToStatus[sanitizedUpdates.actionTaken];
+      }
+      if (sanitizedUpdates.actionTaken !== 'NEW LEAD') {
+        sanitizedUpdates.isRead = true;
+      }
+    }
+    if (rawUpdates.status !== undefined) sanitizedUpdates.status = String(rawUpdates.status);
+    if (rawUpdates.isRead !== undefined) sanitizedUpdates.isRead = Boolean(rawUpdates.isRead);
+    if (rawUpdates.isNew !== undefined) sanitizedUpdates.isRead = !Boolean(rawUpdates.isNew);
 
     let updatedDoc = null;
 
     if (isDbConnected()) {
       updatedDoc = await Enquiry.findOneAndUpdate(
         { id: enquiryId },
-        { $set: updates },
+        { $set: sanitizedUpdates },
         { new: true }
       ).lean();
     }
@@ -285,7 +405,7 @@ app.patch('/api/enquiries/:id', async (req, res) => {
     const localList = readEnquiries();
     const idx = localList.findIndex((item) => item.id === enquiryId);
     if (idx !== -1) {
-      localList[idx] = { ...localList[idx], ...updates, updatedAt: new Date().toISOString() };
+      localList[idx] = { ...localList[idx], ...sanitizedUpdates, updatedAt: new Date().toISOString() };
       saveEnquiries(localList);
       if (!updatedDoc) updatedDoc = localList[idx];
     }
@@ -297,7 +417,7 @@ app.patch('/api/enquiries/:id', async (req, res) => {
     return res.json({
       success: true,
       message: 'Enquiry updated successfully.',
-      data: updatedDoc
+      data: normalizeLeadRecord(updatedDoc)
     });
   } catch (err) {
     console.error('Error updating enquiry:', err.message);

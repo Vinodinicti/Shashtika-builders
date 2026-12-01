@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { evaluateAiLeadScore, getLeadCategory } from '../utils/aiLeadScoring';
 
 export default function QuickEnquirySection() {
   const [formData, setFormData] = useState({
@@ -11,57 +12,147 @@ export default function QuickEnquirySection() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.mobile) {
+    const cleanMobile = formData.mobile.replace(/\D/g, '');
+    if (!formData.name.trim() || !cleanMobile) {
       alert('Please fill in your name and mobile number.');
+      return;
+    }
+    if (cleanMobile.length !== 10) {
+      alert('Please enter a valid 10-digit mobile number.');
       return;
     }
 
     setLoading(true);
 
+    const dateStr = new Date().toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    }) + ', ' + new Date().toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    const areaTrimmed = formData.area.trim() || 'Kambalampatti, Siruvani & Kovilpalayam';
+    const requestBody = {
+      customerName: formData.name.trim(),
+      phone: formData.mobile.trim(),
+      project: areaTrimmed,
+      plotNumber: 'General Layout Enquiry',
+      message: `Enquiry for ${areaTrimmed}`,
+      budget: 'To Be Confirmed',
+      timeline: 'Callback Requested',
+      purpose: 'Quick Plot / Villa Enquiry',
+      paymentMode: 'Quick Plot / Villa Enquiry',
+      siteVisitRequested: false
+    };
+
+    let savedLead = null;
+
     try {
       const res = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customerName: formData.name,
-          phone: formData.mobile,
-          project: formData.area || 'Kambalampatti, Siruvani & Kovilpalayam',
-          plotNumber: 'General Enquiry',
-          message: `Enquiry for ${formData.area || 'Kambalampatti / Siruvani / Kovilpalayam plots'}`,
-          budget: '₹ 25.00 - 40.00 Lakhs',
-          timeline: 'Immediate (Within 15 Days)',
-          paymentMode: 'Bank Loan / Self Funded',
-          siteVisitRequested: true
-        })
+        body: JSON.stringify(requestBody)
       });
 
       const data = await res.json();
       if (data.success && data.lead) {
-        setSubmittedLead(data.lead);
-      } else {
-        const fallbackLead = {
-          id: `ENQ-${Date.now().toString().slice(-6)}`,
-          customerName: formData.name,
-          aiScore: 92,
-          aiPriority: 'HIGH PRIORITY',
-          aiSummary: 'Priority verified enquiry submitted successfully.',
-          recommendedAction: 'Direct call from Senior Project Engineer within 30 minutes'
-        };
-        setSubmittedLead(fallbackLead);
+        savedLead = { ...data.lead, date: dateStr };
       }
     } catch (err) {
-      const fallbackLead = {
-        id: `ENQ-${Date.now().toString().slice(-6)}`,
-        customerName: formData.name,
-        aiScore: 90,
-        aiPriority: 'HIGH PRIORITY',
-        aiSummary: 'Enquiry received. Offline backup saved.',
-        recommendedAction: 'Direct call from Senior Project Engineer within 30 minutes'
-      };
-      setSubmittedLead(fallbackLead);
-    } finally {
-      setLoading(false);
+      // Fall back to local AI scoring & storage when backend is offline
     }
+
+    if (!savedLead) {
+      const aiEval = evaluateAiLeadScore(requestBody);
+      savedLead = {
+        id: `ENQ-${Date.now().toString().slice(-6)}`,
+        customerName: requestBody.customerName,
+        phone: requestBody.phone,
+        email: 'N/A',
+        project: requestBody.project,
+        purpose: requestBody.purpose,
+        timeline: requestBody.timeline,
+        budget: requestBody.budget,
+        plotNumber: requestBody.plotNumber,
+        message: requestBody.message,
+        aiScore: aiEval.score,
+        aiPriority: aiEval.priority,
+        category: aiEval.category,
+        aiSummary: aiEval.summary,
+        recommendedAction: aiEval.recommendedAction,
+        status: 'NEW',
+        actionTaken: 'NEW LEAD',
+        isNew: true,
+        date: dateStr
+      };
+    }
+
+    // Persist to localStorage and notify Admin Dashboard live
+    try {
+      const cleanPhone = requestBody.phone.replace(/\D/g, '').slice(-10);
+      const existing = JSON.parse(localStorage.getItem('shashtika_enquiries') || '[]');
+      const filtered = existing.filter((item) => {
+        const p = String(item.phone || '').replace(/\D/g, '').slice(-10);
+        return item.id !== savedLead.id && (!cleanPhone || p !== cleanPhone);
+      });
+      filtered.unshift(savedLead);
+      localStorage.setItem('shashtika_enquiries', JSON.stringify(filtered));
+
+      const leadScore = Number(savedLead.aiScore ?? 55);
+      const leadCat = savedLead.category || getLeadCategory(leadScore);
+
+      const adminLeads = JSON.parse(localStorage.getItem('shashtika_admin_leads') || '[]');
+      const newAdminLead = {
+        id: savedLead.id,
+        name: savedLead.customerName,
+        phone: savedLead.phone,
+        email: savedLead.email || 'N/A',
+        location: savedLead.project || areaTrimmed,
+        purpose: savedLead.purpose || 'Quick Plot / Villa Enquiry',
+        budget: savedLead.budget || 'To Be Confirmed',
+        timeline: savedLead.timeline || 'Callback Requested',
+        targetPlot: savedLead.plotNumber || 'General Layout Enquiry',
+        score: leadScore,
+        category: leadCat,
+        assignedStaff: 'Ramesh Kumar (Senior Sales Lead)',
+        actionTaken: 'NEW LEAD',
+        isNew: true,
+        recommendation: savedLead.recommendedAction || savedLead.aiSummary,
+        date: dateStr,
+        notes: savedLead.message
+      };
+      const filteredAdmin = adminLeads.filter((item) => item.id !== newAdminLead.id);
+      filteredAdmin.unshift(newAdminLead);
+      localStorage.setItem('shashtika_admin_leads', JSON.stringify(filteredAdmin));
+
+      const adminCusts = JSON.parse(localStorage.getItem('shashtika_customers_registry') || '[]');
+      const newCustRec = {
+        id: `CUST-WEB-${String(savedLead.id).replace(/\D/g, '').slice(-5) || Math.floor(10000 + Math.random() * 90000)}`,
+        name: savedLead.customerName,
+        phone: savedLead.phone,
+        email: savedLead.email || 'N/A',
+        requirement: `${savedLead.plotNumber || 'General Layout'} (${savedLead.project || areaTrimmed})`,
+        assignedStaff: 'Ramesh Kumar (Senior Sales Lead)',
+        actionTaken: 'NEW LEAD',
+        stage: 'INQUIRY',
+        source: 'WEB ENQUIRY',
+        isNew: true,
+        date: dateStr,
+        notes: savedLead.message
+      };
+      const filteredCusts = adminCusts.filter((item) => String(item.phone || '').replace(/\D/g, '').slice(-10) !== cleanPhone);
+      filteredCusts.unshift(newCustRec);
+      localStorage.setItem('shashtika_customers_registry', JSON.stringify(filteredCusts));
+
+      window.dispatchEvent(new Event('shashtika_new_enquiry'));
+    } catch (storageErr) {
+      console.error('Error caching quick enquiry:', storageErr);
+    }
+
+    setSubmittedLead(savedLead);
+    setLoading(false);
   };
 
   return (
@@ -69,12 +160,12 @@ export default function QuickEnquirySection() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Simple & Clean White Enquiry Card with Luxury Gold Border & Brown/Red Elements */}
-        <div className="bg-white border-2 border-gold-primary rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+        <div className="quick-enquiry-card bg-white border-2 border-gold-primary rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
           {/* Subtle Ambient Radial Glow */}
           <div className="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(198,161,91,0.12)_0%,transparent_70%)] pointer-events-none" />
 
           {/* Header */}
-          <div className="text-center max-w-xl mx-auto mb-8">
+          <div className="quick-enquiry-header text-center max-w-xl mx-auto mb-8">
             <span 
               className="inline-flex items-center gap-2 text-xs font-bold tracking-[1.5px] uppercase text-[#99793B] mb-2"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
@@ -86,7 +177,7 @@ export default function QuickEnquirySection() {
               QUICK PLOT &amp; VILLA ENQUIRY
             </h2>
             <p 
-              className="text-xs sm:text-sm text-[#521D24] leading-relaxed font-medium"
+              className="quick-enquiry-subtitle text-xs sm:text-sm text-[#521D24] leading-relaxed font-medium"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
               Submit your target area and contact details for instant AI lead priority evaluation and project engineer callback.
@@ -125,7 +216,7 @@ export default function QuickEnquirySection() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-3 sm:space-y-4">
+            <form onSubmit={handleSubmit} className="quick-enquiry-form max-w-2xl mx-auto space-y-3 sm:space-y-4">
               <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                 <div>
                   <label 
@@ -155,9 +246,18 @@ export default function QuickEnquirySection() {
                   <input
                     type="tel"
                     required
-                    placeholder="e.g. 98422 10542"
+                    inputMode="numeric"
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    title="Please enter a 10-digit mobile number"
+                    placeholder="e.g. 9842210542"
                     value={formData.mobile}
-                    onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        mobile: e.target.value.replace(/\D/g, '').slice(0, 10)
+                      })
+                    }
                     style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
                     className="w-full px-4 py-3 rounded bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-gold-primary focus:bg-white focus:ring-1 focus:ring-gold-primary/30 transition-all font-medium"
                   />
@@ -187,7 +287,7 @@ export default function QuickEnquirySection() {
                   type="submit"
                   disabled={loading}
                   style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: '1.2px' }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-3.5 rounded bg-[#1A0709] hover:bg-[#2D0E12] text-white text-xs sm:text-sm font-bold uppercase transition-all shadow-md disabled:opacity-50 cursor-pointer border border-gold-primary/40 hover:border-gold-primary"
+                  className="quick-enquiry-submit-btn w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-3.5 rounded bg-[#1A0709] hover:bg-[#2D0E12] text-white text-xs sm:text-sm font-bold uppercase transition-all shadow-md disabled:opacity-50 cursor-pointer border border-gold-primary/40 hover:border-gold-primary"
                 >
                   <span>{loading ? 'EVALUATING AI SCORE...' : 'SUBMIT ENQUIRY'}</span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

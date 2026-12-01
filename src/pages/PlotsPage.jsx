@@ -116,8 +116,9 @@ export default function PlotsPage() {
       if (!rawQuery) return matchesFilter;
 
       const queryLower = rawQuery.toLowerCase();
-      // Specific plot number matching (e.g. "19", "plot 19", "p19", "#19", "05", "5")
-      const plotNumMatch = rawQuery.match(/^(?:plot\s*|p\s*|#\s*)?(\d+)$/i);
+      const queryNormalized = queryLower.replace(/,/g, '');
+      // Specific plot number matching (e.g. "19", "plot 19", "plot #19", "p19", "#19", "05", "5")
+      const plotNumMatch = rawQuery.match(/^(?:(?:plot|p)\s*#?\s*|#\s*)?(\d+)$/i);
       if (plotNumMatch) {
         const targetNum = parseInt(plotNumMatch[1], 10);
         const maxPlotNum = activePlots.reduce((max, item) => Math.max(max, item.number), 0);
@@ -129,10 +130,11 @@ export default function PlotsPage() {
       const matchesSearch =
         String(p.number) === queryLower ||
         String(p.number).padStart(2, '0') === queryLower ||
-        p.facing.toLowerCase().includes(queryLower) ||
-        p.road.toLowerCase().includes(queryLower) ||
-        p.status.toLowerCase().includes(queryLower) ||
-        String(p.sqft).includes(queryLower) ||
+        String(p.facing || '').toLowerCase().includes(queryLower) ||
+        String(p.road || '').toLowerCase().includes(queryLower) ||
+        String(p.status || '').toLowerCase().includes(queryLower) ||
+        String(p.dim || '').toLowerCase().includes(queryLower) ||
+        String(p.sqft).includes(queryNormalized) ||
         String(p.cent).includes(queryLower);
 
       return matchesFilter && matchesSearch;
@@ -366,7 +368,7 @@ export default function PlotsPage() {
                     {/* STATUS BADGE (Neat, uniformly sized and centered) */}
                     <td className="py-1 px-1 text-center">
                       <span
-                        className={`inline-flex items-center justify-center w-full max-w-[82px] mx-auto py-0.5 px-1 rounded text-[8px] sm:text-[9.5px] font-mono font-bold tracking-tight uppercase leading-none truncate ${badge.badgeClass}`}
+                        className={`plot-status-pill inline-flex items-center justify-center w-full max-w-[82px] mx-auto py-0.5 px-1 rounded text-[8px] sm:text-[9.5px] font-mono font-bold tracking-tight uppercase leading-none truncate ${badge.badgeClass}`}
                       >
                         <span className="hidden sm:inline">{plot.status}</span>
                         <span className="sm:hidden">
@@ -1480,12 +1482,12 @@ export default function PlotsPage() {
       {/* 6. PLOT INSPECTOR MODAL (CLEAN, NEAT & HIGHLY READABLE FORMAT) */}
       {selectedPlot && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm"
+          className="plot-inspector-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm"
           onClick={() => setSelectedPlot(null)}
           style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
         >
           <div
-            className="w-full max-w-lg bg-white rounded-2xl p-5 sm:p-6 shadow-2xl relative animate-modalFadeIn max-h-[92vh] overflow-y-auto text-slate-800 border border-slate-200"
+            className="plot-inspector-modal w-full max-w-lg bg-white rounded-2xl p-5 sm:p-6 shadow-2xl relative animate-modalFadeIn max-h-[92vh] overflow-y-auto text-slate-800 border border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Bar with Plot Badge, Status & Close Button */}
@@ -1572,7 +1574,7 @@ export default function PlotsPage() {
 
             {/* 2. NEAT SPECIFICATION DETAILS (Clean Structured Key-Value Table) */}
             <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <table className="plot-inspector-specs-table w-full text-left border-collapse text-xs sm:text-sm">
                 <tbody>
                   <tr className="border-b border-slate-100 bg-white hover:bg-slate-50/50">
                     <td className="py-2.5 px-3.5 text-slate-500 font-medium w-40">Dimensions</td>

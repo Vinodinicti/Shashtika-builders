@@ -44,11 +44,16 @@ const enquirySchema = new mongoose.Schema(
     },
     budget: {
       type: String,
-      default: '₹ 25.00 - 40.00 Lakhs'
+      default: 'To Be Confirmed'
     },
     timeline: {
       type: String,
-      default: 'Immediate (Within 15 Days)'
+      default: 'Callback Requested'
+    },
+    purpose: {
+      type: String,
+      default: 'Residential Villa / Plot',
+      trim: true
     },
     paymentMode: {
       type: String,
@@ -66,13 +71,13 @@ const enquirySchema = new mongoose.Schema(
       type: Number,
       min: 0,
       max: 100,
-      default: 70,
+      default: 60,
       index: true
     },
     aiPriority: {
       type: String,
       enum: ['HIGH PRIORITY', 'MEDIUM PRIORITY', 'STANDARD'],
-      default: 'STANDARD',
+      default: 'MEDIUM PRIORITY',
       index: true
     },
     category: {
@@ -94,9 +99,18 @@ const enquirySchema = new mongoose.Schema(
     // =========================================================================
     status: {
       type: String,
-      enum: ['NEW', 'CONTACTED', 'SITE_VISIT_SCHEDULED', 'IN_PROGRESS', 'BOOKED', 'CLOSED'],
+      enum: ['NEW', 'ACKNOWLEDGED', 'CONTACTED', 'SITE_VISIT_SCHEDULED', 'IN_PROGRESS', 'BOOKED', 'CLOSED'],
       default: 'NEW',
       index: true
+    },
+    actionTaken: {
+      type: String,
+      default: 'NEW LEAD',
+      trim: true
+    },
+    isRead: {
+      type: Boolean,
+      default: false
     },
     assignedStaff: {
       type: String,

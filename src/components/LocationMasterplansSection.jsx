@@ -224,12 +224,12 @@ export default function LocationMasterplansSection() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Heading */}
-        <div className="text-center max-w-2xl mx-auto mb-14">
+        <div className="location-section-header text-center max-w-2xl mx-auto mb-14">
           <span className="architectural-tag">TAMILNADU REGIONAL CORRIDORS</span>
           <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[#1A0709] mt-2 mb-3 tracking-wide uppercase">
             REGIONAL LOCATION MASTER PLANS
           </h2>
-          <p className="font-body text-xs sm:text-sm text-espresso-700 leading-relaxed">
+          <p className="location-section-subtitle font-body text-xs sm:text-sm text-espresso-700 leading-relaxed">
             Select any of our 3 prime location corridors below to open the corresponding layout masterplan blueprint, plot dimensions, live availability, and full summary details in a popup inspector.
           </p>
         </div>
@@ -319,7 +319,7 @@ export default function LocationMasterplansSection() {
           />
 
           {/* Modal Container */}
-          <div className="relative w-full max-w-5xl bg-biscuit-50 rounded-2xl border-2 border-gold-primary shadow-2xl p-4 sm:p-7 z-10 max-h-[92vh] overflow-y-auto">
+          <div className="location-masterplan-modal relative w-full max-w-5xl bg-biscuit-50 rounded-2xl border-2 border-gold-primary shadow-2xl p-4 sm:p-7 z-10 max-h-[92vh] overflow-y-auto">
             {/* Close Button */}
             <button
               onClick={closeModal}
@@ -434,7 +434,7 @@ export default function LocationMasterplansSection() {
               </div>
 
               {/* Interactive SVG Masterplan Blueprint Canvas */}
-              <div className="relative bg-[#FCFAF5] border border-gold-border/70 rounded-xl p-2 sm:p-4 overflow-auto flex justify-center items-center shadow-inner min-h-[420px] max-h-[580px]">
+              <div className="location-modal-svg-wrap relative bg-[#FCFAF5] border border-gold-border/70 rounded-xl p-2 sm:p-4 overflow-auto flex justify-center items-center shadow-inner min-h-[240px] sm:min-h-[420px] max-h-[580px]">
                 <div
                   className="w-full flex justify-center transition-transform duration-200"
                   style={{

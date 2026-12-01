@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { evaluateAiLeadScore, getLeadCategory } from '../utils/aiLeadScoring';
 import { PLOTS_DATA, PROJECT_METADATA } from '../data/plotsKambalapattiData';
 import { KOVILPALAYAM_PLOTS_DATA, KOVILPALAYAM_METADATA } from '../data/plotsKovilpalayamData';
 import { SIRUVANI_PLOTS_DATA, SIRUVANI_METADATA } from '../data/plotsSiruvaniData';
@@ -563,6 +564,7 @@ export default function AdminPage() {
         (item.title && item.title.toLowerCase().includes(q)) ||
         (item.location && item.location.toLowerCase().includes(q)) ||
         (item.desc && item.desc.toLowerCase().includes(q)) ||
+        (item.category && item.category.toLowerCase().includes(q)) ||
         (item.categoryLabel && item.categoryLabel.toLowerCase().includes(q));
       return matchCat && matchSearch;
     });
@@ -600,28 +602,29 @@ export default function AdminPage() {
     localStorage.setItem('shashtika_admin_active_tab', activeTab);
   }, [activeTab]);
 
+  // Helper to call backend API with localhost:5000 fallback
+  const apiRequest = async (endpoint, options = {}) => {
+    try {
+      const res = await fetch(`/api${endpoint}`, options);
+      if (res.ok || res.status === 404) return res;
+    } catch (err) {}
+    try {
+      return await fetch(`http://localhost:5000/api${endpoint}`, options);
+    } catch (e2) {
+      return null;
+    }
+  };
+
   // Synchronize live incoming enquiries from backend API and localStorage
   const syncLiveEnquiries = async () => {
     try {
       let backendList = [];
-      try {
-        const res = await fetch('/api/enquiries');
-        if (res.ok) {
-          const json = await res.json();
-          if (json && json.success && Array.isArray(json.data)) {
-            backendList = json.data;
-          }
+      const res = await apiRequest('/enquiries');
+      if (res && res.ok) {
+        const json = await res.json();
+        if (json && json.success && Array.isArray(json.data)) {
+          backendList = json.data;
         }
-      } catch (err) {
-        try {
-          const res2 = await fetch('http://localhost:5000/api/enquiries');
-          if (res2.ok) {
-            const json2 = await res2.json();
-            if (json2 && json2.success && Array.isArray(json2.data)) {
-              backendList = json2.data;
-            }
-          }
-        } catch (e2) {}
       }
 
       let localEnquiries = [];
@@ -629,13 +632,20 @@ export default function AdminPage() {
         const parsed = JSON.parse(localStorage.getItem('shashtika_enquiries') || '[]');
         if (Array.isArray(parsed)) localEnquiries = parsed;
       } catch (e) {}
+
+      // Track locally deleted IDs so stale fallback records don't resurrect
+      let deletedIds = new Set();
+      try {
+        deletedIds = new Set(JSON.parse(localStorage.getItem('shashtika_deleted_enquiries') || '[]'));
+      } catch (e) {}
       
-      // Combine unique enquiries safely
-      const allRaw = [...backendList];
+      // Combine unique enquiries safely (backend first as source of truth)
+      const allRaw = backendList.filter((item) => item && !deletedIds.has(String(item.id || '')));
       localEnquiries.forEach((item) => {
         if (!item) return;
-        const cleanP = String(item.phone || '').replace(/\D/g, '').slice(-10);
         const itemId = String(item.id || '');
+        if (deletedIds.has(itemId)) return;
+        const cleanP = String(item.phone || '').replace(/\D/g, '').slice(-10);
         if (!allRaw.some((b) => b && (String(b.id || '') === itemId || (cleanP && String(b.phone || '').replace(/\D/g, '').slice(-10) === cleanP)))) {
           allRaw.push(item);
         }
@@ -647,29 +657,30 @@ export default function AdminPage() {
           readSet = new Set(JSON.parse(localStorage.getItem('shashtika_read_enquiries') || '[]'));
         } catch (e) {}
 
-        // Map to leads format with strict type guards
+        // Map to leads format with strict type guards and unified 0-100 scoring
         const convertedLeads = allRaw.map((item) => {
           const plotRaw = String(item.plotNumber || item.targetPlot || 'General Layout');
-          const msgRaw = String(item.message || item.notes || '');
-          const hasSpecificPlot = plotRaw && !/general|layout|any/i.test(plotRaw);
-          const hasCustomNotes = msgRaw && msgRaw.length >= 8 && !/^(site visit request)$/i.test(msgRaw);
+          const aiEval = evaluateAiLeadScore(item);
 
           let score = Number(item.aiScore);
           if (!score || isNaN(score)) {
-            score = 75;
-            if (hasSpecificPlot) score += 10;
-            if (hasCustomNotes) score += 10;
+            score = aiEval.score;
           }
-          // If specific plot and custom notes provided -> AUTOMATIC HIGH PRIORITY HOT LEAD (92-98)
-          if (hasSpecificPlot && hasCustomNotes) {
-            score = Math.max(score, 94);
-          }
-          const cat = score >= 80 ? 'HOT' : score >= 60 ? 'WARM' : 'COLD';
+          const cat = getLeadCategory(score);
           const dt = item.createdAt 
             ? new Date(item.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
             : String(item.date || 'Today');
 
-          const isAlreadyRead = readSet.has(String(item.id)) || item.isNew === false;
+          const itemAction = String(item.actionTaken || 'NEW LEAD');
+          const isAlreadyRead =
+            readSet.has(String(item.id)) ||
+            item.isRead === true ||
+            item.isNew === false ||
+            (itemAction !== 'NEW LEAD' && item.isNew !== true);
+
+          const cleanTargetPlot = /general/i.test(plotRaw)
+            ? plotRaw
+            : (plotRaw.toLowerCase().startsWith('plot') ? plotRaw.replace(/plot\s*#/i, 'Plot ') : `Plot ${plotRaw.replace(/^#\s*/, '')}`);
 
           return {
             id: String(item.id || `LEAD-${Date.now()}`),
@@ -677,27 +688,39 @@ export default function AdminPage() {
             phone: String(item.phone || ''),
             email: String(item.email || 'N/A'),
             location: String(item.project || item.location || 'Coimbatore & Pollachi Corridors'),
-            purpose: String(item.purpose || 'Residential Construction'),
-            budget: String(item.budget || '₹ 25.00 - 40.00 Lakhs'),
-            timeline: String(item.timeline || 'Immediate'),
-            targetPlot: plotRaw.toLowerCase().startsWith('plot') ? plotRaw.replace(/plot\s*#/i, 'Plot ') : `Plot ${plotRaw.replace(/^#\s*/, '')}`,
+            purpose: String(item.purpose || item.paymentMode || 'Residential Villa / Plot'),
+            budget: String(item.budget || 'To Be Confirmed'),
+            timeline: String(item.timeline || 'Callback Requested'),
+            targetPlot: cleanTargetPlot,
             score: score,
             category: cat,
-            assignedStaff: String(item.assignedStaff || DEFAULT_STAFF_ROSTER[0].name),
-            actionTaken: String(item.actionTaken || 'NEW LEAD'),
-            recommendation: String(item.aiSummary || item.recommendedAction || item.recommendation || 'Direct call from Senior Project Engineer within 30 minutes'),
+            assignedStaff: String(item.assignedStaff && item.assignedStaff !== 'Unassigned' ? item.assignedStaff : DEFAULT_STAFF_ROSTER[0].name),
+            actionTaken: itemAction,
+            recommendation: String(item.recommendedAction || item.aiSummary || item.recommendation || aiEval.recommendedAction),
             date: dt,
-            isNew: !isAlreadyRead && Boolean(item.isNew || item.actionTaken === 'NEW LEAD' || !item.actionTaken),
+            isNew: !isAlreadyRead,
             notes: String(item.message || item.notes || 'Website Enquiry via Contact Page')
           };
         }).filter(Boolean);
 
         setLeads((prev) => {
           const list = Array.isArray(prev) ? prev : [];
+          const byId = new Map(convertedLeads.map((cl) => [cl.id, cl]));
           const existingIds = new Set(list.map((l) => l && l.id));
+          const updatedExisting = list.map((l) => {
+            if (!l || !byId.has(l.id)) return l;
+            const fresh = byId.get(l.id);
+            return {
+              ...l,
+              score: fresh.score,
+              category: fresh.category,
+              purpose: fresh.purpose,
+              recommendation: fresh.recommendation,
+              isNew: l.isNew === false ? false : fresh.isNew
+            };
+          });
           const toAdd = convertedLeads.filter((nl) => nl && !existingIds.has(nl.id));
-          if (toAdd.length === 0) return list;
-          return [...toAdd, ...list];
+          return [...toAdd, ...updatedExisting];
         });
 
         // Also ensure customer registry has them safely on top
@@ -819,7 +842,12 @@ _Please contact this client immediately and arrange site inspection / discussion
 
   // Staff Roster Handlers
   const handleOpenStaffModal = () => {
-    setTempStaff(staffRoster.map((s) => ({ ...s })));
+    setTempStaff(
+      staffRoster.map((s) => ({
+        ...s,
+        phone: String(s.phone || '').replace(/\D/g, '').slice(-10)
+      }))
+    );
     setStaffModalOpen(true);
   };
 
@@ -829,10 +857,15 @@ _Please contact this client immediately and arrange site inspection / discussion
       alert('Please enter at least one staff member with a name.');
       return;
     }
+    const invalidPhone = valid.find((s) => String(s.phone || '').replace(/\D/g, '').length !== 10);
+    if (invalidPhone) {
+      alert(`Please enter a valid 10-digit WhatsApp number for ${invalidPhone.name.trim()}.`);
+      return;
+    }
     const formatted = valid.map((s, idx) => ({
       id: s.id || `STAFF-${idx + 1}`,
       name: s.name.trim(),
-      phone: String(s.phone || '9363599754').trim()
+      phone: String(s.phone || '').replace(/\D/g, '').slice(0, 10)
     }));
     setStaffRoster(formatted);
     setStaffModalOpen(false);
@@ -893,6 +926,13 @@ _Please contact this client immediately and arrange site inspection / discussion
         date: targetLead.date
       });
     }
+
+    // Persist assigned staff to backend / MongoDB
+    apiRequest(`/enquiries/${leadId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ assignedStaff: newStaff })
+    }).catch(() => {});
   };
 
   const handleUpdateLeadAction = (leadId, newAction) => {
@@ -920,6 +960,16 @@ _Please contact this client immediately and arrange site inspection / discussion
         return c;
       })
     );
+
+    // Persist actionTaken & read state to backend / MongoDB
+    apiRequest(`/enquiries/${leadId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        actionTaken: newAction,
+        isNew: newAction === 'NEW LEAD'
+      })
+    }).catch(() => {});
   };
 
   const handleUpdateCustomerAction = (custId, newAction) => {
@@ -970,6 +1020,9 @@ _Please contact this client immediately and arrange site inspection / discussion
     // 3. Update leads state
     const targetLead = (Array.isArray(leads) ? leads : []).find((l) => l.id === id);
     const cleanLeadPhone = targetLead ? String(targetLead.phone || '').replace(/\D/g, '').slice(-10) : '';
+    const nextAction = targetLead && targetLead.actionTaken && targetLead.actionTaken !== 'NEW LEAD'
+      ? targetLead.actionTaken
+      : 'ACKNOWLEDGED';
 
     setLeads((prev) =>
       (Array.isArray(prev) ? prev : []).map((l) => {
@@ -1001,18 +1054,28 @@ _Please contact this client immediately and arrange site inspection / discussion
     );
 
     // 5. Notify backend API / MongoDB
-    try {
-      fetch(`/api/enquiries/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isNew: false, status: 'CONTACTED' })
-      }).catch(() => {});
-    } catch (e) {}
+    apiRequest(`/enquiries/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isNew: false, actionTaken: nextAction })
+    }).catch(() => {});
   };
 
   const handleDeleteLead = (leadId) => {
     if (window.confirm(`Are you sure you want to delete lead record ${leadId}?`)) {
       setLeads((prev) => prev.filter((l) => l.id !== leadId));
+
+      try {
+        const localEnqs = JSON.parse(localStorage.getItem('shashtika_enquiries') || '[]');
+        if (Array.isArray(localEnqs)) {
+          localStorage.setItem('shashtika_enquiries', JSON.stringify(localEnqs.filter((item) => item && item.id !== leadId)));
+        }
+        const deletedSet = new Set(JSON.parse(localStorage.getItem('shashtika_deleted_enquiries') || '[]'));
+        deletedSet.add(String(leadId));
+        localStorage.setItem('shashtika_deleted_enquiries', JSON.stringify(Array.from(deletedSet)));
+      } catch (e) {}
+
+      apiRequest(`/enquiries/${leadId}`, { method: 'DELETE' }).catch(() => {});
     }
   };
 
@@ -1072,7 +1135,7 @@ _Please contact this client immediately and arrange site inspection / discussion
         setEditingCustId(rec.id);
         setCustForm({
           name: rec.name || '',
-          phone: rec.phone || '',
+          phone: rec.phone ? String(rec.phone).replace(/\D/g, '').slice(-10) : '',
           email: rec.email === 'N/A' ? '' : rec.email || '',
           requirement: rec.requirement || '',
           assignedStaff: rec.assignedStaff || defaultStaffName,
@@ -1097,8 +1160,13 @@ _Please contact this client immediately and arrange site inspection / discussion
 
   const handleSaveCustomer = (e) => {
     e.preventDefault();
-    if (!custForm.name.trim() || !custForm.phone.trim()) {
+    const cleanCustDigits = String(custForm.phone || '').replace(/\D/g, '');
+    if (!custForm.name.trim() || !cleanCustDigits) {
       alert('Customer name and phone number are required.');
+      return;
+    }
+    if (cleanCustDigits.length !== 10) {
+      alert('Please enter a valid 10-digit phone number.');
       return;
     }
 
@@ -1231,25 +1299,32 @@ _Please contact this client immediately and arrange site inspection / discussion
     }
   };
 
-  // Filtered Leads (Safe against null/undefined)
+  // Filtered Leads (New leads first, then sorted by AI Score descending)
   const filteredLeads = useMemo(() => {
     const list = Array.isArray(leads) ? leads : [];
-    return list.filter((lead) => {
+    const filtered = list.filter((lead) => {
       if (!lead) return false;
       const matchCat = leadCategoryFilter === 'ALL' || lead.category === leadCategoryFilter;
       const q = (leadSearchQuery || '').toLowerCase().trim();
       if (!q) return matchCat;
+      const qDigits = q.replace(/\D/g, '');
       const name = String(lead.name || '').toLowerCase();
       const phone = String(lead.phone || '');
+      const phoneDigits = phone.replace(/\D/g, '');
       const targetPlot = String(lead.targetPlot || '').toLowerCase();
+      const location = String(lead.location || '').toLowerCase();
       const staff = String(lead.assignedStaff || '').toLowerCase();
       const email = String(lead.email || '').toLowerCase();
+      const idStr = String(lead.id || '').toLowerCase();
       const matchSearch =
         name.includes(q) ||
-        phone.includes(q) ||
+        phone.toLowerCase().includes(q) ||
+        (qDigits && phoneDigits.includes(qDigits)) ||
         targetPlot.includes(q) ||
+        location.includes(q) ||
         staff.includes(q) ||
-        email.includes(q);
+        email.includes(q) ||
+        idStr.includes(q);
       return matchCat && matchSearch;
     });
 
@@ -1258,7 +1333,7 @@ _Please contact this client immediately and arrange site inspection / discussion
       const bNew = Boolean(b && b.isNew);
       if (aNew && !bNew) return -1;
       if (!aNew && bNew) return 1;
-      return 0;
+      return (Number(b && b.score) || 0) - (Number(a && a.score) || 0);
     });
   }, [leads, leadCategoryFilter, leadSearchQuery]);
 
@@ -1273,21 +1348,29 @@ _Please contact this client immediately and arrange site inspection / discussion
   // Filtered Plots (Safe against null/undefined)
   const filteredPlots = useMemo(() => {
     const list = Array.isArray(plots) ? plots : [];
-    const q = (plotSearchQuery || '').toLowerCase().trim().replace(/^(plot|plot\s*#?)\s*/i, '');
+    const rawQ = (plotSearchQuery || '').toLowerCase().trim();
+    const q = rawQ.replace(/^(?:(?:plot|p)\s*#?\s*|#\s*)/i, '');
+    const qNormalized = q.replace(/,/g, '');
     return list.filter((plot) => {
       if (!plot) return false;
       const matchStatus = plotStatusFilter === 'ALL' || plot.status === plotStatusFilter;
       if (!q) return matchStatus;
       const numStr = String(plot.number || '').toLowerCase();
+      const paddedNum = numStr.padStart(2, '0');
       const facingStr = String(plot.facing || '').toLowerCase();
       const roadStr = String(plot.road || '').toLowerCase();
+      const dimStr = String(plot.dim || '').toLowerCase();
+      const statusStr = String(plot.status || '').toLowerCase();
       const sqftStr = String(plot.sqft || '');
       const matchSearch =
         numStr === q ||
+        paddedNum === q ||
         numStr.includes(q) ||
         facingStr.includes(q) ||
         roadStr.includes(q) ||
-        sqftStr.includes(q);
+        dimStr.includes(q) ||
+        statusStr.includes(q) ||
+        sqftStr.includes(qNormalized);
       return matchStatus && matchSearch;
     });
   }, [plots, plotStatusFilter, plotSearchQuery]);
@@ -1312,17 +1395,22 @@ _Please contact this client immediately and arrange site inspection / discussion
         (customerFilter === 'WEB' && !isManual) ||
         (customerFilter === 'WALK_IN' && isManual);
       if (!q) return matchSource;
+      const qDigits = q.replace(/\D/g, '');
       const name = String(cust.name || '').toLowerCase();
       const phone = String(cust.phone || '');
+      const phoneDigits = phone.replace(/\D/g, '');
       const req = String(cust.requirement || '').toLowerCase();
       const notes = String(cust.notes || '').toLowerCase();
       const staff = String(cust.assignedStaff || '').toLowerCase();
+      const email = String(cust.email || '').toLowerCase();
       const matchSearch =
         name.includes(q) ||
-        phone.includes(q) ||
+        phone.toLowerCase().includes(q) ||
+        (qDigits && phoneDigits.includes(qDigits)) ||
         req.includes(q) ||
         notes.includes(q) ||
-        staff.includes(q);
+        staff.includes(q) ||
+        email.includes(q);
       return matchSource && matchSearch;
     });
 
@@ -1580,9 +1668,9 @@ _Please contact this client immediately and arrange site inspection / discussion
 
         {/* Main Container - Exact matching max-w-[1320px] and alignment as Home, Plots, Contact & Gallery Hero */}
         <div className="max-w-[1320px] mx-auto px-4 sm:px-8 w-full flex flex-col justify-center h-full relative z-[3] flex-1">
-          <div className="hero-fit-content w-full">
+          <div className="hero-fit-content w-full" style={{ maxWidth: '100%' }}>
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 w-full">
-              <div className="flex-1 max-w-[700px]">
+              <div className="flex-1 max-w-[650px]">
                 <h1 className="hero-headline" style={{ margin: 0 }}>
                   <span className="gold-hero-badge">ADMIN PORTAL</span>
                   <br />
@@ -1590,9 +1678,6 @@ _Please contact this client immediately and arrange site inspection / discussion
                   <br />
                   <span style={{ color: '#E5D2A6' }}>&amp; LEAD INTELLIGENCE</span>
                 </h1>
-                <p className="hero-description-block" style={{ marginTop: '12px', maxWidth: '640px', color: 'rgba(255, 253, 247, 0.85)', fontSize: '0.92rem' }}>
-                  Real-time DTCP inventory state control, customer enquiries, plot bookings, and AI-powered lead scoring dashboard.
-                </p>
               </div>
 
               {/* Quick Header Buttons in Right Corner */}
@@ -1626,64 +1711,62 @@ _Please contact this client immediately and arrange site inspection / discussion
       </section>
 
       {/* DASHBOARD CONTENT PANELS AREA */}
-      <section style={{ padding: '36px 0 60px' }}>
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-8">
+      <section className="admin-dashboard-section" style={{ padding: '32px 0 60px' }}>
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="admin-dashboard-layout">
-            {/* TOP HORIZONTAL BUTTON MENU BAR */}
-            <div className="admin-horizontal-menu">
+            {/* LEFT SIDEBAR NAVIGATION MENU (COMPACT & MODERN) */}
+            <aside className="admin-horizontal-menu admin-sidebar-menu">
               <div className="horizontal-menu-header">
-                <span className="architectural-tag" style={{ fontSize: '0.62rem' }}>
-                  ADMIN NAVIGATION
+                <span className="admin-menu-kicker">
+                  ADMIN
                 </span>
-                <h4>DASHBOARD PANELS</h4>
+                <h4>PANELS</h4>
               </div>
 
               <nav className="horizontal-menu-nav">
-                {/* BUTTON 1: AI LEAD INTELLIGENCE */}
+                {/* BUTTON 1: AI LEADS */}
                 <button
                   type="button"
                   className={`admin-nav-tab-btn ${activeTab === 'ai-leads' ? 'active' : ''}`}
                   onClick={() => setActiveTab('ai-leads')}
                 >
                   <div className="tab-btn-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
                       <circle cx="12" cy="10" r="3" />
                     </svg>
                   </div>
                   <div className="tab-btn-text">
-                    <span className="tab-btn-title">AI Lead Intelligence &amp; Action Priority</span>
-                    <span className="tab-btn-sub">Scoring &amp; Priority Dashboard ({leads.length})</span>
+                    <span className="tab-btn-title">AI Leads</span>
                   </div>
                 </button>
 
-                {/* BUTTON 2: PLOT MANAGEMENT */}
+                {/* BUTTON 2: PLOT TABLE */}
                 <button
                   type="button"
                   className={`admin-nav-tab-btn ${activeTab === 'plot-management' ? 'active' : ''}`}
                   onClick={() => setActiveTab('plot-management')}
                 >
                   <div className="tab-btn-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                       <line x1="3" y1="9" x2="21" y2="9" />
                       <line x1="9" y1="21" x2="9" y2="9" />
                     </svg>
                   </div>
                   <div className="tab-btn-text">
-                    <span className="tab-btn-title">Plot Management Table</span>
-                    <span className="tab-btn-sub">Real-Time Inventory Control (64 Plots)</span>
+                    <span className="tab-btn-title">Plot Table</span>
                   </div>
                 </button>
 
-                {/* BUTTON 3: CUSTOMER DETAILS */}
+                {/* BUTTON 3: CUSTOMERS */}
                 <button
                   type="button"
                   className={`admin-nav-tab-btn ${activeTab === 'customer-tracker' ? 'active' : ''}`}
                   onClick={() => setActiveTab('customer-tracker')}
                 >
                   <div className="tab-btn-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                       <circle cx="9" cy="7" r="4" />
                       <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -1691,33 +1774,31 @@ _Please contact this client immediately and arrange site inspection / discussion
                     </svg>
                   </div>
                   <div className="tab-btn-text">
-                    <span className="tab-btn-title">Customer Details</span>
-                    <span className="tab-btn-sub">Centralized Client Registry ({customers.length})</span>
+                    <span className="tab-btn-title">Customers</span>
                   </div>
                 </button>
 
-                {/* BUTTON 4: PROJECT DEVELOPMENTS & PHOTO GALLERY */}
+                {/* BUTTON 4: GALLERY */}
                 <button
                   type="button"
                   className={`admin-nav-tab-btn ${activeTab === 'gallery-manager' ? 'active' : ''}`}
                   onClick={() => setActiveTab('gallery-manager')}
                 >
                   <div className="tab-btn-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                       <circle cx="8.5" cy="8.5" r="1.5" />
                       <polyline points="21 15 16 10 5 21" />
                     </svg>
                   </div>
                   <div className="tab-btn-text">
-                    <span className="tab-btn-title">Photo Gallery</span>
-                    <span className="tab-btn-sub">Project Developments ({allAdminGalleryImages.length})</span>
+                    <span className="tab-btn-title">Gallery</span>
                   </div>
                 </button>
               </nav>
-            </div>
+            </aside>
 
-            {/* FULL WIDTH CONTENT PANELS AREA */}
+            {/* MAIN CONTENT PANELS AREA */}
             <div className="admin-content-panels">
               {/* PANEL 1: AI LEAD INTELLIGENCE */}
               {activeTab === 'ai-leads' && (
@@ -1725,53 +1806,30 @@ _Please contact this client immediately and arrange site inspection / discussion
                   {/* TOP METALLIC GOLD ACCENT STRIP */}
                   <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #A9823A, #C6A15B, #E5D2A6, #C6A15B, #A9823A)' }} />
 
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '20px', marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid rgba(198, 161, 91, 0.3)' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '18px', paddingBottom: '16px', borderBottom: '1px solid rgba(198, 161, 91, 0.28)' }}>
                     <div style={{ maxWidth: '760px' }}>
-                      <div className="architectural-tag" style={{ marginBottom: '8px', color: 'var(--gold-antique)', fontWeight: 700 }}>
+                      <span className="architectural-tag">
                         AI ASSISTANT LEAD SCORING ENGINE
-                      </div>
-                      <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(1.4rem, 2.5vw, 2.0rem)', color: '#1A0709', fontWeight: 800, letterSpacing: '0.5px', marginBottom: '8px' }}>
+                      </span>
+                      <h3 style={{ fontSize: '1.4rem', color: '#1A0709', marginTop: '4px', fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
                         AI Lead Intelligence &amp; Action Priority
                       </h3>
-                      <p style={{ fontSize: '0.92rem', color: 'rgba(10, 19, 37, 0.75)', lineHeight: 1.6, fontWeight: 500 }}>
+                      <p style={{ fontSize: '0.88rem', color: 'rgba(10, 19, 37, 0.75)', marginTop: '4px' }}>
                         Automated 0–100 AI Lead Scoring model evaluates budget, timeline, purpose, plot interest, and activity signals to recommend high-priority buyers to call first.
                       </p>
                     </div>
 
-                    <div className="admin-action-toolbar" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginTop: '6px' }}>
-                      <button
-                        onClick={() => setActiveTab('customer-tracker')}
-                        style={{
-                          fontSize: '0.80rem',
-                          padding: '10px 18px',
-                          fontWeight: 800,
-                          borderRadius: '6px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          background: '#1A0709',
-                          color: '#F3E5AB',
-                          border: '1.5px solid #C6A15B',
-                          boxShadow: '0 4px 14px rgba(10, 19, 37, 0.35)',
-                          cursor: 'pointer',
-                          letterSpacing: '0.4px',
-                          transition: 'all 0.2s ease'
-                        }}
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-                        CUSTOMER DETAILS
-                      </button>
-
+                    <div className="admin-action-toolbar" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                       <button
                         onClick={handleExportCSV}
                         style={{
-                          fontSize: '0.80rem',
-                          padding: '10px 18px',
+                          fontSize: '0.78rem',
+                          padding: '9px 16px',
                           fontWeight: 800,
                           borderRadius: '6px',
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: '8px',
+                          gap: '7px',
                           background: '#065F46',
                           color: '#FFFFFF',
                           border: '1.5px solid #047857',
@@ -1781,101 +1839,110 @@ _Please contact this client immediately and arrange site inspection / discussion
                           transition: 'all 0.2s ease'
                         }}
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
                         CSV EXPORT
-                      </button>
-
-                      <button
-                        onClick={handleOpenStaffModal}
-                        style={{
-                          fontSize: '0.80rem',
-                          padding: '10px 18px',
-                          fontWeight: 800,
-                          borderRadius: '6px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          background: '#DC2626',
-                          color: '#FFFFFF',
-                          border: '1.5px solid #B91C1C',
-                          boxShadow: '0 4px 12px rgba(220, 38, 38, 0.25)',
-                          cursor: 'pointer',
-                          letterSpacing: '0.4px',
-                          transition: 'all 0.2s ease'
-                        }}
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-                        MANAGE STAFF
                       </button>
                     </div>
                   </div>
 
-                  {/* Lead Category Summary Counters */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '16px', marginBottom: '28px' }}>
+                  {/* Lead Category Summary Counters — Soft Pastel, Center-Aligned & Animated */}
+                  <div className="admin-metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '20px' }}>
                     {/* HOT LEADS CARD */}
-                    <div className="lead-summary-card lead-card-hot">
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C53030" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg>
+                    <div
+                      className={`lead-summary-card lead-card-hot lead-card-delay-1 ${leadCategoryFilter === 'HOT' ? 'is-selected' : ''}`}
+                      onClick={() => setLeadCategoryFilter(leadCategoryFilter === 'HOT' ? 'ALL' : 'HOT')}
+                      title="Click to filter Hot Leads"
+                    >
+                      <div className="card-status-dot dot-hot" />
+                      <div className="lead-card-head">
+                        <div className="lead-card-title-wrap">
+                          <span className="lead-card-icon-badge">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg>
+                          </span>
                           <span className="card-label">HOT LEADS (80-100)</span>
                         </div>
-                        <div className="card-status-dot dot-hot" />
                       </div>
-                      <h4>{hotLeadsCount}</h4>
-                      <span className="card-desc" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#9B2C2C' }}>
-                        Call Immediately &mdash; Ready Buyer
-                      </span>
+                      <div className="lead-card-metric-row">
+                        <h4>{hotLeadsCount}</h4>
+                        <span className="card-desc">
+                          Call Immediately &mdash; Ready Buyer
+                        </span>
+                      </div>
                     </div>
 
                     {/* WARM LEADS CARD */}
-                    <div className="lead-summary-card lead-card-warm">
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9823A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+                    <div
+                      className={`lead-summary-card lead-card-warm lead-card-delay-2 ${leadCategoryFilter === 'WARM' ? 'is-selected' : ''}`}
+                      onClick={() => setLeadCategoryFilter(leadCategoryFilter === 'WARM' ? 'ALL' : 'WARM')}
+                      title="Click to filter Warm Leads"
+                    >
+                      <div className="card-status-dot dot-warm" />
+                      <div className="lead-card-head">
+                        <div className="lead-card-title-wrap">
+                          <span className="lead-card-icon-badge">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+                          </span>
                           <span className="card-label">WARM LEADS (50-79)</span>
                         </div>
-                        <div className="card-status-dot dot-warm" />
                       </div>
-                      <h4>{warmLeadsCount}</h4>
-                      <span className="card-desc" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#8C6B28' }}>
-                        Follow Up Within 24 Hours
-                      </span>
+                      <div className="lead-card-metric-row">
+                        <h4>{warmLeadsCount}</h4>
+                        <span className="card-desc">
+                          Follow Up Within 24 Hours
+                        </span>
+                      </div>
                     </div>
 
                     {/* COLD LEADS CARD */}
-                    <div className="lead-summary-card lead-card-cold">
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C4A6F" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><line x1="2" y1="12" x2="22" y2="12" /><line x1="12" y1="2" x2="12" y2="22" /><path d="m20 16-4-4 4-4" /><path d="m4 8 4 4-4 4" /><path d="m16 4-4 4-4-4" /><path d="m8 20 4-4 4 4" /></svg>
+                    <div
+                      className={`lead-summary-card lead-card-cold lead-card-delay-3 ${leadCategoryFilter === 'COLD' ? 'is-selected' : ''}`}
+                      onClick={() => setLeadCategoryFilter(leadCategoryFilter === 'COLD' ? 'ALL' : 'COLD')}
+                      title="Click to filter Cold Leads"
+                    >
+                      <div className="card-status-dot dot-cold" />
+                      <div className="lead-card-head">
+                        <div className="lead-card-title-wrap">
+                          <span className="lead-card-icon-badge">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><line x1="2" y1="12" x2="22" y2="12" /><line x1="12" y1="2" x2="12" y2="22" /><path d="m20 16-4-4 4-4" /><path d="m4 8 4 4-4 4" /><path d="m16 4-4 4-4-4" /><path d="m8 20 4-4 4 4" /></svg>
+                          </span>
                           <span className="card-label">COLD LEADS (&lt;50)</span>
                         </div>
-                        <div className="card-status-dot dot-cold" />
                       </div>
-                      <h4>{coldLeadsCount}</h4>
-                      <span className="card-desc" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#2B4360' }}>
-                        Future Pipeline &mdash; Nurture
-                      </span>
+                      <div className="lead-card-metric-row">
+                        <h4>{coldLeadsCount}</h4>
+                        <span className="card-desc">
+                          Future Pipeline &mdash; Nurture
+                        </span>
+                      </div>
                     </div>
 
                     {/* TOP LEAD SCORE CARD */}
-                    <div className="lead-summary-card lead-card-top">
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E5D2A6" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg>
-                          <span className="card-label" style={{ color: '#E5D2A6' }}>TOP LEAD SCORE</span>
+                    <div
+                      className="lead-summary-card lead-card-top lead-card-delay-4"
+                      onClick={() => setLeadCategoryFilter('ALL')}
+                      title="Show All Scored Leads"
+                    >
+                      <div className="card-status-dot dot-top" />
+                      <div className="lead-card-head">
+                        <div className="lead-card-title-wrap">
+                          <span className="lead-card-icon-badge lead-card-icon-gold">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg>
+                          </span>
+                          <span className="card-label">TOP LEAD SCORE</span>
                         </div>
-                        <div className="card-status-dot dot-top" />
                       </div>
-                      <h4>{topScore}/100</h4>
-                      <span className="card-desc" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#E5D2A6' }}>
-                        #1 Highest Buying Intent
-                      </span>
+                      <div className="lead-card-metric-row">
+                        <h4>{topScore}/100</h4>
+                        <span className="card-desc">
+                          #1 Highest Buying Intent
+                        </span>
+                      </div>
                     </div>
                   </div>
 
                   {/* Filter Chips & Search Bar */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '20px' }}>
-                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '20px' }}>
+                    <div className="admin-filter-chips" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                       <button
                         className={`filter-chip ${leadCategoryFilter === 'ALL' ? 'active' : ''}`}
                         onClick={() => setLeadCategoryFilter('ALL')}
@@ -1902,7 +1969,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                       </button>
                     </div>
 
-                    <div style={{ position: 'relative', minWidth: '240px', maxWidth: '340px', flex: 1 }}>
+                    <div className="admin-search-box" style={{ position: 'relative', minWidth: '240px', maxWidth: '340px', flex: 1 }}>
                       <input
                         type="text"
                         placeholder="Search by name, phone, plot, staff..."
@@ -1910,7 +1977,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                         onChange={(e) => setLeadSearchQuery(e.target.value)}
                         style={{
                           width: '100%',
-                          padding: '9px 12px 9px 34px',
+                          padding: '9px 30px 9px 34px',
                           borderRadius: '4px',
                           border: '1px solid var(--gold-border)',
                           background: 'var(--bg-cream)',
@@ -1920,7 +1987,17 @@ _Please contact this client immediately and arrange site inspection / discussion
                           boxSizing: 'border-box'
                         }}
                       />
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ position: 'absolute', left: '11px', top: '12px', opacity: 0.5 }}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', opacity: 0.5, pointerEvents: 'none' }}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                      {leadSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setLeadSearchQuery('')}
+                          aria-label="Clear lead search"
+                          style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#666', cursor: 'pointer', fontSize: '1.1rem', lineHeight: 1 }}
+                        >
+                          &times;
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -1929,7 +2006,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                     <div className="mobile-table-scroll-hint">
                       <span>Swipe horizontally to view full lead details &amp; contact actions</span>
                     </div>
-                    <table className="admin-table" style={{ width: '100%', minWidth: '1060px' }}>
+                    <table className="admin-table admin-mobile-stack-table admin-leads-table" style={{ width: '100%', minWidth: '1060px' }}>
                       <thead>
                         <tr>
                           <th style={{ width: '9%', minWidth: '85px', textAlign: 'center', whiteSpace: 'nowrap' }}>AI SCORE</th>
@@ -1944,7 +2021,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                       <tbody>
                         {filteredLeads.length === 0 ? (
                           <tr>
-                            <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: 'rgba(10,19,37,0.6)', fontWeight: 600 }}>
+                            <td colSpan="7" className="admin-td-empty" style={{ textAlign: 'center', padding: '30px', color: 'rgba(10,19,37,0.6)', fontWeight: 600 }}>
                               No lead records found matching current criteria.
                             </td>
                           </tr>
@@ -1965,15 +2042,15 @@ _Please contact this client immediately and arrange site inspection / discussion
                                   transition: 'all 0.3s ease'
                                 }}
                               >
-                                <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
+                                <td data-label="AI SCORE" className="admin-td-inline" style={{ textAlign: 'center', verticalAlign: 'middle' }}>
                                   <div
                                     style={{
                                       display: 'inline-flex',
                                       flexDirection: 'column',
                                       alignItems: 'center',
                                       justifyContent: 'center',
-                                      width: '54px',
-                                      height: '54px',
+                                      width: '44px',
+                                      height: '44px',
                                       borderRadius: '50%',
                                       background: isHot
                                         ? 'rgba(217, 83, 79, 0.15)'
@@ -1983,16 +2060,16 @@ _Please contact this client immediately and arrange site inspection / discussion
                                       border: `2px solid ${isHot ? '#d9534f' : isWarm ? '#C6A15B' : '#3c5a78'}`
                                     }}
                                   >
-                                    <span style={{ fontSize: '1rem', fontWeight: 800, color: isHot ? '#C53030' : isWarm ? '#A9823A' : '#2C4A6F' }}>
+                                    <span style={{ fontSize: '0.86rem', fontWeight: 800, color: isHot ? '#C53030' : isWarm ? '#A9823A' : '#2C4A6F' }}>
                                       {lead.score}
                                     </span>
-                                    <span style={{ fontSize: '0.55rem', fontWeight: 800, letterSpacing: '0.5px', textTransform: 'uppercase', color: isHot ? '#C53030' : isWarm ? '#A9823A' : '#2C4A6F' }}>
+                                    <span style={{ fontSize: '0.50rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', color: isHot ? '#C53030' : isWarm ? '#A9823A' : '#2C4A6F' }}>
                                       {lead.category}
                                     </span>
                                   </div>
                                 </td>
 
-                                <td style={{ verticalAlign: 'top' }}>
+                                <td data-label="CLIENT & CONTACT" style={{ verticalAlign: 'top' }}>
                                   {lead.isNew && (
                                     <div style={{ marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                                       <span
@@ -2053,46 +2130,46 @@ _Please contact this client immediately and arrange site inspection / discussion
                                       </button>
                                     </div>
                                   )}
-                                  <div style={{ fontWeight: 800, color: '#1A0709', fontSize: '0.95rem', marginBottom: '4px' }}>
+                                  <div style={{ fontWeight: 800, color: '#1A0709', fontSize: '0.82rem', marginBottom: '2px' }}>
                                     {lead.name}
                                   </div>
-                                  <div style={{ fontSize: '0.82rem', color: '#1A0709', fontWeight: 700, marginBottom: '2px' }}>
+                                  <div style={{ fontSize: '0.74rem', color: '#1A0709', fontWeight: 700, marginBottom: '2px' }}>
                                     <a href={`tel:${lead.phone}`} style={{ color: '#1A0709', textDecoration: 'none' }}>{lead.phone}</a>
                                   </div>
-                                  <div style={{ fontSize: '0.78rem', color: 'rgba(10,19,37,0.65)' }}>{lead.email}</div>
-                                  <div style={{ fontSize: '0.70rem', color: '#A9823A', fontFamily: 'var(--font-mono)', marginTop: '4px' }}>
+                                  <div style={{ fontSize: '0.70rem', color: 'rgba(10,19,37,0.65)' }}>{lead.email}</div>
+                                  <div style={{ fontSize: '0.64rem', color: '#A9823A', fontFamily: 'var(--font-mono)', marginTop: '3px' }}>
                                     {lead.date} &bull; {lead.id}
                                   </div>
                                 </td>
 
-                                <td style={{ verticalAlign: 'top' }}>
-                                  <div style={{ fontWeight: 700, color: '#1A0709', fontSize: '0.86rem', marginBottom: '4px' }}>
+                                <td data-label="REQUIREMENTS & BUDGET" style={{ verticalAlign: 'top' }}>
+                                  <div style={{ fontWeight: 700, color: '#1A0709', fontSize: '0.76rem', marginBottom: '2px' }}>
                                     {lead.budget}
                                   </div>
-                                  <div style={{ fontSize: '0.80rem', color: 'rgba(10,19,37,0.75)' }}>{lead.purpose}</div>
-                                  <div style={{ fontSize: '0.74rem', color: 'rgba(10,19,37,0.6)', marginTop: '2px' }}>{lead.location}</div>
+                                  <div style={{ fontSize: '0.72rem', color: 'rgba(10,19,37,0.75)' }}>{lead.purpose}</div>
+                                  <div style={{ fontSize: '0.68rem', color: 'rgba(10,19,37,0.6)', marginTop: '2px' }}>{lead.location}</div>
                                 </td>
 
-                                <td style={{ verticalAlign: 'top' }}>
-                                  <div style={{ fontWeight: 700, color: '#1A0709', fontSize: '0.86rem', marginBottom: '4px' }}>
+                                <td data-label="TIMELINE & TARGET PLOT" style={{ verticalAlign: 'top' }}>
+                                  <div style={{ fontWeight: 700, color: '#1A0709', fontSize: '0.76rem', marginBottom: '2px' }}>
                                     {lead.targetPlot}
                                   </div>
-                                  <div style={{ fontSize: '0.80rem', color: 'rgba(10,19,37,0.75)' }}>
+                                  <div style={{ fontSize: '0.72rem', color: 'rgba(10,19,37,0.75)' }}>
                                     Timeline: <strong style={{ color: isHot ? '#C53030' : '#1A0709' }}>{lead.timeline}</strong>
                                   </div>
                                 </td>
 
-                                <td style={{ verticalAlign: 'middle' }}>
+                                <td data-label="ASSIGNED STAFF" style={{ verticalAlign: 'middle' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <select
                                       value={lead.assignedStaff || defaultStaffName}
                                       onChange={(e) => handleUpdateLeadStaff(lead.id, e.target.value)}
                                       style={{
                                         flex: 1,
-                                        padding: '8px 10px',
+                                        padding: '6px 8px',
                                         borderRadius: '4px',
                                         border: '1.5px solid var(--gold-border)',
-                                        fontSize: '0.82rem',
+                                        fontSize: '0.73rem',
                                         fontWeight: 700,
                                         background: 'var(--bg-cream)',
                                         color: '#1A0709',
@@ -2131,20 +2208,21 @@ _Please contact this client immediately and arrange site inspection / discussion
                                   </div>
                                 </td>
 
-                                <td style={{ verticalAlign: 'middle' }}>
+                                <td data-label="ACTIONS TAKEN" style={{ verticalAlign: 'middle' }}>
                                   <select
                                     value={currentAction}
                                     onChange={(e) => handleUpdateLeadAction(lead.id, e.target.value)}
                                     style={{
                                       width: '100%',
-                                      padding: '8px 10px',
+                                      padding: '6px 8px',
                                       borderRadius: '4px',
                                       border: '1.5px solid var(--gold-border)',
-                                      fontSize: '0.80rem',
+                                      fontSize: '0.73rem',
                                       fontWeight: 800,
-                                      letterSpacing: '0.4px',
+                                      letterSpacing: '0.35px',
                                       cursor: 'pointer',
                                       background:
+                                        currentAction === 'ACKNOWLEDGED' ? 'rgba(16, 185, 129, 0.16)' :
                                         currentAction === 'CONTACTED' ? 'rgba(198, 161, 91, 0.22)' :
                                         currentAction === 'IN PROGRESS' ? 'rgba(44, 74, 111, 0.2)' :
                                         currentAction === 'SITE VISIT SCHEDULED' ? 'rgba(40, 167, 69, 0.2)' :
@@ -2152,6 +2230,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                         currentAction === 'REJECTED' ? 'rgba(217, 83, 79, 0.2)' :
                                         'rgba(10, 19, 37, 0.08)',
                                       color:
+                                        currentAction === 'ACKNOWLEDGED' ? '#065F46' :
                                         currentAction === 'CONTACTED' ? '#8C6B28' :
                                         currentAction === 'IN PROGRESS' ? '#2C4A6F' :
                                         currentAction === 'SITE VISIT SCHEDULED' ? '#1e7e34' :
@@ -2161,6 +2240,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                     }}
                                   >
                                     <option value="NEW LEAD">NEW LEAD</option>
+                                    <option value="ACKNOWLEDGED">ACKNOWLEDGED</option>
                                     <option value="CONTACTED">CONTACTED</option>
                                     <option value="IN PROGRESS">IN PROGRESS</option>
                                     <option value="SITE VISIT SCHEDULED">SITE VISIT SCHEDULED</option>
@@ -2169,7 +2249,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                   </select>
                                 </td>
 
-                                <td style={{ verticalAlign: 'middle', textAlign: 'center' }}>
+                                <td data-label="CONTACT" className="admin-td-actions admin-td-inline" style={{ verticalAlign: 'middle', textAlign: 'center' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                                     {/* Call button */}
                                     <a
@@ -2330,12 +2410,12 @@ _Please contact this client immediately and arrange site inspection / discussion
                   </div>
 
                   {/* Real-time Plot Search Bar & Status Filter */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '20px', background: 'rgba(198, 161, 91, 0.08)', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
-                    <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', flex: 1 }}>
-                      <div style={{ position: 'relative', minWidth: '240px', flex: 1, maxWidth: '380px' }}>
+                  <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '20px', background: 'rgba(198, 161, 91, 0.08)', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
+                    <div className="admin-filter-controls" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', flex: 1 }}>
+                      <div className="admin-search-box" style={{ position: 'relative', minWidth: '240px', flex: 1, maxWidth: '380px' }}>
                         <input
                           type="text"
-                          placeholder="Search plot number (e.g. 14)..."
+                          placeholder="Search plot number (e.g. 14), facing, sqft..."
                           value={plotSearchQuery}
                           onChange={(e) => {
                             setPlotSearchQuery(e.target.value);
@@ -2343,7 +2423,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                           }}
                           style={{
                             width: '100%',
-                            padding: '10px 14px 10px 38px',
+                            padding: '10px 32px 10px 38px',
                             borderRadius: 'var(--radius-md)',
                             border: '1px solid var(--gold-border)',
                             background: 'var(--bg-cream)',
@@ -2353,7 +2433,20 @@ _Please contact this client immediately and arrange site inspection / discussion
                             boxSizing: 'border-box'
                           }}
                         />
-                        <svg style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', fill: 'rgba(10,19,37,0.5)' }} viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" /></svg>
+                        <svg style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', width: '16px', height: '16px', fill: 'rgba(10,19,37,0.5)', pointerEvents: 'none' }} viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" /></svg>
+                        {plotSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPlotSearchQuery('');
+                              setPlotCurrentPage(1);
+                            }}
+                            aria-label="Clear plot search"
+                            style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#666', cursor: 'pointer', fontSize: '1.1rem', lineHeight: 1 }}
+                          >
+                            &times;
+                          </button>
+                        )}
                       </div>
 
                       <select
@@ -2390,7 +2483,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                     <div className="mobile-table-scroll-hint">
                       <span>Swipe horizontally to view all plot specifications &amp; status</span>
                     </div>
-                    <table className="admin-table" style={{ width: '100%', minWidth: '880px' }}>
+                    <table className="admin-table admin-mobile-stack-table admin-plots-table" style={{ width: '100%', minWidth: '880px' }}>
                       <thead>
                         <tr>
                           <th style={{ width: '12%', minWidth: '95px', textAlign: 'center', whiteSpace: 'nowrap' }}>PLOT NO</th>
@@ -2404,7 +2497,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                       <tbody>
                         {paginatedPlots.length === 0 ? (
                           <tr>
-                            <td colSpan="6" style={{ textAlign: 'center', padding: '24px', color: 'rgba(10,19,37,0.6)', fontWeight: 600 }}>
+                            <td colSpan="6" className="admin-td-empty" style={{ textAlign: 'center', padding: '24px', color: 'rgba(10,19,37,0.6)', fontWeight: 600 }}>
                               No plots found matching current search or filter criteria.
                             </td>
                           </tr>
@@ -2416,33 +2509,35 @@ _Please contact this client immediately and arrange site inspection / discussion
 
                             return (
                               <tr key={plot.number} style={{ borderBottom: '1px solid rgba(198, 161, 91, 0.2)' }}>
-                                <td style={{ padding: '14px 12px', textAlign: 'center', whiteSpace: 'nowrap' }}>
-                                  <strong style={{ fontSize: '0.95rem', fontWeight: 800, color: '#1A0709', fontFamily: 'var(--font-mono)' }}>
+                                <td data-label="PLOT NO" className="admin-td-inline" style={{ padding: '10px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                  <strong style={{ fontSize: '0.80rem', fontWeight: 800, color: '#1A0709', fontFamily: 'var(--font-mono)' }}>
                                     PLOT {plot.number}
                                   </strong>
                                 </td>
-                                <td style={{ padding: '14px 12px', color: '#1A0709', fontWeight: 600, fontSize: '0.88rem', whiteSpace: 'nowrap' }}>
-                                  <strong>{plot.sqft} Sq.Ft</strong> ({plot.cent} Cents {plot.remSqft > 0 ? `${plot.remSqft} Sq.Ft` : ''})
+                                <td data-label="SIZE" className="admin-td-inline" style={{ padding: '10px 10px', color: '#1A0709', fontWeight: 600, fontSize: '0.76rem', whiteSpace: 'nowrap' }}>
+                                  <span><strong>{plot.sqft} Sq.Ft</strong> ({plot.cent} Cents {plot.remSqft > 0 ? `${plot.remSqft} Sq.Ft` : ''})</span>
                                 </td>
-                                <td style={{ padding: '14px 12px', color: '#1A0709', fontWeight: 600, fontSize: '0.88rem', whiteSpace: 'nowrap' }}>
+                                <td data-label="FACING" className="admin-td-inline" style={{ padding: '10px 10px', color: '#1A0709', fontWeight: 600, fontSize: '0.76rem', whiteSpace: 'nowrap' }}>
                                   {plot.facing}
                                 </td>
-                                <td style={{ padding: '14px 12px', color: 'rgba(10,19,37,0.85)', fontSize: '0.85rem', whiteSpace: 'nowrap' }}>
-                                  <div style={{ fontWeight: 700 }}>{plot.dim}</div>
-                                  <div style={{ fontSize: '0.74rem', color: 'rgba(10,19,37,0.6)' }}>{plot.road}</div>
+                                <td data-label="DIMENSION / ROAD" className="admin-td-inline" style={{ padding: '10px 10px', color: 'rgba(10,19,37,0.85)', fontSize: '0.74rem', whiteSpace: 'nowrap' }}>
+                                  <div>
+                                    <div style={{ fontWeight: 700 }}>{plot.dim}</div>
+                                    <div style={{ fontSize: '0.68rem', color: 'rgba(10,19,37,0.6)' }}>{plot.road}</div>
+                                  </div>
                                 </td>
-                                <td style={{ padding: '14px 12px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                <td data-label="STATUS" className="admin-td-inline" style={{ padding: '10px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                                   <span className={`badge-status ${badgeClass}`}>{plot.status}</span>
                                 </td>
-                                <td style={{ padding: '14px 12px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                <td data-label="CHANGE STATUS" className="admin-td-inline" style={{ padding: '10px 10px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                                   <select
                                     value={plot.status}
                                     onChange={(e) => handlePlotStatusChange(plot.number, e.target.value)}
                                     style={{
-                                      padding: '6px 10px',
+                                      padding: '5px 8px',
                                       borderRadius: '4px',
                                       border: '1.5px solid var(--gold-border)',
-                                      fontSize: '0.82rem',
+                                      fontSize: '0.73rem',
                                       fontWeight: 700,
                                       background: 'var(--bg-cream)',
                                       color: '#1A0709',
@@ -2464,7 +2559,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                   </div>
 
                   {/* Pagination Bar with Arrow Format */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--gold-border)' }}>
+                  <div className="admin-pagination-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--gold-border)' }}>
                     <div style={{ fontSize: '0.88rem', color: 'rgba(10,19,37,0.7)', fontWeight: 600 }}>
                       Showing {totalPlotRecords === 0 ? 0 : plotStartIndex + 1} &ndash; {plotEndIndex} of {totalPlotRecords} plots
                     </div>
@@ -2608,8 +2703,8 @@ _Please contact this client immediately and arrange site inspection / discussion
                   </div>
 
                   {/* Filter Chips & Search Bar */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '20px', background: 'rgba(198, 161, 91, 0.08)', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '20px', background: 'rgba(198, 161, 91, 0.08)', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
+                    <div className="admin-filter-chips" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                       <button
                         className={`public-table-chip ${customerFilter === 'ALL' ? 'active' : ''}`}
                         onClick={() => setCustomerFilter('ALL')}
@@ -2630,7 +2725,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                       </button>
                     </div>
 
-                    <div style={{ position: 'relative', minWidth: '220px', maxWidth: '340px', flex: 1 }}>
+                    <div className="admin-search-box" style={{ position: 'relative', minWidth: '220px', maxWidth: '340px', flex: 1 }}>
                       <input
                         type="text"
                         placeholder="Search by name, phone, or plot..."
@@ -2638,7 +2733,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                         onChange={(e) => setCustomerSearchQuery(e.target.value)}
                         style={{
                           width: '100%',
-                          padding: '8px 12px 8px 34px',
+                          padding: '8px 30px 8px 34px',
                           borderRadius: 'var(--radius-sm)',
                           border: '1px solid var(--gold-border)',
                           background: 'var(--bg-cream)',
@@ -2648,7 +2743,17 @@ _Please contact this client immediately and arrange site inspection / discussion
                           boxSizing: 'border-box'
                         }}
                       />
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ position: 'absolute', left: '10px', top: '10px', opacity: 0.5 }}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', opacity: 0.5, pointerEvents: 'none' }}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                      {customerSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setCustomerSearchQuery('')}
+                          aria-label="Clear customer search"
+                          style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#666', cursor: 'pointer', fontSize: '1.1rem', lineHeight: 1 }}
+                        >
+                          &times;
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -2657,22 +2762,22 @@ _Please contact this client immediately and arrange site inspection / discussion
                     <div className="mobile-table-scroll-hint">
                       <span>Swipe horizontally to view full customer records &amp; pipeline</span>
                     </div>
-                    <table className="admin-table" style={{ width: '100%', minWidth: '1060px' }}>
+                    <table className="admin-table admin-mobile-stack-table admin-customers-table" style={{ width: '100%', tableLayout: 'fixed' }}>
                       <thead>
                         <tr>
-                          <th style={{ width: '11%', minWidth: '110px', whiteSpace: 'nowrap' }}>DATE &amp; ID</th>
-                          <th style={{ width: '20%', minWidth: '180px', whiteSpace: 'nowrap' }}>CUSTOMER DETAILS</th>
-                          <th style={{ width: '21%', minWidth: '190px', whiteSpace: 'nowrap' }}>REQUIREMENT &amp; NOTES</th>
-                          <th style={{ width: '15%', minWidth: '160px', whiteSpace: 'nowrap' }}>ASSIGNED STAFF</th>
-                          <th style={{ width: '15%', minWidth: '165px', whiteSpace: 'nowrap' }}>ACTIONS TAKEN</th>
-                          <th style={{ width: '8%', minWidth: '85px', textAlign: 'center', whiteSpace: 'nowrap' }}>SOURCE</th>
-                          <th style={{ width: '10%', minWidth: '110px', textAlign: 'center', whiteSpace: 'nowrap' }}>CONTACT</th>
+                          <th style={{ width: '12%' }}>DATE &amp; ID</th>
+                          <th style={{ width: '20%' }}>CUSTOMER DETAILS</th>
+                          <th style={{ width: '22%' }}>REQUIREMENT &amp; NOTES</th>
+                          <th style={{ width: '16%' }}>ASSIGNED STAFF</th>
+                          <th style={{ width: '13%' }}>ACTIONS TAKEN</th>
+                          <th style={{ width: '9%', textAlign: 'center' }}>SOURCE</th>
+                          <th style={{ width: '8%', textAlign: 'center' }}>CONTACT</th>
                         </tr>
                       </thead>
                       <tbody>
                         {filteredCustomers.length === 0 ? (
                           <tr>
-                            <td colSpan="7" style={{ textAlign: 'center', padding: '30px', color: 'rgba(10,19,37,0.6)', fontWeight: 600 }}>
+                            <td colSpan="7" className="admin-td-empty" style={{ textAlign: 'center', padding: '30px', color: 'rgba(10,19,37,0.6)', fontWeight: 600 }}>
                               No customer records found matching current criteria.
                             </td>
                           </tr>
@@ -2690,7 +2795,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                   transition: 'all 0.3s ease'
                                 }}
                               >
-                                <td style={{ verticalAlign: 'top' }}>
+                                <td data-label="DATE & ID" style={{ verticalAlign: 'top' }}>
                                   {cust.isNew && (
                                     <div style={{ marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                                       <span
@@ -2751,50 +2856,50 @@ _Please contact this client immediately and arrange site inspection / discussion
                                       </button>
                                     </div>
                                   )}
-                                  <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1A0709', marginBottom: '4px' }}>
+                                  <div style={{ fontSize: '0.73rem', fontWeight: 800, color: '#1A0709', marginBottom: '3px' }}>
                                     {cust.date}
                                   </div>
-                                  <span style={{ fontSize: '0.7rem', fontWeight: 700, fontFamily: 'var(--font-mono)', padding: '2px 7px', background: 'rgba(198, 161, 91, 0.15)', border: '1px solid var(--gold-border)', color: '#8C6B28', borderRadius: '4px', display: 'inline-block' }}>
+                                  <span style={{ fontSize: '0.64rem', fontWeight: 700, fontFamily: 'var(--font-mono)', padding: '2px 6px', background: 'rgba(198, 161, 91, 0.15)', border: '1px solid var(--gold-border)', color: '#8C6B28', borderRadius: '4px', display: 'inline-block' }}>
                                     {cust.id}
                                   </span>
                                 </td>
 
-                                <td style={{ verticalAlign: 'top' }}>
-                                  <div style={{ fontWeight: 800, color: '#1A0709', fontSize: '0.95rem', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                                <td data-label="CUSTOMER DETAILS" style={{ verticalAlign: 'top', wordBreak: 'break-word' }}>
+                                  <div style={{ fontWeight: 800, color: '#1A0709', fontSize: '0.80rem', marginBottom: '3px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.5" style={{ flexShrink: 0 }}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
                                     <span>{cust.name}</span>
                                   </div>
-                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '0.82rem' }}>
-                                    <div style={{ color: '#1A0709', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '0.72rem' }}>
+                                    <div style={{ color: '#1A0709', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={{ flexShrink: 0 }}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
                                       <a href={`tel:${cust.phone}`} style={{ color: '#1A0709', textDecoration: 'none' }}>{cust.phone}</a>
                                     </div>
                                     {cust.email && cust.email !== 'N/A' && (
-                                      <div style={{ color: 'rgba(10,19,37,0.7)', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#718096" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
+                                      <div style={{ color: 'rgba(10,19,37,0.7)', fontSize: '0.68rem', display: 'flex', alignItems: 'flex-start', gap: '4px', wordBreak: 'break-all' }}>
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#718096" strokeWidth="2" style={{ flexShrink: 0, marginTop: '2px' }}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
                                         <span>{cust.email}</span>
                                       </div>
                                     )}
                                   </div>
                                 </td>
 
-                                <td style={{ verticalAlign: 'top' }}>
-                                  <div style={{ fontWeight: 700, color: '#1A0709', fontSize: '0.86rem', marginBottom: '6px', display: 'inline-block', padding: '4px 10px', background: 'rgba(198, 161, 91, 0.15)', border: '1px solid #C6A15B', borderRadius: '4px' }}>
+                                <td data-label="REQUIREMENT & NOTES" style={{ verticalAlign: 'top', wordBreak: 'break-word' }}>
+                                  <div style={{ fontWeight: 700, color: '#1A0709', fontSize: '0.72rem', marginBottom: '4px', display: 'inline-block', padding: '3px 7px', background: 'rgba(198, 161, 91, 0.15)', border: '1px solid #C6A15B', borderRadius: '4px', maxWidth: '100%' }}>
                                     {cust.requirement}
                                   </div>
                                   {cust.notes && (
-                                    <div style={{ fontSize: '0.78rem', color: 'rgba(10,19,37,0.75)', lineHeight: 1.45, fontStyle: 'italic', background: 'rgba(0,0,0,0.03)', padding: '6px 10px', borderRadius: '4px', borderLeft: '3px solid var(--gold-primary)', marginTop: '4px' }}>
+                                    <div style={{ fontSize: '0.68rem', color: 'rgba(10,19,37,0.75)', lineHeight: 1.35, fontStyle: 'italic', background: 'rgba(0,0,0,0.03)', padding: '4px 7px', borderRadius: '4px', borderLeft: '3px solid var(--gold-primary)', marginTop: '3px' }}>
                                       &ldquo;{cust.notes}&rdquo;
                                     </div>
                                   )}
                                 </td>
 
-                                <td style={{ verticalAlign: 'middle', minWidth: '160px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <td data-label="ASSIGNED STAFF" style={{ verticalAlign: 'middle' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', width: '100%' }}>
                                     <select
                                       value={cust.assignedStaff || defaultStaffName}
                                       onChange={(e) => handleUpdateCustomerStaff(cust.id, e.target.value)}
-                                      style={{ padding: '8px 10px', borderRadius: '4px', border: '1.5px solid var(--gold-border)', fontSize: '0.8rem', fontWeight: 700, background: 'var(--bg-cream)', color: '#1A0709', flex: 1, cursor: 'pointer' }}
+                                      style={{ padding: '5px 6px', borderRadius: '4px', border: '1.5px solid var(--gold-border)', fontSize: '0.70rem', fontWeight: 700, background: 'var(--bg-cream)', color: '#1A0709', flex: 1, minWidth: 0, cursor: 'pointer' }}
                                     >
                                       {staffRoster.map((s) => {
                                         const sName = typeof s === 'string' ? s : s.name;
@@ -2807,7 +2912,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                     </select>
                                     <button
                                       type="button"
-                                      className="admin-icon-btn"
+                                      className="admin-icon-btn admin-icon-btn-sm"
                                       onClick={() => {
                                         const staffToNotify = cust.assignedStaff || defaultStaffName;
                                         notifyStaffViaWhatsApp(staffToNotify, {
@@ -2821,25 +2926,26 @@ _Please contact this client immediately and arrange site inspection / discussion
                                         });
                                       }}
                                       title={`Send customer details directly to assigned staff (${cust.assignedStaff || defaultStaffName}) via WhatsApp`}
-                                      style={{ background: '#1A0709', border: '1.5px solid var(--gold-primary)', color: '#C6A15B', flexShrink: 0, width: '32px', height: '32px' }}
+                                      style={{ background: '#1A0709', border: '1.5px solid var(--gold-primary)', color: '#C6A15B', flexShrink: 0 }}
                                     >
-                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
+                                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
                                     </button>
                                   </div>
                                 </td>
 
-                                <td style={{ verticalAlign: 'middle', minWidth: '165px' }}>
+                                <td data-label="ACTIONS TAKEN" style={{ verticalAlign: 'middle' }}>
                                   <select
                                     value={cust.actionTaken || 'NEW LEAD'}
                                     onChange={(e) => handleUpdateCustomerAction(cust.id, e.target.value)}
                                     style={{
                                       width: '100%',
-                                      padding: '8px 10px',
+                                      minWidth: 0,
+                                      padding: '5px 6px',
                                       borderRadius: '4px',
                                       border: '1.5px solid var(--gold-border)',
-                                      fontSize: '0.80rem',
+                                      fontSize: '0.69rem',
                                       fontWeight: 800,
-                                      letterSpacing: '0.4px',
+                                      letterSpacing: '0.2px',
                                       cursor: 'pointer',
                                       background:
                                         (cust.actionTaken || 'NEW LEAD') === 'CONTACTED' ? 'rgba(198, 161, 91, 0.22)' :
@@ -2866,22 +2972,22 @@ _Please contact this client immediately and arrange site inspection / discussion
                                   </select>
                                 </td>
 
-                                <td style={{ verticalAlign: 'middle', textAlign: 'center' }}>
-                                  <span style={{ fontSize: '0.68rem', fontWeight: 800, padding: '4px 8px', borderRadius: '12px', background: isManual ? 'rgba(198, 161, 91, 0.2)' : 'rgba(43, 67, 96, 0.12)', color: isManual ? '#8C6B28' : '#2B4360', border: `1px solid ${isManual ? '#C6A15B' : '#2B4360'}`, display: 'inline-block' }}>
+                                <td data-label="SOURCE" className="admin-td-inline" style={{ verticalAlign: 'middle', textAlign: 'center' }}>
+                                  <span style={{ fontSize: '0.58rem', fontWeight: 800, lineHeight: 1.2, padding: '3px 5px', borderRadius: '8px', background: isManual ? 'rgba(198, 161, 91, 0.2)' : 'rgba(43, 67, 96, 0.12)', color: isManual ? '#8C6B28' : '#2B4360', border: `1px solid ${isManual ? '#C6A15B' : '#2B4360'}`, display: 'inline-block', textAlign: 'center' }}>
                                     {cust.source}
                                   </span>
                                 </td>
 
-                                <td style={{ verticalAlign: 'middle', textAlign: 'center' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                                <td data-label="CONTACT" className="admin-td-actions admin-td-inline" style={{ verticalAlign: 'middle', textAlign: 'center' }}>
+                                  <div className="admin-cust-contact-grid">
                                     {/* Call button */}
                                     <a
                                       href={`tel:${cust.phone}`}
-                                      className="admin-icon-btn"
+                                      className="admin-icon-btn admin-icon-btn-sm"
                                       title={`Call ${cust.name} (${cust.phone})`}
-                                      style={{ background: '#1A0709', border: '1.5px solid var(--gold-primary)', color: '#FFFDF8' }}
+                                      style={{ background: '#2563EB', border: '1.2px solid #1D4ED8', color: '#FFFFFF' }}
                                     >
-                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
                                     </a>
 
                                     {/* WhatsApp button */}
@@ -2889,31 +2995,31 @@ _Please contact this client immediately and arrange site inspection / discussion
                                       href={`https://wa.me/${cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone}?text=Hello%20${encodeURIComponent(cust.name)},%20this%20is%20SHASHTIKA%20Plot%20Developers%20regarding%20your%20property%20requirement.`}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="admin-icon-btn"
+                                      className="admin-icon-btn admin-icon-btn-sm"
                                       title={`WhatsApp ${cust.name}`}
-                                      style={{ background: '#1A0709', border: '1.5px solid var(--gold-primary)', color: '#C6A15B' }}
+                                      style={{ background: '#16A34A', border: '1.2px solid #15803D', color: '#FFFFFF' }}
                                     >
-                                      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
+                                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
                                     </a>
 
                                     {/* Edit button */}
                                     <button
                                       onClick={() => handleOpenAddCustomerModal(cust.id)}
-                                      className="admin-icon-btn"
+                                      className="admin-icon-btn admin-icon-btn-sm"
                                       title={`Edit ${cust.name}`}
-                                      style={{ background: 'var(--gold-primary)', border: '1.5px solid var(--gold-primary)', color: '#1A0709' }}
+                                      style={{ background: '#D97706', border: '1.2px solid #B45309', color: '#FFFFFF' }}
                                     >
-                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1A0709" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
+                                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
                                     </button>
 
                                     {/* Delete button */}
                                     <button
                                       onClick={() => handleDeleteCustomer(cust.id)}
-                                      className="admin-icon-btn"
+                                      className="admin-icon-btn admin-icon-btn-sm"
                                       title={`Delete ${cust.name}`}
-                                      style={{ background: '#D9534F', border: '1.5px solid #D9534F', color: '#FFFFFF' }}
+                                      style={{ background: '#E11D48', border: '1.2px solid #BE123C', color: '#FFFFFF' }}
                                     >
-                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
                                     </button>
                                   </div>
                                 </td>
@@ -2936,10 +3042,10 @@ _Please contact this client immediately and arrange site inspection / discussion
                   {/* HEADER AREA */}
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '20px', marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid rgba(198, 161, 91, 0.3)' }}>
                     <div style={{ maxWidth: '780px' }}>
-                      <div className="architectural-tag" style={{ marginBottom: '8px', color: 'var(--gold-antique)', fontWeight: 700 }}>
+                      <span className="architectural-tag">
                         PROJECT DEVELOPMENTS &amp; PHOTO GALLERY
-                      </div>
-                      <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(1.4rem, 2.5vw, 2.0rem)', color: '#1A0709', fontWeight: 800, letterSpacing: '0.5px', margin: 0 }}>
+                      </span>
+                      <h3 style={{ fontSize: '1.4rem', color: '#1A0709', marginTop: '4px', fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
                         Project Developments &amp; Photo Gallery Manager
                       </h3>
                     </div>
@@ -3013,49 +3119,6 @@ _Please contact this client immediately and arrange site inspection / discussion
                       >
                         CUSTOMER DETAILS
                       </button>
-                    </div>
-                  </div>
-
-                  {/* QUICK STATS CHIPS */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '24px' }}>
-                    <div style={{ background: '#FFFFFF', border: '1.5px solid rgba(198, 161, 91, 0.35)', borderRadius: '8px', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                      <div style={{ width: '42px', height: '42px', borderRadius: '8px', background: 'rgba(198, 161, 91, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#A9823A', flexShrink: 0 }}>
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '0.70rem', fontWeight: 800, color: 'rgba(26, 7, 9, 0.6)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Gallery Photos</div>
-                        <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1A0709', fontFamily: 'var(--font-heading)', lineHeight: 1.1 }}>{allAdminGalleryImages.length}</div>
-                      </div>
-                    </div>
-
-                    <div style={{ background: '#FFFFFF', border: '1.5px solid rgba(16, 185, 129, 0.4)', borderRadius: '8px', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                      <div style={{ width: '42px', height: '42px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669', flexShrink: 0 }}>
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '0.70rem', fontWeight: 800, color: '#047857', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Customization</div>
-                        <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#065F46', fontFamily: 'var(--font-heading)', lineHeight: 1.2 }}>100% Editable</div>
-                      </div>
-                    </div>
-
-                    <div style={{ background: '#FFFFFF', border: '1.5px solid rgba(220, 38, 38, 0.35)', borderRadius: '8px', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                      <div style={{ width: '42px', height: '42px', borderRadius: '8px', background: 'rgba(220, 38, 38, 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', flexShrink: 0 }}>
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /></svg>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '0.70rem', fontWeight: 800, color: 'rgba(26, 7, 9, 0.6)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Removable</div>
-                        <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#DC2626', fontFamily: 'var(--font-heading)', lineHeight: 1.2 }}>Delete Any Photo</div>
-                      </div>
-                    </div>
-
-                    <div style={{ background: '#FFFFFF', border: '1.5px solid rgba(198, 161, 91, 0.35)', borderRadius: '8px', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: '14px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                      <div style={{ width: '42px', height: '42px', borderRadius: '8px', background: 'rgba(128, 0, 0, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#800000', flexShrink: 0 }}>
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" y1="22" x2="4" y2="15" /></svg>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '0.70rem', fontWeight: 800, color: 'rgba(26, 7, 9, 0.6)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Active Pillars</div>
-                        <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#800000', fontFamily: 'var(--font-heading)', lineHeight: 1.1 }}>5 Categories</div>
-                      </div>
                     </div>
                   </div>
 
@@ -3336,8 +3399,8 @@ _Please contact this client immediately and arrange site inspection / discussion
                   </div>
 
                   {/* GALLERY SEARCH & CATEGORY FILTER BAR */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '20px', background: 'rgba(198, 161, 91, 0.08)', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '20px', background: 'rgba(198, 161, 91, 0.08)', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
+                    <div className="admin-filter-chips" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                       {GALLERY_CATEGORIES.map((cat) => (
                         <button
                           key={cat.value}
@@ -3350,7 +3413,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                       ))}
                     </div>
 
-                    <div style={{ position: 'relative', minWidth: '260px' }}>
+                    <div className="admin-search-box" style={{ position: 'relative', minWidth: '260px' }}>
                       <input
                         type="text"
                         placeholder="Search photos by title, location..."
@@ -3383,7 +3446,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                   </div>
 
                   {/* GALLERY PHOTOS GRID */}
-                  <div style={{ marginBottom: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="admin-gallery-meta-bar" style={{ marginBottom: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
                     <span style={{ fontSize: '0.80rem', fontWeight: 700, color: 'rgba(26, 7, 9, 0.7)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                       Showing {filteredAdminGalleryImages.length} of {allAdminGalleryImages.length} Photographs
                     </span>
@@ -3429,94 +3492,36 @@ _Please contact this client immediately and arrange site inspection / discussion
                               loading="lazy"
                               style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
                             />
-                            {/* CATEGORY BADGE */}
-                            <span
-                              style={{
-                                position: 'absolute',
-                                top: '10px',
-                                left: '10px',
-                                background: '#1A0709',
-                                color: 'var(--gold-light)',
-                                border: '1px solid rgba(198, 161, 91, 0.5)',
-                                padding: '3px 8px',
-                                borderRadius: '4px',
-                                fontSize: '0.68rem',
-                                fontWeight: 800,
-                                letterSpacing: '0.5px'
-                              }}
-                            >
-                              {photo.categoryLabel || CATEGORY_LABELS[photo.category] || photo.category}
-                            </span>
-
-                            {/* CUSTOM OR DEFAULT BADGE */}
-                            {photo.isCustom ? (
-                              <span
-                                style={{
-                                  position: 'absolute',
-                                  top: '10px',
-                                  right: '10px',
-                                  background: '#065F46',
-                                  color: '#FFFFFF',
-                                  border: '1px solid #10B981',
-                                  padding: '3px 8px',
-                                  borderRadius: '4px',
-                                  fontSize: '0.68rem',
-                                  fontWeight: 800,
-                                  letterSpacing: '0.5px',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '4px'
-                                }}
-                              >
-                                ★ CUSTOM
-                              </span>
-                            ) : (
-                              <span
-                                style={{
-                                  position: 'absolute',
-                                  top: '10px',
-                                  right: '10px',
-                                  background: 'rgba(26, 7, 9, 0.75)',
-                                  color: 'rgba(255, 255, 255, 0.8)',
-                                  padding: '3px 8px',
-                                  borderRadius: '4px',
-                                  fontSize: '0.65rem',
-                                  fontWeight: 600
-                                }}
-                              >
-                                CATALOG
-                              </span>
-                            )}
                           </div>
 
                           {/* BODY */}
-                          <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-                            <h5 style={{ margin: '0 0 6px', fontSize: '0.94rem', color: '#1A0709', fontFamily: 'var(--font-heading)', fontWeight: 800, lineHeight: 1.3 }}>
+                          <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                            <h5 style={{ margin: '0 0 4px', fontSize: '0.82rem', color: '#1A0709', fontFamily: 'var(--font-heading)', fontWeight: 800, lineHeight: 1.28 }}>
                               {photo.title}
                             </h5>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#8C6B28', fontWeight: 600, marginBottom: '8px' }}>
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.70rem', color: '#8C6B28', fontWeight: 600, marginBottom: '6px' }}>
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{photo.location}</span>
                             </div>
-                            <p style={{ margin: '0 0 14px', fontSize: '0.80rem', color: 'rgba(26, 7, 9, 0.7)', lineHeight: 1.5, flexGrow: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                            <p style={{ margin: '0 0 10px', fontSize: '0.72rem', color: 'rgba(26, 7, 9, 0.7)', lineHeight: 1.4, flexGrow: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                               {photo.desc}
                             </p>
 
                             {/* CARD FOOTER WITH EDIT, PREVIEW, AND REMOVE */}
-                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between', paddingTop: '12px', borderTop: '1px solid rgba(198, 161, 91, 0.2)', marginTop: 'auto', flexWrap: 'wrap' }}>
+                            <div style={{ display: 'flex', gap: '6px', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid rgba(198, 161, 91, 0.2)', marginTop: 'auto', flexWrap: 'wrap' }}>
                               <div style={{ display: 'flex', gap: '6px' }}>
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEditPhoto(photo)}
                                   title="Edit details (title, category, location, remarks, or image)"
                                   style={{
-                                    fontSize: '0.75rem',
+                                    fontSize: '0.68rem',
                                     fontWeight: 700,
                                     color: '#1A0709',
                                     background: 'linear-gradient(135deg, #E5D2A6 0%, #C6A15B 100%)',
                                     border: '1px solid #8C6B28',
                                     borderRadius: '5px',
-                                    padding: '6px 11px',
+                                    padding: '5px 9px',
                                     cursor: 'pointer',
                                     display: 'inline-flex',
                                     alignItems: 'center',
@@ -3524,7 +3529,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                     boxShadow: '0 2px 6px rgba(0,0,0,0.06)'
                                   }}
                                 >
-                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                                   Edit
                                 </button>
 
@@ -3533,13 +3538,13 @@ _Please contact this client immediately and arrange site inspection / discussion
                                   onClick={() => setAdminGalleryLightboxImg(photo)}
                                   title="Enlarge photograph"
                                   style={{
-                                    fontSize: '0.75rem',
+                                    fontSize: '0.68rem',
                                     fontWeight: 700,
                                     color: '#1A0709',
                                     background: 'rgba(198, 161, 91, 0.15)',
                                     border: '1px solid rgba(198, 161, 91, 0.4)',
                                     borderRadius: '5px',
-                                    padding: '6px 10px',
+                                    padding: '5px 8px',
                                     cursor: 'pointer'
                                   }}
                                 >
@@ -3552,20 +3557,20 @@ _Please contact this client immediately and arrange site inspection / discussion
                                 onClick={() => handleDeleteGalleryPhoto(photo.id, photo.title)}
                                 title="Remove photo from public gallery"
                                 style={{
-                                  fontSize: '0.75rem',
+                                  fontSize: '0.68rem',
                                   fontWeight: 700,
                                   color: '#DC2626',
                                   background: 'rgba(220, 38, 38, 0.08)',
                                   border: '1px solid rgba(220, 38, 38, 0.35)',
                                   borderRadius: '5px',
-                                  padding: '6px 10px',
+                                  padding: '5px 8px',
                                   cursor: 'pointer',
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '4px'
                                 }}
                               >
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /></svg>
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /></svg>
                                 Remove
                               </button>
                             </div>
@@ -3584,31 +3589,31 @@ _Please contact this client immediately and arrange site inspection / discussion
 
       {/* STAFF ROSTER MANAGEMENT MODAL WITH EDITABLE MOBILE NUMBERS */}
       {staffModalOpen && (
-        <div className="admin-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div className="admin-modal-card admin-staff-modal-card" style={{ background: 'var(--bg-ivory)', border: '1.5px solid var(--gold-border)', borderRadius: 'var(--radius-md)', maxWidth: '640px', width: '100%', padding: '24px 28px', boxShadow: '0 20px 50px rgba(0,0,0,0.4)', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--gold-border)', paddingBottom: '10px' }}>
+        <div className="admin-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          <div className="admin-modal-card admin-staff-modal-card" style={{ background: 'var(--bg-ivory)', border: '1.5px solid var(--gold-border)', borderRadius: 'var(--radius-md)', maxWidth: '580px', width: '100%', padding: '18px 20px', boxShadow: '0 20px 50px rgba(0,0,0,0.4)', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px solid var(--gold-border)', paddingBottom: '8px' }}>
               <div>
-                <span className="architectural-tag" style={{ fontSize: '0.65rem' }}>TEAM MANAGEMENT &amp; WHATSAPP DISPATCH</span>
-                <h3 style={{ color: '#1A0709', marginTop: '2px', fontSize: '1.25rem', fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
+                <span className="architectural-tag" style={{ fontSize: '0.60rem' }}>TEAM MANAGEMENT &amp; WHATSAPP DISPATCH</span>
+                <h3 style={{ color: '#1A0709', marginTop: '2px', fontSize: '1.05rem', fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
                   Manage Staff
                 </h3>
               </div>
               <button
                 onClick={() => setStaffModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '1.6rem', color: '#1A0709', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '1.35rem', color: '#1A0709', cursor: 'pointer', lineHeight: 1 }}
               >
                 &times;
               </button>
             </div>
 
-            <div style={{ background: 'rgba(198, 161, 91, 0.12)', border: '1px solid rgba(198, 161, 91, 0.45)', borderRadius: '6px', padding: '10px 14px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="#C6A15B" style={{ flexShrink: 0 }}><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
-              <p style={{ margin: 0, fontSize: '0.80rem', color: '#1A0709', lineHeight: 1.4 }}>
+            <div className="admin-staff-notice" style={{ background: 'rgba(198, 161, 91, 0.12)', border: '1px solid rgba(198, 161, 91, 0.45)', borderRadius: '6px', padding: '8px 12px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#C6A15B" style={{ flexShrink: 0 }}><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
+              <p style={{ margin: 0, fontSize: '0.72rem', color: '#1A0709', lineHeight: 1.35 }}>
                 <strong>Automated WhatsApp Notifications:</strong> When a customer is assigned to a staff member, their enquiry details will automatically reach that staff member&apos;s WhatsApp number.
               </p>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {tempStaff.map((staffObj, idx) => {
                 const sName = typeof staffObj === 'string' ? staffObj : staffObj.name || '';
                 const sPhone = typeof staffObj === 'string' ? '' : staffObj.phone || '';
@@ -3620,16 +3625,16 @@ _Please contact this client immediately and arrange site inspection / discussion
                     style={{
                       display: 'grid',
                       gridTemplateColumns: '1.4fr 1.1fr auto',
-                      gap: '10px',
+                      gap: '8px',
                       alignItems: 'center',
                       background: 'var(--bg-cream)',
                       border: '1px solid var(--gold-border)',
                       borderRadius: '6px',
-                      padding: '10px 12px'
+                      padding: '8px 10px'
                     }}
                   >
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#1A0709', marginBottom: '3px' }}>
+                      <label style={{ display: 'block', fontSize: '0.64rem', fontWeight: 800, color: '#1A0709', marginBottom: '3px' }}>
                         STAFF #{idx + 1} NAME &amp; DESIGNATION
                       </label>
                       <input
@@ -3648,8 +3653,8 @@ _Please contact this client immediately and arrange site inspection / discussion
                         required
                         style={{
                           width: '100%',
-                          padding: '8px 10px',
-                          fontSize: '0.86rem',
+                          padding: '6px 9px',
+                          fontSize: '0.78rem',
                           borderRadius: '4px',
                           border: '1px solid var(--gold-border)',
                           background: '#FFFDF8',
@@ -3660,31 +3665,35 @@ _Please contact this client immediately and arrange site inspection / discussion
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#1A0709', marginBottom: '3px' }}>
+                      <label style={{ display: 'block', fontSize: '0.64rem', fontWeight: 800, color: '#1A0709', marginBottom: '3px' }}>
                         WHATSAPP NUMBER
                       </label>
                       <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                        <span style={{ position: 'absolute', left: '8px', fontSize: '0.75rem', fontWeight: 800, color: '#C6A15B' }}>
+                        <span style={{ position: 'absolute', left: '8px', fontSize: '0.68rem', fontWeight: 800, color: '#C6A15B' }}>
                           +91
                         </span>
                         <input
                           type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          pattern="[0-9]{10}"
+                          title="Please enter a 10-digit WhatsApp number"
                           value={sPhone}
                           onChange={(e) => {
                             const updated = [...tempStaff];
                             updated[idx] = {
                               id: staffObj.id || `STAFF-${idx + 1}`,
                               name: sName,
-                              phone: e.target.value
+                              phone: e.target.value.replace(/\D/g, '').slice(0, 10)
                             };
                             setTempStaff(updated);
                           }}
-                          placeholder="93635 99754"
+                          placeholder="9363599754"
                           required
                           style={{
                             width: '100%',
-                            padding: '8px 10px 8px 36px',
-                            fontSize: '0.86rem',
+                            padding: '6px 9px 6px 34px',
+                            fontSize: '0.78rem',
                             borderRadius: '4px',
                             border: '1px solid var(--gold-border)',
                             background: '#FFFDF8',
@@ -3695,7 +3704,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                       </div>
                     </div>
 
-                    <div style={{ paddingTop: '16px' }}>
+                    <div style={{ paddingTop: '14px' }}>
                       <button
                         type="button"
                         onClick={() => {
@@ -3705,11 +3714,11 @@ _Please contact this client immediately and arrange site inspection / discussion
                           }
                           setTempStaff(tempStaff.filter((_, i) => i !== idx));
                         }}
-                        className="admin-icon-btn"
+                        className="admin-icon-btn admin-icon-btn-sm"
                         title={`Remove ${sName || 'Staff Member'}`}
-                        style={{ background: '#D9534F', border: '1.5px solid #D9534F', color: '#FFF' }}
+                        style={{ background: '#E11D48', border: '1.2px solid #BE123C', color: '#FFF' }}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
                       </button>
                     </div>
                   </div>
@@ -3718,7 +3727,7 @@ _Please contact this client immediately and arrange site inspection / discussion
             </div>
 
             {/* Add new staff member button */}
-            <div style={{ marginTop: '14px' }}>
+            <div style={{ marginTop: '10px' }}>
               <button
                 type="button"
                 onClick={() => {
@@ -3732,34 +3741,34 @@ _Please contact this client immediately and arrange site inspection / discussion
                   ]);
                 }}
                 style={{
-                  fontSize: '0.80rem',
-                  padding: '9px 16px',
+                  fontSize: '0.72rem',
+                  padding: '7px 13px',
                   fontWeight: 800,
                   borderRadius: '6px',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '5px',
                   background: '#1A0709',
                   color: '#F3E5AB',
-                  border: '1.5px solid #C6A15B',
+                  border: '1.2px solid #C6A15B',
                   boxShadow: '0 2px 8px rgba(10, 19, 37, 0.2)'
                 }}
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
                 ADD STAFF MEMBER
               </button>
             </div>
 
-            <div style={{ marginTop: '22px', display: 'flex', gap: '12px', justifyContent: 'flex-end', borderTop: '1px solid var(--gold-border)', paddingTop: '16px' }}>
+            <div className="admin-modal-footer" style={{ marginTop: '16px', display: 'flex', gap: '8px', justifyContent: 'flex-end', borderTop: '1px solid var(--gold-border)', paddingTop: '12px' }}>
               <button
                 onClick={() => setStaffModalOpen(false)}
                 style={{
-                  fontSize: '0.80rem',
-                  padding: '9px 18px',
+                  fontSize: '0.72rem',
+                  padding: '7px 14px',
                   fontWeight: 700,
                   borderRadius: '6px',
-                  border: '1.5px solid #718096',
+                  border: '1.2px solid rgba(140, 107, 40, 0.55)',
                   background: '#FFFFFF',
                   color: '#1A0709',
                   cursor: 'pointer'
@@ -3770,11 +3779,11 @@ _Please contact this client immediately and arrange site inspection / discussion
               <button
                 onClick={handleSaveStaffRoster}
                 style={{
-                  fontSize: '0.80rem',
-                  padding: '9px 22px',
+                  fontSize: '0.72rem',
+                  padding: '7px 16px',
                   fontWeight: 800,
                   borderRadius: '6px',
-                  border: '1.5px solid #047857',
+                  border: '1.2px solid #047857',
                   background: '#065F46',
                   color: '#FFFFFF',
                   cursor: 'pointer',
@@ -3790,26 +3799,26 @@ _Please contact this client immediately and arrange site inspection / discussion
 
       {/* ADD / EDIT CUSTOMER RECORD MODAL */}
       {customerModalOpen && (
-        <div className="admin-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div className="admin-modal-card admin-customer-modal-card" style={{ background: 'var(--bg-ivory)', border: '1.5px solid var(--gold-border)', borderRadius: 'var(--radius-md)', maxWidth: '540px', width: '100%', padding: '24px 28px', boxShadow: '0 20px 50px rgba(0,0,0,0.4)', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--gold-border)', paddingBottom: '10px' }}>
+        <div className="admin-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          <div className="admin-modal-card admin-customer-modal-card" style={{ background: 'var(--bg-ivory)', border: '1.5px solid var(--gold-border)', borderRadius: 'var(--radius-md)', maxWidth: '480px', width: '100%', padding: '18px 20px', boxShadow: '0 20px 50px rgba(0,0,0,0.4)', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px solid var(--gold-border)', paddingBottom: '8px' }}>
               <div>
-                <span className="architectural-tag" style={{ fontSize: '0.65rem' }}>ADMIN CRM ENTRY</span>
-                <h3 style={{ color: '#1A0709', marginTop: '2px', fontSize: '1.25rem', fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
+                <span className="architectural-tag" style={{ fontSize: '0.60rem' }}>ADMIN CRM ENTRY</span>
+                <h3 style={{ color: '#1A0709', marginTop: '2px', fontSize: '1.05rem', fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
                   {editingCustId ? 'Edit Customer Record' : 'Add Walk-in / Direct Call Customer'}
                 </h3>
               </div>
               <button
                 onClick={() => setCustomerModalOpen(false)}
-                style={{ background: 'none', border: 'none', fontSize: '1.6rem', color: '#1A0709', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', fontSize: '1.35rem', color: '#1A0709', cursor: 'pointer', lineHeight: 1 }}
               >
                 &times;
               </button>
             </div>
 
-            <form onSubmit={handleSaveCustomer} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <form onSubmit={handleSaveCustomer} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '4px' }}>
+                <label style={{ fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '3px' }}>
                   CUSTOMER FULL NAME *
                 </label>
                 <input
@@ -3818,26 +3827,35 @@ _Please contact this client immediately and arrange site inspection / discussion
                   placeholder="e.g. Ramesh Sundaram"
                   value={custForm.name}
                   onChange={(e) => setCustForm({ ...custForm, name: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.9rem', color: '#1A0709', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '7px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.78rem', color: '#1A0709', boxSizing: 'border-box' }}
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '4px' }}>
+                  <label style={{ fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '3px' }}>
                     PHONE NUMBER *
                   </label>
                   <input
                     type="tel"
                     required
-                    placeholder="+91 98422 00000"
+                    inputMode="numeric"
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    title="Please enter a 10-digit phone number"
+                    placeholder="e.g. 9842200000"
                     value={custForm.phone}
-                    onChange={(e) => setCustForm({ ...custForm, phone: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.9rem', color: '#1A0709', boxSizing: 'border-box' }}
+                    onChange={(e) =>
+                      setCustForm({
+                        ...custForm,
+                        phone: e.target.value.replace(/\D/g, '').slice(0, 10)
+                      })
+                    }
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.78rem', color: '#1A0709', boxSizing: 'border-box' }}
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '4px' }}>
+                  <label style={{ fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '3px' }}>
                     EMAIL ADDRESS
                   </label>
                   <input
@@ -3845,13 +3863,13 @@ _Please contact this client immediately and arrange site inspection / discussion
                     placeholder="client@example.com"
                     value={custForm.email}
                     onChange={(e) => setCustForm({ ...custForm, email: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.9rem', color: '#1A0709', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '7px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.78rem', color: '#1A0709', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '4px' }}>
+                <label style={{ fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '3px' }}>
                   REQUIREMENT / PREFERRED PLOT &amp; LOCATION
                 </label>
                 <input
@@ -3859,18 +3877,18 @@ _Please contact this client immediately and arrange site inspection / discussion
                   placeholder="e.g. 1500 Sq.Ft East Facing Plot 14, Kambalapatti"
                   value={custForm.requirement}
                   onChange={(e) => setCustForm({ ...custForm, requirement: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.9rem', color: '#1A0709', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '7px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.78rem', color: '#1A0709', boxSizing: 'border-box' }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '4px' }}>
+                <label style={{ fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '3px' }}>
                   ASSIGNED STAFF / AGENT
                 </label>
                 <select
                   value={custForm.assignedStaff}
                   onChange={(e) => setCustForm({ ...custForm, assignedStaff: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.88rem', color: '#1A0709', fontWeight: 600, boxSizing: 'border-box', cursor: 'pointer' }}
+                  style={{ width: '100%', padding: '7px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.78rem', color: '#1A0709', fontWeight: 600, boxSizing: 'border-box', cursor: 'pointer' }}
                 >
                   {staffRoster.map((s) => {
                     const sName = typeof s === 'string' ? s : s.name;
@@ -3884,7 +3902,7 @@ _Please contact this client immediately and arrange site inspection / discussion
               </div>
 
               <div>
-                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '4px' }}>
+                <label style={{ fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', display: 'block', marginBottom: '3px' }}>
                   ADDITIONAL NOTES / REMARKS
                 </label>
                 <textarea
@@ -3892,23 +3910,31 @@ _Please contact this client immediately and arrange site inspection / discussion
                   placeholder="e.g. Visited Kambalapatti site on Sunday. Token amount ₹50,000 paid."
                   value={custForm.notes}
                   onChange={(e) => setCustForm({ ...custForm, notes: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.88rem', fontFamily: 'inherit', color: '#1A0709', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '7px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--gold-border)', background: 'var(--bg-cream)', fontSize: '0.78rem', fontFamily: 'inherit', color: '#1A0709', boxSizing: 'border-box' }}
                 />
               </div>
 
-              <div style={{ marginTop: '10px', display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+              <div className="admin-modal-footer" style={{ marginTop: '6px', display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                 <button
                   type="button"
                   onClick={() => setCustomerModalOpen(false)}
-                  className="btn btn-outline-gold"
-                  style={{ fontSize: '0.78rem', padding: '8px 16px', cursor: 'pointer' }}
+                  style={{
+                    fontSize: '0.72rem',
+                    padding: '7px 14px',
+                    borderRadius: '6px',
+                    border: '1.2px solid rgba(140, 107, 40, 0.55)',
+                    background: '#FFFFFF',
+                    color: '#1A0709',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   className="btn btn-gold"
-                  style={{ fontSize: '0.78rem', padding: '8px 20px', fontWeight: 800, cursor: 'pointer' }}
+                  style={{ fontSize: '0.72rem', padding: '7px 16px', fontWeight: 800, cursor: 'pointer' }}
                 >
                   SAVE RECORD
                 </button>
@@ -3932,42 +3958,44 @@ _Please contact this client immediately and arrange site inspection / discussion
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '24px'
+            padding: '16px'
           }}
         >
           <div
+            className="admin-modal-card admin-lightbox-modal-card"
             onClick={(e) => e.stopPropagation()}
             style={{
               background: '#1A0709',
-              border: '2px solid var(--gold-primary)',
+              border: '1.5px solid var(--gold-primary)',
               borderRadius: '12px',
-              maxWidth: '850px',
+              maxWidth: '760px',
               width: '100%',
               overflow: 'hidden',
               boxShadow: '0 25px 60px rgba(0,0,0,0.6)',
-              position: 'relative'
+              position: 'relative',
+              padding: 0
             }}
           >
-            <div style={{ position: 'relative', background: '#000000', maxHeight: '65vh', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', background: '#000000', maxHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               <img
                 src={adminGalleryLightboxImg.src}
                 alt={adminGalleryLightboxImg.title}
-                style={{ width: '100%', maxHeight: '65vh', objectFit: 'contain' }}
+                style={{ width: '100%', maxHeight: '60vh', objectFit: 'contain' }}
               />
               <button
                 type="button"
                 onClick={() => setAdminGalleryLightboxImg(null)}
                 style={{
                   position: 'absolute',
-                  top: '12px',
-                  right: '12px',
+                  top: '10px',
+                  right: '10px',
                   background: 'rgba(26, 7, 9, 0.85)',
                   border: '1.5px solid var(--gold-primary)',
                   color: 'var(--gold-light)',
-                  width: '36px',
-                  height: '36px',
+                  width: '32px',
+                  height: '32px',
                   borderRadius: '50%',
-                  fontSize: '1.4rem',
+                  fontSize: '1.2rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -3979,29 +4007,29 @@ _Please contact this client immediately and arrange site inspection / discussion
               </button>
             </div>
 
-            <div style={{ padding: '20px 24px', background: '#1A0709', color: '#FFFFFF' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '14px', marginBottom: '8px' }}>
+            <div className="admin-lightbox-caption" style={{ padding: '14px 18px', background: '#1A0709', color: '#FFFFFF' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}>
                 <div>
-                  <span style={{ display: 'inline-block', background: 'var(--gold-primary)', color: '#1A0709', fontWeight: 800, fontSize: '0.70rem', padding: '3px 8px', borderRadius: '4px', textTransform: 'uppercase', marginBottom: '6px' }}>
+                  <span style={{ display: 'inline-block', background: 'var(--gold-primary)', color: '#1A0709', fontWeight: 800, fontSize: '0.64rem', padding: '2px 7px', borderRadius: '4px', textTransform: 'uppercase', marginBottom: '4px' }}>
                     {adminGalleryLightboxImg.categoryLabel || CATEGORY_LABELS[adminGalleryLightboxImg.category] || adminGalleryLightboxImg.category}
                   </span>
-                  <h4 style={{ margin: 0, fontSize: '1.2rem', fontFamily: 'var(--font-heading)', color: 'var(--gold-light)', fontWeight: 800 }}>
+                  <h4 style={{ margin: 0, fontSize: '1.02rem', fontFamily: 'var(--font-heading)', color: 'var(--gold-light)', fontWeight: 800 }}>
                     {adminGalleryLightboxImg.title}
                   </h4>
                 </div>
                 {adminGalleryLightboxImg.isCustom && (
-                  <span style={{ background: '#065F46', color: '#FFFFFF', border: '1px solid #10B981', padding: '4px 10px', borderRadius: '4px', fontSize: '0.72rem', fontWeight: 700 }}>
+                  <span style={{ background: '#065F46', color: '#FFFFFF', border: '1px solid #10B981', padding: '3px 8px', borderRadius: '4px', fontSize: '0.66rem', fontWeight: 700 }}>
                     ★ Custom Upload
                   </span>
                 )}
               </div>
 
-              <div style={{ fontSize: '0.82rem', color: '#C6A15B', marginBottom: '8px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <div style={{ fontSize: '0.74rem', color: '#C6A15B', marginBottom: '6px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 <span>{adminGalleryLightboxImg.location}</span>
               </div>
 
-              <p style={{ fontSize: '0.86rem', color: 'rgba(255, 255, 255, 0.8)', margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontSize: '0.76rem', color: 'rgba(255, 255, 255, 0.8)', margin: 0, lineHeight: 1.45 }}>
                 {adminGalleryLightboxImg.desc}
               </p>
             </div>
@@ -4022,56 +4050,56 @@ _Please contact this client immediately and arrange site inspection / discussion
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px'
+            padding: '16px'
           }}
         >
           <div
-            className="admin-modal-card"
+            className="admin-modal-card admin-edit-photo-modal-card"
             style={{
               background: 'var(--bg-ivory)',
-              border: '2px solid var(--gold-primary)',
+              border: '1.5px solid var(--gold-primary)',
               borderRadius: 'var(--radius-md)',
-              maxWidth: '680px',
+              maxWidth: '560px',
               width: '100%',
-              padding: '24px 28px',
+              padding: '18px 20px',
               boxShadow: '0 25px 60px rgba(0,0,0,0.5)',
               position: 'relative',
               maxHeight: '90vh',
               overflowY: 'auto'
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--gold-border)', paddingBottom: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px solid var(--gold-border)', paddingBottom: '8px' }}>
               <div>
-                <span className="architectural-tag" style={{ fontSize: '0.68rem', color: 'var(--gold-antique)', fontWeight: 800 }}>
+                <span className="architectural-tag" style={{ fontSize: '0.60rem', color: 'var(--gold-antique)', fontWeight: 800 }}>
                   PHOTO DETAILS EDITOR
                 </span>
-                <h3 style={{ color: '#1A0709', marginTop: '2px', fontSize: '1.3rem', fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
+                <h3 style={{ color: '#1A0709', marginTop: '2px', fontSize: '1.05rem', fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
                   Edit Photo Details
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingPhoto(null)}
-                style={{ background: 'none', border: 'none', fontSize: '1.6rem', color: '#1A0709', cursor: 'pointer', lineHeight: 1 }}
+                style={{ background: 'none', border: 'none', fontSize: '1.35rem', color: '#1A0709', cursor: 'pointer', lineHeight: 1 }}
               >
                 &times;
               </button>
             </div>
 
             {editError && (
-              <div style={{ background: 'rgba(220, 38, 38, 0.12)', border: '1px solid #DC2626', color: '#991B1B', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '0.84rem', fontWeight: 600 }}>
+              <div style={{ background: 'rgba(220, 38, 38, 0.12)', border: '1px solid #DC2626', color: '#991B1B', padding: '8px 12px', borderRadius: '6px', marginBottom: '12px', fontSize: '0.76rem', fontWeight: 600 }}>
                 {editError}
               </div>
             )}
 
-            <form onSubmit={handleSaveEditPhoto} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <form onSubmit={handleSaveEditPhoto} style={{ display: 'flex', flexDirection: 'column', gap: '11px' }}>
               {/* IMAGE PREVIEW & REPLACE */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.80rem', fontWeight: 700, color: '#1A0709', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', marginBottom: '4px' }}>
                   CURRENT IMAGE &amp; REPLACE
                 </label>
-                <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <div style={{ width: '130px', height: '90px', borderRadius: '8px', overflow: 'hidden', background: '#1A0709', border: '1.5px solid var(--gold-primary)', flexShrink: 0 }}>
+                <div className="admin-photo-edit-preview-row" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div className="admin-photo-edit-thumb" style={{ width: '104px', height: '72px', borderRadius: '6px', overflow: 'hidden', background: '#1A0709', border: '1.5px solid var(--gold-primary)', flexShrink: 0 }}>
                     <img
                       src={editPreview || editForm.src}
                       alt="Preview"
@@ -4079,24 +4107,24 @@ _Please contact this client immediately and arrange site inspection / discussion
                     />
                   </div>
 
-                  <div style={{ flex: 1, minWidth: '220px' }}>
+                  <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                     <label
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: '6px',
-                        padding: '8px 14px',
+                        gap: '5px',
+                        padding: '6px 12px',
                         background: '#1A0709',
                         color: '#F3E5AB',
                         border: '1.2px solid #C6A15B',
                         borderRadius: '6px',
-                        fontSize: '0.78rem',
+                        fontSize: '0.72rem',
                         fontWeight: 700,
                         cursor: 'pointer',
-                        marginBottom: '8px'
+                        marginBottom: '6px'
                       }}
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
                       {editUploading ? 'Compressing...' : 'Upload Replacement Image'}
                       <input
                         type="file"
@@ -4106,8 +4134,8 @@ _Please contact this client immediately and arrange site inspection / discussion
                       />
                     </label>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ fontSize: '0.72rem', color: 'rgba(26, 7, 9, 0.65)' }}>OR Image URL/Path:</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '0.66rem', color: 'rgba(26, 7, 9, 0.65)' }}>OR Image URL/Path:</span>
                       <input
                         type="text"
                         value={editForm.src}
@@ -4117,12 +4145,14 @@ _Please contact this client immediately and arrange site inspection / discussion
                         }}
                         style={{
                           flex: 1,
-                          padding: '6px 10px',
-                          fontSize: '0.80rem',
+                          minWidth: 0,
+                          padding: '6px 9px',
+                          fontSize: '0.74rem',
                           borderRadius: '4px',
                           border: '1px solid var(--gold-border)',
                           background: '#FFFFFF',
-                          color: '#1A0709'
+                          color: '#1A0709',
+                          boxSizing: 'border-box'
                         }}
                       />
                     </div>
@@ -4132,7 +4162,7 @@ _Please contact this client immediately and arrange site inspection / discussion
 
               {/* TITLE */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.80rem', fontWeight: 700, color: '#1A0709', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', marginBottom: '4px' }}>
                   PHOTO TITLE *
                 </label>
                 <input
@@ -4142,21 +4172,22 @@ _Please contact this client immediately and arrange site inspection / discussion
                   onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
                   style={{
                     width: '100%',
-                    padding: '9px 12px',
-                    fontSize: '0.88rem',
+                    padding: '7px 10px',
+                    fontSize: '0.78rem',
                     borderRadius: '6px',
-                    border: '1.5px solid var(--gold-border)',
+                    border: '1.2px solid var(--gold-border)',
                     background: '#FFFFFF',
                     color: '#1A0709',
-                    fontWeight: 600
+                    fontWeight: 600,
+                    boxSizing: 'border-box'
                   }}
                 />
               </div>
 
               {/* CATEGORY & LOCATION */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.80rem', fontWeight: 700, color: '#1A0709', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', marginBottom: '4px' }}>
                     CATEGORY *
                   </label>
                   <input
@@ -4168,13 +4199,14 @@ _Please contact this client immediately and arrange site inspection / discussion
                     onChange={(e) => setEditForm({ ...editForm, category: e.target.value, categoryLabel: e.target.value.toUpperCase() })}
                     style={{
                       width: '100%',
-                      padding: '9px 12px',
-                      fontSize: '0.86rem',
+                      padding: '7px 10px',
+                      fontSize: '0.78rem',
                       borderRadius: '6px',
-                      border: '1.5px solid var(--gold-border)',
+                      border: '1.2px solid var(--gold-border)',
                       background: '#FFFFFF',
                       color: '#1A0709',
-                      fontWeight: 600
+                      fontWeight: 600,
+                      boxSizing: 'border-box'
                     }}
                   />
                   <datalist id="admin-category-edit-suggestions">
@@ -4190,7 +4222,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.80rem', fontWeight: 700, color: '#1A0709', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', marginBottom: '4px' }}>
                     SITE LOCATION
                   </label>
                   <input
@@ -4199,12 +4231,13 @@ _Please contact this client immediately and arrange site inspection / discussion
                     onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
                     style={{
                       width: '100%',
-                      padding: '9px 12px',
-                      fontSize: '0.86rem',
+                      padding: '7px 10px',
+                      fontSize: '0.78rem',
                       borderRadius: '6px',
-                      border: '1.5px solid var(--gold-border)',
+                      border: '1.2px solid var(--gold-border)',
                       background: '#FFFFFF',
-                      color: '#1A0709'
+                      color: '#1A0709',
+                      boxSizing: 'border-box'
                     }}
                   />
                 </div>
@@ -4212,39 +4245,40 @@ _Please contact this client immediately and arrange site inspection / discussion
 
               {/* DESCRIPTION */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.80rem', fontWeight: 700, color: '#1A0709', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, color: '#1A0709', marginBottom: '4px' }}>
                   DESCRIPTION / REMARKS
                 </label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={editForm.desc}
                   onChange={(e) => setEditForm({ ...editForm, desc: e.target.value })}
                   style={{
                     width: '100%',
-                    padding: '9px 12px',
-                    fontSize: '0.86rem',
+                    padding: '7px 10px',
+                    fontSize: '0.78rem',
                     borderRadius: '6px',
-                    border: '1.5px solid var(--gold-border)',
+                    border: '1.2px solid var(--gold-border)',
                     background: '#FFFFFF',
                     color: '#1A0709',
                     fontFamily: 'inherit',
-                    resize: 'vertical'
+                    resize: 'vertical',
+                    boxSizing: 'border-box'
                   }}
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>
+              <div className="admin-modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '6px' }}>
                 <button
                   type="button"
                   onClick={() => setEditingPhoto(null)}
                   style={{
-                    padding: '10px 18px',
+                    padding: '7px 14px',
                     borderRadius: '6px',
-                    border: '1px solid rgba(26, 7, 9, 0.3)',
-                    background: 'transparent',
+                    border: '1.2px solid rgba(140, 107, 40, 0.55)',
+                    background: '#FFFFFF',
                     color: '#1A0709',
-                    fontSize: '0.82rem',
-                    fontWeight: 600,
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
                     cursor: 'pointer'
                   }}
                 >
@@ -4255,12 +4289,12 @@ _Please contact this client immediately and arrange site inspection / discussion
                   type="submit"
                   disabled={editUploading}
                   style={{
-                    padding: '10px 22px',
+                    padding: '7px 16px',
                     borderRadius: '6px',
-                    border: '1.5px solid #8C6B28',
+                    border: '1.2px solid #8C6B28',
                     background: 'linear-gradient(135deg, #C6A15B 0%, #AA7C11 100%)',
                     color: '#1A0709',
-                    fontSize: '0.84rem',
+                    fontSize: '0.72rem',
                     fontWeight: 800,
                     cursor: 'pointer',
                     boxShadow: '0 4px 12px rgba(198, 161, 91, 0.35)'

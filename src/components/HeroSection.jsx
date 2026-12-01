@@ -108,7 +108,7 @@ export default function HeroSection({ isLoaded = true, homeNavCount = 0 }) {
 
   return (
     <>
-      <section className="hero-100vh-section hero-section">
+      <section id="hero-section" className="hero-100vh-section hero-section">
       {/* Full Entrance Arch & Villa Background Image Slides Edge-to-Edge */}
       <div className="hero-full-image">
         <div

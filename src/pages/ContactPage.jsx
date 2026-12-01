@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { evaluateAiLeadScore, getLeadCategory } from '../utils/aiLeadScoring';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -19,15 +20,21 @@ export default function ContactPage() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const nextValue = name === 'phone' ? value.replace(/\D/g, '').slice(0, 10) : value;
+    setFormData((prev) => ({ ...prev, [name]: nextValue }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
 
-    if (!formData.name.trim() || !formData.phone.trim()) {
+    const cleanPhoneDigits = formData.phone.replace(/\D/g, '');
+    if (!formData.name.trim() || !cleanPhoneDigits) {
       setErrorMessage('Please fill in your name and phone number.');
+      return;
+    }
+    if (cleanPhoneDigits.length !== 10) {
+      setErrorMessage('Please enter a valid 10-digit phone number.');
       return;
     }
 
@@ -43,23 +50,27 @@ export default function ContactPage() {
     });
 
     let savedRecord = null;
+    const enquiryBody = {
+      customerName: formData.name.trim(),
+      phone: formData.phone.trim(),
+      email: formData.email.trim(),
+      project: formData.location,
+      plotNumber: formData.plot.trim() || 'General Layout Enquiry',
+      budget: formData.budget,
+      timeline: formData.timeline,
+      purpose: formData.purpose,
+      paymentMode: formData.purpose,
+      siteVisitRequested: !/6\+|planning/i.test(formData.timeline),
+      message: formData.message.trim()
+        ? `${formData.purpose} • ${formData.message.trim()}`
+        : `${formData.purpose} • Site visit request`
+    };
 
     try {
       const res = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customerName: formData.name.trim(),
-          phone: formData.phone.trim(),
-          email: formData.email.trim(),
-          project: formData.location,
-          plotNumber: formData.plot.trim() || 'General Layout Enquiry',
-          budget: formData.budget,
-          timeline: formData.timeline,
-          paymentMode: formData.purpose,
-          siteVisitRequested: true,
-          message: `${formData.purpose} • ${formData.message.trim() || 'Site visit request'}`
-        })
+        body: JSON.stringify(enquiryBody)
       });
 
       const data = await res.json();
@@ -74,38 +85,30 @@ export default function ContactPage() {
     }
 
     if (!savedRecord) {
-      const rawPlot = formData.plot.trim();
-      const rawMsg = formData.message.trim();
-      const hasSpecificPlot = rawPlot && !/general|layout|any/i.test(rawPlot);
-      const hasCustomNotes = rawMsg && rawMsg.length >= 8 && !/^(site visit request)$/i.test(rawMsg);
-
-      let calcScore = 70;
-      if (hasSpecificPlot) calcScore += 10;
-      if (hasCustomNotes) calcScore += 10;
-      if (hasSpecificPlot && hasCustomNotes) {
-        calcScore = 95; // High-Intent ready buyer
-      } else if (formData.phone.replace(/\D/g, '').length >= 10) {
-        calcScore += 8;
-      }
-      calcScore = Math.min(calcScore, 98);
+      const aiEval = evaluateAiLeadScore({
+        ...enquiryBody,
+        message: formData.message.trim()
+      });
 
       savedRecord = {
-        id: `ENQ-${Math.floor(1000 + Math.random() * 9000)}`,
-        customerName: formData.name.trim(),
-        phone: formData.phone.trim(),
-        email: formData.email.trim() || 'N/A',
-        project: formData.location,
-        purpose: formData.purpose,
-        timeline: formData.timeline,
-        budget: formData.budget,
-        plotNumber: formData.plot.trim() || 'General Layout Enquiry',
+        id: `ENQ-${Date.now().toString().slice(-6)}`,
+        customerName: enquiryBody.customerName,
+        phone: enquiryBody.phone,
+        email: enquiryBody.email || 'N/A',
+        project: enquiryBody.project,
+        purpose: enquiryBody.purpose,
+        timeline: enquiryBody.timeline,
+        budget: enquiryBody.budget,
+        plotNumber: enquiryBody.plotNumber,
         message: formData.message.trim() || 'Site visit request',
-        aiScore: calcScore,
-        aiPriority: calcScore >= 80 ? 'HIGH PRIORITY' : 'MEDIUM PRIORITY',
-        aiSummary: hasSpecificPlot && hasCustomNotes
-          ? `High-Priority buyer: Specific plot chosen (${rawPlot}) with custom requirements.`
-          : 'Verified layout inquiry with direct contact number.',
+        aiScore: aiEval.score,
+        aiPriority: aiEval.priority,
+        category: aiEval.category,
+        aiSummary: aiEval.summary,
+        recommendedAction: aiEval.recommendedAction,
         status: 'NEW',
+        actionTaken: 'NEW LEAD',
+        isNew: true,
         date: dateStr
       };
     }
@@ -121,6 +124,9 @@ export default function ContactPage() {
       filtered.unshift(savedRecord);
       localStorage.setItem('shashtika_enquiries', JSON.stringify(filtered));
 
+      const leadScore = Number(savedRecord.aiScore ?? 60);
+      const leadCategory = savedRecord.category || getLeadCategory(leadScore);
+
       // Also directly add to Admin Leads for immediate visibility in Admin Portal on top
       const adminLeads = JSON.parse(localStorage.getItem('shashtika_admin_leads') || '[]');
       const newAdminLead = {
@@ -133,12 +139,12 @@ export default function ContactPage() {
         budget: formData.budget,
         timeline: formData.timeline,
         targetPlot: formData.plot.trim() || 'General Layout',
-        score: savedRecord.aiScore || 85,
-        category: (savedRecord.aiScore || 85) >= 80 ? 'HOT' : 'WARM',
+        score: leadScore,
+        category: leadCategory,
         assignedStaff: 'Ramesh Kumar (Senior Sales Lead)',
         actionTaken: 'NEW LEAD',
         isNew: true,
-        recommendation: savedRecord.aiSummary || 'Direct call from Senior Project Engineer within 30 minutes',
+        recommendation: savedRecord.recommendedAction || savedRecord.aiSummary || 'Direct call from Senior Project Engineer within 30 minutes',
         date: dateStr,
         notes: `${formData.purpose} • ${formData.message.trim() || 'Site visit request via Contact Page'}`
       };
@@ -440,7 +446,11 @@ export default function ContactPage() {
                       value={formData.phone}
                       onChange={handleChange}
                       className="form-input"
-                      placeholder="e.g. 98765 43210"
+                      inputMode="numeric"
+                      maxLength={10}
+                      pattern="[0-9]{10}"
+                      title="Please enter a 10-digit phone number"
+                      placeholder="e.g. 9876543210"
                       required
                     />
                   </div>
