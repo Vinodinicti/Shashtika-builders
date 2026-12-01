@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { evaluateAiLeadScore, getLeadCategory } from '../utils/aiLeadScoring';
+import { apiRequest } from '../utils/api';
 import { PLOTS_DATA, PROJECT_METADATA } from '../data/plotsKambalapattiData';
 import { KOVILPALAYAM_PLOTS_DATA, KOVILPALAYAM_METADATA } from '../data/plotsKovilpalayamData';
 import { SIRUVANI_PLOTS_DATA, SIRUVANI_METADATA } from '../data/plotsSiruvaniData';
@@ -607,19 +608,6 @@ export default function AdminPage() {
   useEffect(() => {
     localStorage.setItem('shashtika_admin_active_tab', activeTab);
   }, [activeTab]);
-
-  // Helper to call backend API with localhost:5000 fallback
-  const apiRequest = async (endpoint, options = {}) => {
-    try {
-      const res = await fetch(`/api${endpoint}`, options);
-      if (res.ok || res.status === 404) return res;
-    } catch (err) {}
-    try {
-      return await fetch(`http://localhost:5000/api${endpoint}`, options);
-    } catch (e2) {
-      return null;
-    }
-  };
 
   // Synchronize Staff Roster with Backend API (MongoDB / JSON)
   useEffect(() => {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { evaluateAiLeadScore, getLeadCategory } from '../utils/aiLeadScoring';
+import { apiRequest } from '../utils/api';
 
 export default function QuickEnquirySection() {
   const [formData, setFormData] = useState({
@@ -50,15 +51,17 @@ export default function QuickEnquirySection() {
     let savedLead = null;
 
     try {
-      const res = await fetch('/api/enquiries', {
+      const res = await apiRequest('/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody)
       });
 
-      const data = await res.json();
-      if (data.success && data.lead) {
-        savedLead = { ...data.lead, date: dateStr };
+      if (res && res.ok) {
+        const data = await res.json();
+        if (data.success && data.lead) {
+          savedLead = { ...data.lead, date: dateStr };
+        }
       }
     } catch (err) {
       // Fall back to local AI scoring & storage when backend is offline

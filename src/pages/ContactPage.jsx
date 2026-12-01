@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { evaluateAiLeadScore, getLeadCategory } from '../utils/aiLeadScoring';
+import { apiRequest } from '../utils/api';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -67,18 +68,20 @@ export default function ContactPage() {
     };
 
     try {
-      const res = await fetch('/api/enquiries', {
+      const res = await apiRequest('/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(enquiryBody)
       });
 
-      const data = await res.json();
-      if (data.success && data.lead) {
-        savedRecord = {
-          ...data.lead,
-          date: dateStr
-        };
+      if (res && res.ok) {
+        const data = await res.json();
+        if (data.success && data.lead) {
+          savedRecord = {
+            ...data.lead,
+            date: dateStr
+          };
+        }
       }
     } catch (err) {
       console.log('Backend API offline, saving locally to localStorage.');
