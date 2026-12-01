@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { evaluateAiLeadScore, getLeadCategory } from '../utils/aiLeadScoring';
 import { PLOTS_DATA, PROJECT_METADATA } from '../data/plotsKambalapattiData';
 import { KOVILPALAYAM_PLOTS_DATA, KOVILPALAYAM_METADATA } from '../data/plotsKovilpalayamData';
@@ -225,6 +225,7 @@ export default function AdminPage() {
 
   const [staffModalOpen, setStaffModalOpen] = useState(false);
   const [tempStaff, setTempStaff] = useState(() => normalizeStaffRoster(staffRoster));
+  const staffRosterRef = useRef(staffRoster);
 
   const defaultStaffName = (staffRoster[0] && (typeof staffRoster[0] === 'string' ? staffRoster[0] : staffRoster[0].name)) || 'Ramesh Kumar (Senior Sales Lead)';
 
@@ -324,7 +325,7 @@ export default function AdminPage() {
     phone: '',
     email: '',
     requirement: '',
-    assignedStaff: DEFAULT_STAFF_ROSTER[0].name,
+    assignedStaff: defaultStaffName,
     stage: 'INQUIRY',
     notes: ''
   });
@@ -414,8 +415,10 @@ export default function AdminPage() {
     }
 
     const rawCategory = galleryForm.category.trim();
-    const catSlug = rawCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general';
-    const catLabel = rawCategory ? rawCategory.toUpperCase() : (CATEGORY_LABELS[catSlug] || 'PROJECT UPDATE');
+    const upperCat = rawCategory.toUpperCase();
+    const matchedPreset = GALLERY_CATEGORIES.find((c) => c.label === upperCat || c.value.toUpperCase() === upperCat);
+    const catSlug = matchedPreset ? matchedPreset.value : (rawCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general');
+    const catLabel = rawCategory ? upperCat : (CATEGORY_LABELS[catSlug] || 'PROJECT UPDATE');
 
     const newPhoto = {
       id: `gal-${Date.now()}`,
@@ -502,8 +505,10 @@ export default function AdminPage() {
     }
 
     const rawCat = editForm.category.trim();
-    const catSlug = rawCat.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general';
-    const catLabel = rawCat ? rawCat.toUpperCase() : (CATEGORY_LABELS[catSlug] || 'PROJECT UPDATE');
+    const upperCat = rawCat.toUpperCase();
+    const matchedPreset = GALLERY_CATEGORIES.find((c) => c.label === upperCat || c.value.toUpperCase() === upperCat);
+    const catSlug = matchedPreset ? matchedPreset.value : (rawCat.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general');
+    const catLabel = rawCat ? upperCat : (CATEGORY_LABELS[catSlug] || 'PROJECT UPDATE');
 
     try {
       const updated = galleryList.map((item) => {
@@ -595,6 +600,7 @@ export default function AdminPage() {
   }, [customers]);
 
   useEffect(() => {
+    staffRosterRef.current = staffRoster;
     localStorage.setItem('shashtika_staff_roster', JSON.stringify(staffRoster));
   }, [staffRoster]);
 
@@ -614,6 +620,59 @@ export default function AdminPage() {
       return null;
     }
   };
+
+  // Synchronize Staff Roster with Backend API (MongoDB / JSON)
+  useEffect(() => {
+    let cancelled = false;
+
+    const areRostersEqual = (a, b) => {
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      return a.every(
+        (item, idx) =>
+          String(item.name || '').trim() === String(b[idx]?.name || '').trim() &&
+          String(item.phone || '').replace(/\D/g, '').slice(-10) ===
+            String(b[idx]?.phone || '').replace(/\D/g, '').slice(-10)
+      );
+    };
+
+    const syncStaffRoster = async () => {
+      try {
+        const res = await apiRequest('/staff');
+        if (!res || !res.ok || cancelled) return;
+        const json = await res.json();
+        if (!json || !json.success || !Array.isArray(json.data) || json.data.length === 0 || cancelled) return;
+
+        const serverList = normalizeStaffRoster(json.data);
+        const localCurrent = staffRosterRef.current || DEFAULT_STAFF_ROSTER;
+        const localIsCustomized =
+          localStorage.getItem('shashtika_staff_customized') === 'true' ||
+          !areRostersEqual(localCurrent, DEFAULT_STAFF_ROSTER);
+
+        if (json.isDefault && localIsCustomized) {
+          await apiRequest('/staff', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ staff: localCurrent })
+          });
+          return;
+        }
+
+        if (!json.isDefault) {
+          staffRosterRef.current = serverList;
+          localStorage.setItem('shashtika_staff_roster', JSON.stringify(serverList));
+          localStorage.setItem('shashtika_staff_customized', 'true');
+          setStaffRoster(serverList);
+        }
+      } catch (err) {
+        console.error('Error syncing staff roster:', err);
+      }
+    };
+
+    syncStaffRoster();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Synchronize live incoming enquiries from backend API and localStorage
   const syncLiveEnquiries = async () => {
@@ -694,7 +753,11 @@ export default function AdminPage() {
             targetPlot: cleanTargetPlot,
             score: score,
             category: cat,
-            assignedStaff: String(item.assignedStaff && item.assignedStaff !== 'Unassigned' ? item.assignedStaff : DEFAULT_STAFF_ROSTER[0].name),
+            assignedStaff: String(
+              item.assignedStaff && item.assignedStaff !== 'Unassigned'
+                ? item.assignedStaff
+                : (staffRosterRef.current && staffRosterRef.current[0]?.name) || DEFAULT_STAFF_ROSTER[0].name
+            ),
             actionTaken: itemAction,
             recommendation: String(item.recommendedAction || item.aiSummary || item.recommendation || aiEval.recommendedAction),
             date: dt,
@@ -744,7 +807,7 @@ export default function AdminPage() {
                 phone: String(item.phone || ''),
                 email: String(item.email || 'N/A'),
                 requirement: `${String(item.plotNumber || 'General Layout')} (${String(item.project || 'Pollachi')})`,
-                assignedStaff: DEFAULT_STAFF_ROSTER[0].name,
+                assignedStaff: (staffRosterRef.current && staffRosterRef.current[0]?.name) || DEFAULT_STAFF_ROSTER[0].name,
                 actionTaken: String(item.actionTaken || 'NEW LEAD'),
                 stage: 'INQUIRY',
                 source: 'WEB ENQUIRY',
@@ -843,33 +906,104 @@ _Please contact this client immediately and arrange site inspection / discussion
   // Staff Roster Handlers
   const handleOpenStaffModal = () => {
     setTempStaff(
-      staffRoster.map((s) => ({
-        ...s,
-        phone: String(s.phone || '').replace(/\D/g, '').slice(-10)
+      staffRoster.map((s, idx) => ({
+        id: s.id || `STAFF-${idx + 1}`,
+        name: typeof s === 'string' ? s : s.name || '',
+        phone: String((typeof s === 'object' ? s.phone : '') || '').replace(/\D/g, '').slice(-10)
       }))
     );
     setStaffModalOpen(true);
   };
 
-  const handleSaveStaffRoster = () => {
+  const handleSaveStaffRoster = async () => {
     const valid = tempStaff.filter((s) => s.name && s.name.trim() !== '');
     if (valid.length === 0) {
       alert('Please enter at least one staff member with a name.');
       return;
     }
-    const invalidPhone = valid.find((s) => String(s.phone || '').replace(/\D/g, '').length !== 10);
+    const invalidPhone = valid.find((s) => String(s.phone || '').replace(/\D/g, '').slice(-10).length !== 10);
     if (invalidPhone) {
       alert(`Please enter a valid 10-digit WhatsApp number for ${invalidPhone.name.trim()}.`);
       return;
     }
-    const formatted = valid.map((s, idx) => ({
-      id: s.id || `STAFF-${idx + 1}`,
-      name: s.name.trim(),
-      phone: String(s.phone || '').replace(/\D/g, '').slice(0, 10)
-    }));
+
+    const seenIds = new Set();
+    const formatted = valid.map((s, idx) => {
+      let id = s.id ? String(s.id).trim() : `STAFF-${Date.now()}-${idx + 1}`;
+      while (seenIds.has(id)) {
+        id = `${id}-${idx + 1}`;
+      }
+      seenIds.add(id);
+      return {
+        id,
+        name: s.name.trim(),
+        phone: String(s.phone || '').replace(/\D/g, '').slice(-10)
+      };
+    });
+
+    // Map any renamed existing staff members onto leads & customers so edited names reflect everywhere
+    const renamedMap = {};
+    staffRoster.forEach((oldStaff) => {
+      if (!oldStaff || !oldStaff.id) return;
+      const updatedMatch = formatted.find((f) => f.id === oldStaff.id);
+      if (updatedMatch && oldStaff.name && updatedMatch.name !== oldStaff.name) {
+        renamedMap[oldStaff.name] = updatedMatch.name;
+      }
+    });
+    const validNames = new Set(formatted.map((s) => s.name));
+    const fallbackStaffName = formatted[0].name;
+
+    staffRosterRef.current = formatted;
+    localStorage.setItem('shashtika_staff_roster', JSON.stringify(formatted));
+    localStorage.setItem('shashtika_staff_customized', 'true');
     setStaffRoster(formatted);
+    setTempStaff(formatted);
     setStaffModalOpen(false);
-    alert(`Staff Roster updated! ${formatted.length} staff members saved with WhatsApp notification numbers.`);
+
+    if (Object.keys(renamedMap).length > 0 || leads.some((l) => l && !validNames.has(l.assignedStaff))) {
+      const leadsToPatch = [];
+      setLeads((prev) =>
+        prev.map((l) => {
+          if (!l) return l;
+          const mappedName = renamedMap[l.assignedStaff] || (!validNames.has(l.assignedStaff) ? fallbackStaffName : l.assignedStaff);
+          if (mappedName !== l.assignedStaff) {
+            leadsToPatch.push({ id: l.id, assignedStaff: mappedName });
+            return { ...l, assignedStaff: mappedName };
+          }
+          return l;
+        })
+      );
+
+      setCustomers((prev) =>
+        prev.map((c) => {
+          if (!c) return c;
+          const mappedName = renamedMap[c.assignedStaff] || (!validNames.has(c.assignedStaff) ? fallbackStaffName : c.assignedStaff);
+          return mappedName !== c.assignedStaff ? { ...c, assignedStaff: mappedName } : c;
+        })
+      );
+
+      leadsToPatch.forEach((item) => {
+        if (String(item.id || '').startsWith('ENQ-')) {
+          apiRequest(`/enquiries/${encodeURIComponent(item.id)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ assignedStaff: item.assignedStaff })
+          });
+        }
+      });
+    }
+
+    const res = await apiRequest('/staff', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ staff: formatted })
+    });
+
+    if (res && res.ok) {
+      alert(`Staff Roster saved permanently! ${formatted.length} staff members updated across database & CRM.`);
+    } else {
+      alert(`Staff Roster saved locally! ${formatted.length} staff members updated with WhatsApp notification numbers.`);
+    }
   };
 
   // Plot Status Updater
@@ -2672,33 +2806,6 @@ _Please contact this client immediately and arrange site inspection / discussion
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A0709" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
                         ADD NEW CUSTOMER RECORD
                       </button>
-
-                      <button
-                        onClick={() => setActiveTab('gallery-manager')}
-                        style={{
-                          fontSize: '0.80rem',
-                          padding: '10px 18px',
-                          fontWeight: 800,
-                          borderRadius: '6px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          background: '#800000',
-                          color: '#FFFFFF',
-                          border: '1.5px solid #C6A15B',
-                          boxShadow: '0 4px 14px rgba(128, 0, 0, 0.25)',
-                          cursor: 'pointer',
-                          letterSpacing: '0.4px',
-                          transition: 'all 0.2s ease'
-                        }}
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.4">
-                          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                          <circle cx="8.5" cy="8.5" r="1.5" />
-                          <polyline points="21 15 16 10 5 21" />
-                        </svg>
-                        PHOTO GALLERY ({allAdminGalleryImages.length})
-                      </button>
                     </div>
                   </div>
 
@@ -3052,7 +3159,7 @@ _Please contact this client immediately and arrange site inspection / discussion
 
                     <div className="admin-action-toolbar" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginTop: '6px' }}>
                       <a
-                        href="/gallery"
+                        href="#gallery"
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{
@@ -3076,49 +3183,6 @@ _Please contact this client immediately and arrange site inspection / discussion
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
                         VIEW PUBLIC GALLERY PAGE ↗
                       </a>
-
-                      <button
-                        type="button"
-                        onClick={handleResetGalleryToDefault}
-                        title="Restore original 16 default layout photos"
-                        style={{
-                          fontSize: '0.80rem',
-                          padding: '10px 16px',
-                          fontWeight: 700,
-                          borderRadius: '6px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          background: '#FFFFFF',
-                          color: '#800000',
-                          border: '1.5px solid rgba(128, 0, 0, 0.35)',
-                          cursor: 'pointer',
-                          letterSpacing: '0.3px'
-                        }}
-                      >
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                        RESET TO DEFAULTS
-                      </button>
-
-                      <button
-                        onClick={() => setActiveTab('customer-tracker')}
-                        style={{
-                          fontSize: '0.80rem',
-                          padding: '10px 18px',
-                          fontWeight: 800,
-                          borderRadius: '6px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          background: 'rgba(255, 255, 255, 0.9)',
-                          color: '#1A0709',
-                          border: '1.5px solid rgba(198, 161, 91, 0.6)',
-                          cursor: 'pointer',
-                          letterSpacing: '0.4px'
-                        }}
-                      >
-                        CUSTOMER DETAILS
-                      </button>
                     </div>
                   </div>
 
@@ -3375,7 +3439,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                             <button
                               type="button"
                               onClick={() => {
-                                setGalleryForm({ title: '', category: 'arches', location: 'Kambalampatti, Pollachi', desc: '', src: '' });
+                                setGalleryForm({ title: '', category: 'ENTRANCE ARCH', location: 'Kambalampatti, Pollachi', desc: '', src: '' });
                                 setGalleryPreview('');
                                 setGalleryUploadError('');
                               }}

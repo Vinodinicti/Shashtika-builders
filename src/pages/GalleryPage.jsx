@@ -187,7 +187,52 @@ export default function GalleryPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [lightboxIndex, allGalleryImages.length]);
 
-  const filteredProjects = galleryProjects.filter(p => {
+  // Map Admin-added photos into CLASSIFY PROJECTS cards so all details show immediately
+  const mapCategoryToFilter = (catSlug = '', catLabel = '') => {
+    const combined = `${catSlug} ${catLabel}`.toLowerCase();
+    if (/villa|luxury|house|club/.test(combined)) return 'villas';
+    if (/handover|delivered|patta|completed/.test(combined)) return 'completed';
+    if (/arch|road|infra|construction|park|solar/.test(combined)) return 'infra';
+    return 'plotted';
+  };
+
+  const customAddedPhotos = useMemo(() => {
+    return (Array.isArray(allGalleryImages) ? allGalleryImages : []).filter((img) => img && img.isCustom);
+  }, [allGalleryImages]);
+
+  const combinedProjects = useMemo(() => {
+    const mappedCustom = customAddedPhotos.map((item) => {
+      const cat = mapCategoryToFilter(item.category, item.categoryLabel);
+      const badge = (item.categoryLabel || 'SITE UPDATE').toUpperCase();
+      return {
+        id: `custom-${item.id}`,
+        category: cat,
+        categoryBadge: badge,
+        verticalLabel: badge,
+        title: item.title || 'New Site Development',
+        modalTitle: item.title || 'New Site Development',
+        location: item.location || 'Coimbatore & Pollachi Corridors',
+        locationTag: (item.location || 'SHASHTIKA SITE UPDATE').toUpperCase(),
+        tag: badge,
+        status: item.dateAdded ? `ADDED ${item.dateAdded.toUpperCase()}` : 'NEW UPDATE',
+        modalStatus: badge,
+        statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
+        img: item.src,
+        cadLabel: badge,
+        shortSpecs: `${badge} • ${item.location || 'Site Update'}`,
+        totalPlots: 'SHASHTIKA Development Update',
+        roadWidth: 'DTCP Engineered Infrastructure',
+        plotSizes: 'Verified Layout Specification',
+        approval: '100% DTCP & Clear Parent Title',
+        price: 'Direct Developer Pricing',
+        highlights: item.desc || 'Latest site development photograph uploaded by the SHASHTIKA engineering team.',
+        description: item.desc || 'Latest site development photograph uploaded by the SHASHTIKA engineering team.'
+      };
+    });
+    return [...mappedCustom, ...galleryProjects];
+  }, [customAddedPhotos]);
+
+  const filteredProjects = combinedProjects.filter(p => {
     if (activeFilter === 'all') return true;
     return p.category === activeFilter || (p.categories && p.categories.includes(activeFilter));
   });
@@ -324,7 +369,7 @@ export default function GalleryPage() {
               onClick={() => { setActiveFilter('all'); setActiveCardId(null); }}
               className={`filter-btn ${activeFilter === 'all' ? 'active' : ''}`}
             >
-              ALL PROJECTS ({galleryProjects.length})
+              ALL PROJECTS ({combinedProjects.length})
             </button>
             <button
               onClick={() => { setActiveFilter('plotted'); setActiveCardId(null); }}
@@ -419,6 +464,61 @@ export default function GalleryPage() {
               PROJECT DEVELOPMENTS &amp; PHOTO GALLERY
             </h2>
           </div>
+
+          {/* RECENTLY ADDED ADMIN SITE PHOTOS & DETAILS (WHEN UPLOADED IN ADMIN) */}
+          {customAddedPhotos.length > 0 && (
+            <div className="mb-10">
+              <div className="flex items-center justify-between mb-3 px-1">
+                <span className="font-mono text-xs font-bold tracking-wider text-gold-antique uppercase">
+                  NEWLY ADDED SITE DEVELOPMENTS ({customAddedPhotos.length})
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                {customAddedPhotos.map((item) => (
+                  <div
+                    key={`added-detail-${item.id}`}
+                    onClick={() => openLightboxByImgId(item.id)}
+                    className="bg-white border border-gold-border/70 rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-gold-primary transition-all cursor-pointer flex flex-col"
+                  >
+                    <div className="h-44 sm:h-48 overflow-hidden bg-espresso-950">
+                      <img
+                        src={item.src}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <span className="px-2 py-0.5 rounded bg-[#FAF4EB] border border-gold-border/60 font-mono text-[10px] font-bold text-[#8C6B28] uppercase">
+                            {item.categoryLabel || 'SITE UPDATE'}
+                          </span>
+                          {item.dateAdded && (
+                            <span className="font-mono text-[10px] text-espresso-600">
+                              {item.dateAdded}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-heading font-extrabold text-sm sm:text-base text-[#1A0709] leading-snug mb-1">
+                          {item.title}
+                        </h3>
+                        <p className="font-body text-xs text-[#521D24] leading-relaxed mb-2">
+                          {item.desc}
+                        </p>
+                      </div>
+                      <div className="pt-2 border-t border-gold-border/30 font-mono text-[10.5px] text-gold-antique flex items-center gap-1.5">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        <span>{item.location}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* CONTINUOUS DUAL-TRACK AUTO-SCROLLING MARQUEE REEL */}
           <div className="mb-14">

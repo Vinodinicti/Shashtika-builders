@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { connectDB, isDbConnected } from './db.js';
 import Enquiry from './models/Enquiry.js';
+import Staff from './models/Staff.js';
 
 dotenv.config();
 
@@ -26,6 +27,74 @@ if (!fs.existsSync(dataDir)) {
 }
 
 const dbPath = path.join(dataDir, 'enquiries.json');
+const staffDbPath = path.join(dataDir, 'staff.json');
+
+const DEFAULT_STAFF_ROSTER = [
+  { id: 'STAFF-1', name: 'Ramesh Kumar (Senior Sales Lead)', phone: '9363599754' },
+  { id: 'STAFF-2', name: 'Priya Sharma (Client Advisor)', phone: '9842218451' },
+  { id: 'STAFF-3', name: 'Karthik V (Site Manager)', phone: '9789044321' },
+  { id: 'STAFF-4', name: 'Anitha Raj (Relationship Manager)', phone: '9894031256' },
+  { id: 'STAFF-5', name: 'Suresh Babu (Executive Officer)', phone: '9361088214' }
+];
+
+function normalizeStaffItems(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const seenIds = new Set();
+  const normalized = [];
+  rawList.forEach((item, idx) => {
+    if (!item) return;
+    const name = String(typeof item === 'string' ? item : item.name || '').trim();
+    const digits = String(typeof item === 'string' ? '' : item.phone || '').replace(/\D/g, '').slice(-10);
+    if (!name) return;
+    let id = String((typeof item === 'object' && item.id) || `STAFF-${idx + 1}`).trim();
+    while (seenIds.has(id)) {
+      id = `${id}-${idx + 1}`;
+    }
+    seenIds.add(id);
+    normalized.push({
+      id,
+      name,
+      phone: digits.length === 10 ? digits : '9363599754',
+      order: idx
+    });
+  });
+  return normalized;
+}
+
+function readStaffStore() {
+  if (!fs.existsSync(staffDbPath)) {
+    return { isDefault: true, staff: DEFAULT_STAFF_ROSTER };
+  }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(staffDbPath, 'utf8'));
+    if (Array.isArray(parsed)) {
+      const normalized = normalizeStaffItems(parsed);
+      return normalized.length > 0
+        ? { isDefault: false, staff: normalized }
+        : { isDefault: true, staff: DEFAULT_STAFF_ROSTER };
+    }
+    if (parsed && Array.isArray(parsed.staff) && parsed.staff.length > 0) {
+      const normalized = normalizeStaffItems(parsed.staff);
+      if (normalized.length > 0) {
+        return { isDefault: Boolean(parsed.isDefault), staff: normalized };
+      }
+    }
+  } catch (err) {
+    console.error('Error reading local staff JSON:', err.message);
+  }
+  return { isDefault: true, staff: DEFAULT_STAFF_ROSTER };
+}
+
+function saveStaffStore(staffList, isDefault = false) {
+  try {
+    fs.writeFileSync(
+      staffDbPath,
+      JSON.stringify({ isDefault, updatedAt: new Date().toISOString(), staff: staffList }, null, 2)
+    );
+  } catch (err) {
+    console.error('Error writing local staff JSON:', err.message);
+  }
+}
 
 function readEnquiries() {
   if (!fs.existsSync(dbPath)) {
@@ -71,10 +140,27 @@ async function migrateJsonToMongoIfEmpty() {
   }
 }
 
+async function migrateStaffJsonToMongoIfEmpty() {
+  try {
+    if (!isDbConnected()) return;
+    const count = await Staff.countDocuments();
+    if (count === 0) {
+      const store = readStaffStore();
+      if (!store.isDefault && store.staff.length > 0) {
+        await Staff.insertMany(store.staff.map((s, idx) => ({ ...s, order: idx })));
+        console.log(`✅ Migrated ${store.staff.length} custom staff members into MongoDB.`);
+      }
+    }
+  } catch (err) {
+    console.error('Error migrating staff JSON to MongoDB:', err.message);
+  }
+}
+
 // Connect to MongoDB upon server initialization
 connectDB().then((connected) => {
   if (connected) {
     migrateJsonToMongoIfEmpty();
+    migrateStaffJsonToMongoIfEmpty();
   }
 });
 
@@ -440,6 +526,82 @@ app.delete('/api/enquiries/:id', async (req, res) => {
     return res.json({ success: true, message: `Enquiry ${enquiryId} deleted.` });
   } catch (err) {
     console.error('Error deleting enquiry:', err.message);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// 5. STAFF ROSTER PERSISTENCE (GET & PUT)
+app.get('/api/staff', async (req, res) => {
+  try {
+    if (isDbConnected()) {
+      const docs = await Staff.find().sort({ order: 1, createdAt: 1 }).lean();
+      if (docs.length > 0) {
+        const cleaned = docs.map((d) => ({
+          id: String(d.id),
+          name: String(d.name),
+          phone: String(d.phone)
+        }));
+        saveStaffStore(cleaned, false);
+        return res.json({ success: true, isDefault: false, data: cleaned });
+      }
+    }
+
+    const store = readStaffStore();
+    const cleaned = store.staff.map((s) => ({
+      id: String(s.id),
+      name: String(s.name),
+      phone: String(s.phone)
+    }));
+    return res.json({ success: true, isDefault: store.isDefault, data: cleaned });
+  } catch (err) {
+    console.error('Error fetching staff roster:', err.message);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.put('/api/staff', async (req, res) => {
+  try {
+    const incoming = Array.isArray(req.body) ? req.body : (req.body.staff || req.body.roster);
+    if (!Array.isArray(incoming) || incoming.length === 0) {
+      return res.status(400).json({ success: false, error: 'At least one staff member is required.' });
+    }
+
+    const seenIds = new Set();
+    const normalized = [];
+    for (let idx = 0; idx < incoming.length; idx++) {
+      const item = incoming[idx];
+      const name = String((item && item.name) || '').trim();
+      const phone = String((item && item.phone) || '').replace(/\D/g, '').slice(-10);
+      if (!name) {
+        return res.status(400).json({ success: false, error: `Staff member #${idx + 1} is missing a name.` });
+      }
+      if (phone.length !== 10) {
+        return res.status(400).json({ success: false, error: `Staff member "${name}" needs a valid 10-digit WhatsApp number.` });
+      }
+      let id = String((item && item.id) || `STAFF-${idx + 1}`).trim();
+      while (seenIds.has(id)) {
+        id = `${id}-${idx + 1}`;
+      }
+      seenIds.add(id);
+      normalized.push({ id, name, phone, order: idx });
+    }
+
+    if (isDbConnected()) {
+      await Staff.deleteMany({});
+      await Staff.insertMany(normalized);
+    }
+
+    const responseData = normalized.map(({ id, name, phone }) => ({ id, name, phone }));
+    saveStaffStore(responseData, false);
+
+    return res.json({
+      success: true,
+      isDefault: false,
+      message: 'Staff roster saved permanently.',
+      data: responseData
+    });
+  } catch (err) {
+    console.error('Error saving staff roster:', err.message);
     return res.status(500).json({ success: false, error: err.message });
   }
 });
