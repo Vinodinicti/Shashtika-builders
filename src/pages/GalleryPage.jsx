@@ -228,7 +228,7 @@ export default function GalleryPage() {
         setActiveCardId(proj.id);
         setTimeout(() => {
           cardEl?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }, 180);
+        }, 460);
       }
     } else {
       setSelectedModalProject(proj);
@@ -371,7 +371,7 @@ export default function GalleryPage() {
                   <div className="gallery-card-body">
                     <div>
                       <span className="architectural-tag">
-                        — {proj.locationTag} —
+                        {proj.locationTag}
                       </span>
                       <h4>{proj.title}</h4>
                     </div>

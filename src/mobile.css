@@ -2727,27 +2727,37 @@
   .gallery-card-body .architectural-tag {
     font-size: 0.56rem !important;
     margin-bottom: 2px !important;
+    color: #F5D6D0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
   }
 
   .gallery-card-body h4 {
     font-size: 0.88rem !important;
     line-height: 1.2 !important;
-    margin-bottom: 4px !important;
+    margin-bottom: 5px !important;
     color: #FAF7F2 !important;
   }
 
   .gallery-card-specs-footer {
     display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
     font-size: 0.60rem !important;
-    color: #D8C5A7 !important;
+    color: #E8DCC8 !important;
   }
 
   .gallery-card-specs-footer .specs-action {
-    font-size: 0.60rem !important;
-    color: var(--gold-primary) !important;
+    font-size: 0.56rem !important;
+    color: #FFFFFF !important;
+    background: #852718 !important;
+    padding: 2px 7px !important;
+    border-radius: 4px !important;
     font-weight: 800 !important;
+    white-space: nowrap !important;
   }
 
   /* Modal Details Overlay on Mobile — Compact, Scaled Down & Shortened */
