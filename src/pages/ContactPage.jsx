@@ -199,7 +199,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="contact-page-container bg-[#F8F3EA] min-h-screen text-[#1A0709]">
+    <div className="contact-page-container bg-white min-h-screen text-[#1A0709]">
       {/* =========================================================================
           HERO COMPACT SECTION (100% VIEWPORT SCREEN FIT MATCHING HOME HERO)
           ========================================================================= */}
@@ -215,8 +215,8 @@ export default function ContactPage() {
           <div className="hero-fit-content">
             <h1 className="hero-headline">
               <span className="gold-hero-badge">CONTACT SHASHTIKA</span><br />
-              <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>LET'S BUILD</span><br />
-              <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>YOUR FUTURE</span>
+              <span className="home-hero-title-line" style={{ color: '#FFFDF7' }}>LET'S BUILD</span><br />
+              <span className="home-hero-title-line" style={{ color: '#FFFDF7' }}>YOUR FUTURE</span>
             </h1>
 
             <div className="flex flex-wrap items-center gap-4 mt-6">
@@ -226,7 +226,7 @@ export default function ContactPage() {
                   e.preventDefault();
                   document.getElementById('enquiry-form-section')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded bg-gold-primary text-espresso-950 font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-gold-light hover:bg-gold-light transition-all shadow-[0_6px_20px_rgba(0,0,0,0.4)] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#852718] text-white font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-[#C95A47] hover:bg-[#A83B28] transition-all shadow-[0_6px_20px_rgba(0,0,0,0.45)] cursor-pointer"
               >
                 SEND ENQUIRY
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -235,7 +235,7 @@ export default function ContactPage() {
               </a>
               <a
                 href="#plots"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded border-[1.8px] border-gold-primary text-cream font-mono text-[0.78rem] font-extrabold tracking-[1.5px] bg-gold-primary/20 backdrop-blur-md hover:bg-gold-primary hover:text-espresso-950 transition-all shadow-[0_4px_18px_rgba(0,0,0,0.4)] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded border-[1.8px] border-[#C95A47] text-cream font-mono text-[0.78rem] font-extrabold tracking-[1.5px] bg-[#852718]/30 backdrop-blur-md hover:bg-[#852718] hover:text-white transition-all shadow-[0_4px_18px_rgba(0,0,0,0.45)] cursor-pointer"
               >
                 VIEW PLOTS MAP
               </a>
@@ -247,13 +247,13 @@ export default function ContactPage() {
       {/* =========================================================================
           MAIN CONTACT & SITE VISIT ENQUIRY SECTION (EXACT MATCH TO REFERENCE)
           ========================================================================= */}
-      <section className="py-16 md:py-24" id="contact-main-section">
+      <section className="py-16 md:py-24 bg-white" id="contact-main-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="contact-grid">
             
             {/* LEFT COLUMN: DIRECT CONTACT & ADVISORY */}
             <div className="contact-info-box">
-              <span className="architectural-tag" style={{ color: 'var(--gold-antique)', marginBottom: '10px', display: 'inline-block' }}>
+              <span className="architectural-tag" style={{ color: '#852718', marginBottom: '10px', display: 'inline-block' }}>
                 DIRECT ASSISTANCE
               </span>
               <h3 style={{
@@ -271,17 +271,17 @@ export default function ContactPage() {
 
               <div className="contact-details-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 font-body text-sm text-[#1A0709]">
                 {/* Phone Helpline */}
-                <div className="contact-detail-card p-3 rounded-lg bg-[#FAF6EE] border border-gold-border/40 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-[#1A0709] text-gold-light flex items-center justify-center shrink-0 shadow-sm">
+                <div className="contact-detail-card p-3 rounded-lg bg-white border border-[#852718]/30 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#852718] text-white flex items-center justify-center shrink-0 shadow-sm">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                     </svg>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-gold-antique uppercase font-bold block">
+                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-[#852718] uppercase font-bold block">
                       CALL &amp; WHATSAPP
                     </span>
-                    <a href="tel:+919363599754" className="font-bold text-[#1A0709] hover:text-gold-primary transition-colors text-[0.88rem] sm:text-sm block mt-0.5">
+                    <a href="tel:+919363599754" className="font-bold text-[#1A0709] hover:text-[#852718] transition-colors text-[0.88rem] sm:text-sm block mt-0.5">
                       +91 93635 99754
                     </a>
                   </div>
@@ -292,36 +292,36 @@ export default function ContactPage() {
                   href="https://wa.me/919363599754?text=Hello%20SHASHTIKA,%20I%20am%20interested%20in%20plots/construction"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="contact-detail-card p-3 rounded-lg bg-[#FAF6EE] border border-gold-border/40 flex items-center gap-3 hover:border-gold-primary transition-colors no-underline group"
+                  className="contact-detail-card p-3 rounded-lg bg-white border border-[#852718]/30 flex items-center gap-3 hover:border-[#852718] transition-colors no-underline group"
                 >
-                  <div className="w-9 h-9 rounded-full bg-[#1A0709] text-gold-light border border-gold-border/60 flex items-center justify-center shrink-0 shadow-sm group-hover:bg-[#2D0E12] group-hover:border-gold-primary group-hover:scale-105 transition-all">
+                  <div className="w-9 h-9 rounded-full bg-[#852718] text-white border border-[#852718] flex items-center justify-center shrink-0 shadow-sm group-hover:bg-[#631B10] group-hover:scale-105 transition-all">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" />
                     </svg>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-gold-antique uppercase font-bold block">
+                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-[#852718] uppercase font-bold block">
                       WHATSAPP DIRECT
                     </span>
-                    <span className="font-bold text-[#1A0709] group-hover:text-gold-primary transition-colors text-[0.88rem] sm:text-sm block mt-0.5">
+                    <span className="font-bold text-[#1A0709] group-hover:text-[#852718] transition-colors text-[0.88rem] sm:text-sm block mt-0.5">
                       Chat with Us →
                     </span>
                   </div>
                 </a>
 
                 {/* Email Address */}
-                <div className="contact-detail-card p-3 rounded-lg bg-[#FAF6EE] border border-gold-border/40 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-[#1A0709] text-gold-light flex items-center justify-center shrink-0 shadow-sm">
+                <div className="contact-detail-card p-3 rounded-lg bg-white border border-[#852718]/30 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#852718] text-white flex items-center justify-center shrink-0 shadow-sm">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect width="20" height="16" x="2" y="4" rx="2"/>
                       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
                     </svg>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-gold-antique uppercase font-bold block">
+                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-[#852718] uppercase font-bold block">
                       EMAIL ADVISORY
                     </span>
-                    <a href="mailto:shashtikadevelopers@gmail.com" className="font-bold text-[#1A0709] hover:text-gold-primary transition-colors text-[0.82rem] sm:text-xs block mt-0.5 break-all">
+                    <a href="mailto:shashtikadevelopers@gmail.com" className="font-bold text-[#1A0709] hover:text-[#852718] transition-colors text-[0.82rem] sm:text-xs block mt-0.5 break-all">
                       shashtikadevelopers@gmail.com
                     </a>
                   </div>
@@ -332,9 +332,9 @@ export default function ContactPage() {
                   href="https://www.instagram.com/shashtikadevelopers?obrf=cnducHcweGx5OGxz"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="contact-detail-card p-3 rounded-lg bg-[#FAF6EE] border border-gold-border/40 flex items-center gap-3 hover:border-gold-primary transition-colors no-underline group"
+                  className="contact-detail-card p-3 rounded-lg bg-white border border-[#852718]/30 flex items-center gap-3 hover:border-[#852718] transition-colors no-underline group"
                 >
-                  <div className="w-9 h-9 rounded-full bg-[#1A0709] text-gold-light border border-gold-border/60 flex items-center justify-center shrink-0 shadow-sm group-hover:bg-[#E1306C] group-hover:border-[#E1306C] group-hover:scale-105 transition-all">
+                  <div className="w-9 h-9 rounded-full bg-[#852718] text-white border border-[#852718] flex items-center justify-center shrink-0 shadow-sm group-hover:bg-[#E1306C] group-hover:border-[#E1306C] group-hover:scale-105 transition-all">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
                       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
@@ -342,7 +342,7 @@ export default function ContactPage() {
                     </svg>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-gold-antique uppercase font-bold block">
+                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-[#852718] uppercase font-bold block">
                       INSTAGRAM
                     </span>
                     <span className="font-bold text-[#1A0709] group-hover:text-[#E1306C] transition-colors text-[0.82rem] sm:text-xs block mt-0.5 truncate">
@@ -352,15 +352,15 @@ export default function ContactPage() {
                 </a>
 
                 {/* Office Address */}
-                <div className="contact-detail-card p-3 rounded-lg bg-[#FAF6EE] border border-gold-border/40 flex items-start gap-3 sm:col-span-2">
-                  <div className="w-9 h-9 rounded-full bg-[#1A0709] text-gold-light flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+                <div className="contact-detail-card p-3 rounded-lg bg-white border border-[#852718]/30 flex items-start gap-3 sm:col-span-2">
+                  <div className="w-9 h-9 rounded-full bg-[#852718] text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                       <circle cx="12" cy="10" r="3" />
                     </svg>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-gold-antique uppercase font-bold block">
+                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-[#852718] uppercase font-bold block">
                       OFFICE ADDRESS
                     </span>
                     <span className="font-bold text-[#1A0709] text-[0.82rem] sm:text-xs block mt-0.5 leading-relaxed">
@@ -370,15 +370,15 @@ export default function ContactPage() {
                 </div>
 
                 {/* Advisory Hours */}
-                <div className="contact-detail-card p-3 rounded-lg bg-[#FAF6EE] border border-gold-border/40 flex items-center gap-3 sm:col-span-2">
-                  <div className="w-9 h-9 rounded-full bg-[#1A0709] text-gold-light flex items-center justify-center shrink-0 shadow-sm">
+                <div className="contact-detail-card p-3 rounded-lg bg-white border border-[#852718]/30 flex items-center gap-3 sm:col-span-2">
+                  <div className="w-9 h-9 rounded-full bg-[#852718] text-white flex items-center justify-center shrink-0 shadow-sm">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="12" cy="12" r="10"/>
                       <polyline points="12 6 12 12 16 14"/>
                     </svg>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-gold-antique uppercase font-bold block">
+                    <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-[#852718] uppercase font-bold block">
                       OFFICE HOURS
                     </span>
                     <span className="font-bold text-[#1A0709] text-[0.82rem] sm:text-xs block mt-0.5">
@@ -482,9 +482,9 @@ export default function ContactPage() {
                       className="form-select"
                       required
                     >
-                      <option value="Kambalampatti">Kambalampatti Layout (64 Plots)</option>
-                      <option value="Siruvani">Siruvani Layout (47 Plots)</option>
-                      <option value="Kovilpalayam">Kovilpalayam Layout (32 Plots)</option>
+                      <option value="Kambalampatti">Sakthivel Avenue — Kambalampatti (64 Plots)</option>
+                      <option value="Siruvani">Sakthivel Avenue — Siruvani (47 Plots)</option>
+                      <option value="Kovilpalayam">Magizhum Nagar — Kovilpalayam (32 Plots)</option>
                       <option value="All Locations">All 3 Locations (Kambalampatti, Siruvani, Kovilpalayam)</option>
                     </select>
                   </div>

@@ -1,5 +1,5 @@
 // ==========================================================================
-// SHASHTIKA - KAMBALAPATTI VILLAGE LAYOUT MASTERPLAN DATA
+// SHASHTIKA - KAMBALAMPATTI (SAKTHIVEL AVENUE) LAYOUT MASTERPLAN DATA
 // DTCP Approval No: 02/2025 | S.F.NO-209/1, 222/1A1 & 222/2A1B1
 // Kambalapatti Village, Anaimalai Taluk, Coimbatore District
 // Exactly transcribed from official approved blueprint table (Plots 1 to 64)
@@ -8,10 +8,10 @@
 
 export const PROJECT_METADATA = {
   id: "kambalampatti",
-  name: "Kambalapatti Village, Anaimalai Taluk, Coimbatore District",
-  shortName: "Kambalapatti",
-  englishTitle: "LAYOUT PLAN SHOWING THE PROPOSED LAYOUT OF HOUSE SITES IN S.F.NO-209/1, 222/1A1 & 222/2A1B1 AT KAMBALAPATTI VILLAGE, ANAIMALAI TALUK, COIMBATORE DISTRICT.",
-  tamilTitle: "மனைப்பிரிவு வரைபடம் - கம்பளபட்டி கிராமம், ஆனைமலை வட்டம், கோயம்புத்தூர் மாவட்டம்",
+  name: "SHASHTIKA SAKTHIVEL AVENUE",
+  shortName: "Sakthivel Avenue",
+  englishTitle: "LAYOUT PLAN SHOWING PROPOSED HOUSE SITES AT SAKTHIVEL AVENUE IN S.F.NO-209/1, 222/1A1 & 222/2A1B1 AT KAMBALAPATTI VILLAGE, ANAIMALAI TALUK, COIMBATORE DISTRICT.",
+  tamilTitle: "சக்திவேல் அவென்யூ - மனைப்பிரிவு வரைபடம் - கம்பளபட்டி கிராமம், ஆனைமலை வட்டம், கோயம்புத்தூர் மாவட்டம்",
   location: "Kambalapatti Village, Anaimalai Taluk, Coimbatore District",
   sfNumbers: "S.F.NO-209/1, 222/1A1 & 222/2A1B1",
   approvalNo: "ம.வ / கோ.உ.தி.மு. எண் : 02/2025",
@@ -31,10 +31,10 @@ export const PROJECT_METADATA = {
     powerLineNotice: "மனுதாரர் சொந்த செலவில் மாற்றியமைக்கப்பட வேண்டிய குறைந்த அழுத்த மின்கம்பி பாதை"
   },
   locationHighlights: {
-    title: "Kambalampatti Layout Highlights",
-    subtitle: "Anaimalai Taluk Corridor, Coimbatore District",
+    title: "Sakthivel Avenue Highlights",
+    subtitle: "Kambalampatti • Anaimalai Taluk Corridor, Coimbatore District",
     image: "/Images/Kambalampatti_Realistic_Plots.jpg",
-    imageCaption: "Kambalampatti - 64 DTCP Approved Plots",
+    imageCaption: "Sakthivel Avenue - 64 DTCP Approved Plots",
     tag: "LOCATION & AMENITIES",
     points: [
       "40 FT (12.00m) & 33 FT (10.00m) wide blacktop Panchayat tar roads",
@@ -51,11 +51,31 @@ export const PROJECT_METADATA = {
       { icon: "🧭", title: "100% Vastu Compliant", desc: "North and East facing residential house plots" }
     ],
     nearbyPlaces: [
-      { name: "Anaimalai Masaniamman Temple", time: "10 Mins", dist: "6.5 km" },
-      { name: "Aliyar Dam, Park & Canals", time: "15 Mins", dist: "11 km" },
-      { name: "Pollachi Bus Terminal & Railway Junction", time: "15 Mins", dist: "12 km" },
-      { name: "Topslip & Anamalai Tiger Reserve", time: "25 Mins", dist: "20 km" },
-      { name: "Reputed CBSE Schools & Colleges", time: "5-10 Mins", dist: "4 km" }
+      {
+        name: "Anaimalai Masaniamman Temple",
+        desc: "Sacred Shakti shrine in Anaimalai revered across Tamil Nadu for spiritual heritage, architecture, and daily worship.",
+        image: "/Images/Nearby_Masaniamman_Temple.jpg"
+      },
+      {
+        name: "Aliyar Dam, Park & Canals",
+        desc: "Scenic foothill reservoir framed by the Western Ghats with landscaped gardens, boating, and cool valley breezes.",
+        image: "/Images/Nearby_Aliyar_Dam.jpg"
+      },
+      {
+        name: "Pollachi Bus Terminal & Railway Junction",
+        desc: "Major regional transit hub connecting Pollachi directly with Coimbatore, Palakkad, and Madurai corridors.",
+        image: "/Images/Nearby_Pollachi_Bus_Terminal.jpg"
+      },
+      {
+        name: "Topslip & Anamalai Tiger Reserve",
+        desc: "Lush protected rainforest sanctuary offering eco-tourism trails, misty mountain views, and rich biodiversity.",
+        image: "/Images/Nearby_Topslip_Tiger_Reserve.jpg"
+      },
+      {
+        name: "Reputed CBSE Schools & Colleges",
+        desc: "Top-rated CBSE schools, polytechnics, and engineering institutions located along the Anaimalai–Pollachi stretch.",
+        image: "/Images/Nearby_CBSE_Schools.jpg"
+      }
     ]
   }
 };

@@ -68,7 +68,22 @@ export default function PlotsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPlot, setSelectedPlot] = useState(null);
   const [zoomLevel, setZoomLevel] = useState(1);
-  const [sidebarTab, setSidebarTab] = useState('places');
+  const [activePlaceIndex, setActivePlaceIndex] = useState(0);
+  const [isPlaceCarouselPaused, setIsPlaceCarouselPaused] = useState(false);
+
+  const nearbyPlaces = currentMetadata.locationHighlights?.nearbyPlaces || [];
+
+  useEffect(() => {
+    setActivePlaceIndex(0);
+  }, [activeLocation]);
+
+  useEffect(() => {
+    if (isPlaceCarouselPaused || nearbyPlaces.length <= 1) return;
+    const timer = setInterval(() => {
+      setActivePlaceIndex((prev) => (prev + 1) % nearbyPlaces.length);
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [isPlaceCarouselPaused, nearbyPlaces.length, activeLocation]);
 
   // Sync with Admin Portal changes
   useEffect(() => {
@@ -280,16 +295,16 @@ export default function PlotsPage() {
 
   const renderPlotTable = (title, plots, rangeSubtitle) => {
     return (
-      <div key={rangeSubtitle || title} className="plots-single-table-card border border-gold-border/40 rounded-xl bg-white shadow-xs flex flex-col overflow-hidden">
+      <div key={rangeSubtitle || title} className="plots-single-table-card border border-[#852718]/35 rounded-xl bg-white shadow-xs flex flex-col overflow-hidden">
         {/* Compact Table Section Header */}
-        <div className="bg-espresso-950 text-gold-light py-2 px-2.5 border-b border-gold-border/40 flex items-center justify-between">
+        <div className="bg-white text-[#1A0709] py-2 px-2.5 border-b border-[#852718]/30 flex items-center justify-between">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-gold-primary flex-shrink-0" />
-            <span className="font-mono font-bold text-[11px] sm:text-xs tracking-wider text-gold-light uppercase truncate">
+            <span className="w-2 h-2 rounded-full bg-[#852718] flex-shrink-0" />
+            <span className="font-mono font-bold text-[11px] sm:text-xs tracking-wider text-[#1A0709] uppercase truncate">
               {title}
             </span>
           </div>
-          <span className="text-[9px] font-mono font-bold text-espresso-950 bg-gold-primary px-1.5 py-0.5 rounded flex-shrink-0">
+          <span className="text-[9px] font-mono font-bold text-white bg-[#852718] px-1.5 py-0.5 rounded flex-shrink-0">
             {plots.length} PLOTS
           </span>
         </div>
@@ -304,18 +319,18 @@ export default function PlotsPage() {
               <col style={{ width: '17%' }} />
               <col style={{ width: '28%' }} />
             </colgroup>
-            <thead className="bg-espresso-900 text-gold-light uppercase font-mono text-[9px] sm:text-[10px] tracking-tight">
-              <tr className="h-[28px] border-b border-espresso-800">
-                <th className="py-1 px-1 text-center font-bold border-r border-espresso-800/80">
+            <thead className="bg-white text-[#852718] uppercase font-mono text-[9px] sm:text-[10px] tracking-tight">
+              <tr className="h-[28px] border-b border-[#852718]/30">
+                <th className="py-1 px-1 text-center font-bold border-r border-[#852718]/20">
                   PLOT
                 </th>
-                <th className="py-1 pr-2 text-right font-bold border-r border-espresso-800/80">
+                <th className="py-1 pr-2 text-right font-bold border-r border-[#852718]/20">
                   SQ.FT
                 </th>
-                <th className="py-1 px-1 text-center font-bold border-r border-espresso-800/80">
+                <th className="py-1 px-1 text-center font-bold border-r border-[#852718]/20">
                   CENT
                 </th>
-                <th className="py-1 px-1 text-center font-bold border-r border-espresso-800/80">
+                <th className="py-1 px-1 text-center font-bold border-r border-[#852718]/20">
                   EXT
                 </th>
                 <th className="py-1 px-1 text-center font-bold">
@@ -323,7 +338,7 @@ export default function PlotsPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gold-border/20 text-espresso-900 font-mono text-[10px] sm:text-xs">
+            <tbody className="divide-y divide-[#852718]/20 text-espresso-900 font-mono text-[10px] sm:text-xs">
               {plots.map((plot, idx) => {
                 const badge = getStatusColor(plot.status);
                 const isSelected = selectedPlot?.number === plot.number;
@@ -333,14 +348,14 @@ export default function PlotsPage() {
                     onClick={() => setSelectedPlot(plot)}
                     className={`h-[29px] max-h-[29px] transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-gold-primary/30 font-bold'
+                        ? 'bg-[#852718]/20 font-bold'
                         : idx % 2 === 1
-                        ? 'bg-[#FAF8F4] hover:bg-gold-primary/15'
-                        : 'bg-white hover:bg-gold-primary/15'
+                        ? 'bg-[#FAFAFA] hover:bg-[#852718]/10'
+                        : 'bg-white hover:bg-[#852718]/10'
                     }`}
                   >
                     {/* PLOT NUMBER (Zero padded, perfectly centered with dot) */}
-                    <td className="py-1 px-1 font-bold text-espresso-950 border-r border-gold-border/25 text-center truncate">
+                    <td className="py-1 px-1 font-bold text-espresso-950 border-r border-[#852718]/20 text-center truncate">
                       <span className="inline-flex items-center gap-1.5 justify-center">
                         <span
                           className="w-1.5 h-1.5 rounded-full flex-shrink-0"
@@ -351,17 +366,17 @@ export default function PlotsPage() {
                     </td>
 
                     {/* SQ.FT (Right-aligned, tabular numbers, aligned with header) */}
-                    <td className="py-1 pr-2 font-semibold text-espresso-900 text-right border-r border-gold-border/25 tabular-nums truncate">
+                    <td className="py-1 pr-2 font-semibold text-espresso-900 text-right border-r border-[#852718]/20 tabular-nums truncate">
                       {plot.sqft.toLocaleString()}
                     </td>
 
                     {/* CENT (Centered) */}
-                    <td className="py-1 px-1 font-medium text-espresso-800 text-center border-r border-gold-border/25 tabular-nums truncate">
+                    <td className="py-1 px-1 font-medium text-espresso-800 text-center border-r border-[#852718]/20 tabular-nums truncate">
                       {plot.cent}
                     </td>
 
                     {/* EXT SQ.FT (Centered) */}
-                    <td className="py-1 px-1 font-medium text-espresso-700 text-center border-r border-gold-border/25 tabular-nums truncate">
+                    <td className="py-1 px-1 font-medium text-espresso-700 text-center border-r border-[#852718]/20 tabular-nums truncate">
                       {plot.remSqft}
                     </td>
 
@@ -394,7 +409,7 @@ export default function PlotsPage() {
   };
 
   return (
-    <div className="plots-page-container min-h-screen bg-biscuit-100 text-espresso-900 pb-20">
+    <div className="plots-page-container min-h-screen bg-white text-espresso-900 pb-20">
       
       {/* 1. HERO SECTION (100% VIEWPORT SCREEN FIT MATCHING HOME HERO) */}
       <section className="plots-hero-section hero-100vh-section">
@@ -410,9 +425,9 @@ export default function PlotsPage() {
             <h1 className="hero-headline">
               <span className="gold-hero-badge">FIND YOUR PLOT</span>
               <br />
-              <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>YOUR FUTURE</span>
+              <span className="home-hero-title-line" style={{ color: '#FFFDF7' }}>YOUR FUTURE</span>
               <br />
-              <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>STARTS HERE</span>
+              <span className="home-hero-title-line" style={{ color: '#FFFDF7' }}>STARTS HERE</span>
             </h1>
 
             <div className="flex flex-wrap items-center gap-4 mt-6">
@@ -422,7 +437,7 @@ export default function PlotsPage() {
                   e.preventDefault();
                   document.getElementById('plot-masterplan-card')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded bg-gold-primary text-espresso-950 font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-gold-light hover:bg-gold-light transition-all shadow-[0_6px_20px_rgba(0,0,0,0.4)] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#852718] text-white font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-[#C95A47] hover:bg-[#A83B28] transition-all shadow-[0_6px_20px_rgba(0,0,0,0.45)] cursor-pointer"
               >
                 EXPLORE BLUEPRINT MAP ↓
               </a>
@@ -432,7 +447,7 @@ export default function PlotsPage() {
                   e.preventDefault();
                   document.getElementById('plots-directory-card')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded border-[1.8px] border-gold-primary text-cream font-mono text-[0.78rem] font-extrabold tracking-[1.5px] bg-gold-primary/20 backdrop-blur-md hover:bg-gold-primary hover:text-espresso-950 transition-all shadow-[0_4px_18px_rgba(0,0,0,0.4)] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded border-[1.8px] border-[#C95A47] text-cream font-mono text-[0.78rem] font-extrabold tracking-[1.5px] bg-[#852718]/30 backdrop-blur-md hover:bg-[#852718] hover:text-white transition-all shadow-[0_4px_18px_rgba(0,0,0,0.45)] cursor-pointer"
               >
                 VIEW PLOTS DIRECTORY
               </a>
@@ -448,11 +463,11 @@ export default function PlotsPage() {
         <div className="flex flex-col items-center justify-center mb-4 gap-2.5">
           
           {/* Sleek Location Segmented Switcher */}
-          <div className="plots-location-switcher inline-flex items-center p-1 bg-white border border-gold-border/60 rounded-xl shadow-2xs max-w-full overflow-x-auto">
+          <div className="plots-location-switcher inline-flex items-center p-1 bg-white border border-[#852718]/40 rounded-xl shadow-2xs max-w-full overflow-x-auto">
             {[
-              { id: 'kambalampatti', name: 'KAMBALAMPATTI', count: '64 PLOTS' },
-              { id: 'kovilpalayam', name: 'KOVILPALAYAM', count: '32 PLOTS' },
-              { id: 'siruvani', name: 'SIRUVANI', count: '47 PLOTS' }
+              { id: 'kambalampatti', name: 'SAKTHIVEL AVENUE (KAMBALAMPATTI)', count: '64 PLOTS' },
+              { id: 'kovilpalayam', name: 'MAGIZHUM NAGAR (KOVILPALAYAM)', count: '32 PLOTS' },
+              { id: 'siruvani', name: 'SAKTHIVEL AVENUE (SIRUVANI)', count: '47 PLOTS' }
             ].map((loc) => {
               const isActive = activeLocation === loc.id;
               return (
@@ -464,19 +479,20 @@ export default function PlotsPage() {
                     setSelectedPlot(null);
                     setTableFilter('ALL');
                     setSelectedFilter('ALL');
+                    setActivePlaceIndex(0);
                   }}
                   className={`py-1.5 px-3 sm:px-4 rounded-lg text-xs font-mono font-bold transition-all duration-200 flex items-center gap-2 cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#1A0709] text-gold-light shadow-xs'
-                      : 'text-espresso-800 hover:text-espresso-950 hover:bg-gold-primary/10'
+                      ? 'bg-white text-[#852718] border-[1.5px] border-[#852718] shadow-xs'
+                      : 'text-espresso-800 hover:text-espresso-950 hover:bg-[#852718]/10 border-[1.5px] border-transparent'
                   }`}
                 >
                   <span className="font-sans font-bold tracking-wide">{loc.name}</span>
                   <span
                     className={`px-1.5 py-0.2 rounded text-[9.5px] font-mono font-black ${
                       isActive
-                        ? 'bg-gold-primary text-espresso-950'
-                        : 'bg-[#FAF7F2] text-espresso-700 border border-gold-border/40'
+                        ? 'bg-[#852718] text-white'
+                        : 'bg-white text-espresso-700 border border-[#852718]/30'
                     }`}
                   >
                     {loc.count}
@@ -486,7 +502,7 @@ export default function PlotsPage() {
             })}
           </div>
 
-          {/* Compact Availability Status Filter Chips */}
+          {/* Compact Availability Status Filter Chips (PRE-BOOKED stays in Sandal #C99E5B) */}
           <div className="plots-filter-chips flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
             {[
               { id: 'ALL', label: `ALL (${stats.total})`, dot: null, activeClass: 'bg-[#1A0709] text-white border-[#1A0709]' },
@@ -503,7 +519,7 @@ export default function PlotsPage() {
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold border transition-all cursor-pointer ${
                     isActive
                       ? `${f.activeClass} shadow-2xs`
-                      : 'bg-white text-espresso-800 border-gold-border/50 hover:bg-gold-primary/15 hover:border-gold-primary'
+                      : 'bg-white text-espresso-800 border-[#852718]/40 hover:bg-[#852718]/10 hover:border-[#852718]'
                   }`}
                 >
                   {f.dot && (
@@ -525,13 +541,13 @@ export default function PlotsPage() {
           
           {/* LEFT COLUMN: MASTER PLAN BLUEPRINT & COMPACT LEGEND (xl:col-span-9 - Plot has maximum prominence) */}
           <div className="xl:col-span-9 space-y-4">
-            <div className="masterplan-card bg-cream border border-gold-border rounded-xl p-4 sm:p-6 shadow-soft relative">
+            <div className="masterplan-card bg-white border border-[#852718]/45 rounded-xl p-4 sm:p-6 shadow-soft relative">
           
           {/* Masterplan Toolbar */}
-          <div className="masterplan-toolbar flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-gold-border/40">
+          <div className="masterplan-toolbar flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#852718]/30">
             <div>
               <span className="architectural-tag">
-                PROJECT: {currentMetadata.name}
+                PROJECT: {activeLocation === 'kambalampatti' ? 'KAMBALAMPATTI' : activeLocation === 'kovilpalayam' ? 'KOVILPALAYAM' : 'SIRUVANI'} — {(currentMetadata.shortName || currentMetadata.name).toUpperCase()}
               </span>
               <p className="font-body text-xs sm:text-sm text-espresso-700 mt-1">
                 {currentMetadata.approvalNo} • {currentMetadata.sfNumbers} • {currentMetadata.location}
@@ -542,11 +558,11 @@ export default function PlotsPage() {
             <div className="flex items-center gap-3 flex-wrap">
 
               {/* Zoom Buttons */}
-              <div className="flex items-center gap-1 bg-biscuit-100 rounded border border-gold-border px-2 py-1">
+              <div className="flex items-center gap-1 bg-white rounded border border-[#852718]/40 px-2 py-1">
                 <button
                   type="button"
                   onClick={() => setZoomLevel((z) => Math.max(0.7, z - 0.15))}
-                  className="px-2 font-mono font-bold text-sm text-espresso-900 hover:text-gold-antique cursor-pointer"
+                  className="px-2 font-mono font-bold text-sm text-espresso-900 hover:text-[#852718] cursor-pointer"
                   title="Zoom Out"
                 >
                   -
@@ -557,7 +573,7 @@ export default function PlotsPage() {
                 <button
                   type="button"
                   onClick={() => setZoomLevel((z) => Math.min(1.8, z + 0.15))}
-                  className="px-2 font-mono font-bold text-sm text-espresso-900 hover:text-gold-antique cursor-pointer"
+                  className="px-2 font-mono font-bold text-sm text-espresso-900 hover:text-[#852718] cursor-pointer"
                   title="Zoom In"
                 >
                   +
@@ -565,14 +581,14 @@ export default function PlotsPage() {
                 <button
                   type="button"
                   onClick={() => setZoomLevel(1)}
-                  className="text-[10px] font-mono text-gold-antique hover:underline ml-1 cursor-pointer"
+                  className="text-[10px] font-mono text-[#852718] font-bold hover:underline ml-1 cursor-pointer"
                 >
                   RESET
                 </button>
               </div>
 
               {/* Compass Direction */}
-              <div className="hidden sm:flex items-center gap-2 font-mono text-xs text-gold-antique font-bold pl-2 border-l border-gold-border">
+              <div className="hidden sm:flex items-center gap-2 font-mono text-xs text-[#852718] font-bold pl-2 border-l border-[#852718]/35">
                 <span>SCALE 1:500</span>
                 <span className="flex items-center gap-1 text-espresso-900">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -586,7 +602,7 @@ export default function PlotsPage() {
           </div>
 
           {/* Masterplan Visual Canvas */}
-          <div className="masterplan-svg-container relative bg-[#F9F7F1] border border-gold-border/60 rounded-lg p-2 sm:p-4 overflow-auto flex justify-center items-center md:min-h-[520px] w-full">
+          <div className="masterplan-svg-container relative bg-white border border-[#852718]/40 rounded-lg p-2 sm:p-4 overflow-auto flex justify-center items-center md:min-h-[520px] w-full">
             {/* Exact Vector Blueprint Replication with Tamil Text, Numbers & Interactions */}
             <div
               className="masterplan-viewport-wrapper w-full flex justify-center transition-transform duration-200"
@@ -1137,8 +1153,8 @@ export default function PlotsPage() {
           </div>
           
           {/* Mobile Interactive Hint */}
-          <div className="flex sm:hidden items-center justify-between text-[11px] font-mono text-espresso-700 px-1 py-2 mt-2 border-t border-gold-border/30">
-            <span className="flex items-center gap-1.5 text-gold-antique font-bold">
+          <div className="flex sm:hidden items-center justify-between text-[11px] font-mono text-espresso-700 px-1 py-2 mt-2 border-t border-[#852718]/25">
+            <span className="flex items-center gap-1.5 text-[#852718] font-bold">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               Tap any plot to view specs &amp; book
             </span>
@@ -1149,9 +1165,9 @@ export default function PlotsPage() {
         </div>
 
         {/* 4. PLOT STATUS COLOR CODE LEGEND NOTE (COMPACT 1-LINE EACH) */}
-        <div className="plot-legend-banner mt-5 bg-[#FAF7F2] border border-gold-border/60 rounded-xl p-3 sm:p-4 shadow-xs">
-          <div className="legend-title flex items-center gap-2 font-mono text-[11px] font-bold text-gold-antique uppercase tracking-wider mb-2.5">
-            <span className="w-3.5 h-0.5 bg-gold-primary" />
+        <div className="plot-legend-banner mt-5 bg-white border border-[#852718]/40 rounded-xl p-3 sm:p-4 shadow-xs">
+          <div className="legend-title flex items-center gap-2 font-mono text-[11px] font-bold text-[#852718] uppercase tracking-wider mb-2.5">
+            <span className="w-3.5 h-0.5 bg-[#852718]" />
             PLOT AVAILABILITY COLOR CODE NOTE
           </div>
           
@@ -1190,27 +1206,14 @@ export default function PlotsPage() {
           {/* RIGHT COLUMN: LOCATION, AMENITIES & AVAILABILITY CARD (COMPACT AUXILIARY SIDEBAR - xl:col-span-3) */}
           <div className="plots-location-sidebar xl:col-span-3">
             {currentMetadata.locationHighlights && (
-              <div className="bg-[#FFFDF8] border border-gold-border/70 rounded-xl overflow-hidden shadow-xs flex flex-col">
-                
-                {/* Compact Location Image */}
-                <div className="relative h-28 sm:h-32 w-full overflow-hidden bg-espresso-950">
-                  <img
-                    src={currentMetadata.locationHighlights.image}
-                    alt={currentMetadata.locationHighlights.title}
-                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                  <span className="absolute bottom-2 left-2.5 px-2 py-0.5 rounded text-[10px] font-sans font-medium bg-black/80 text-amber-200 border border-amber-300/40">
-                    {currentMetadata.locationHighlights.imageCaption}
-                  </span>
-                </div>
+              <div className="bg-white border border-[#852718]/45 rounded-xl overflow-hidden shadow-xs flex flex-col">
 
                 {/* Card Details */}
                 <div className="p-3.5 sm:p-4 flex-1 flex flex-col">
                   {/* Header Titles */}
-                  <div className="mb-2.5 pb-2 border-b border-gold-border/30">
-                    <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block font-mono">
-                      LOCATION &amp; AMENITIES
+                  <div className="mb-2.5 pb-2 border-b border-[#852718]/25">
+                    <span className="text-[10px] font-bold text-[#852718] uppercase tracking-wider block font-mono">
+                      LOCATION HIGHLIGHTS
                     </span>
                     <h3 className="font-bold text-sm sm:text-base text-espresso-950 mt-0.5 leading-snug">
                       {currentMetadata.locationHighlights.title}
@@ -1220,85 +1223,94 @@ export default function PlotsPage() {
                     </p>
                   </div>
 
-                  {/* TAB SWITCHER: NEAREST PLACES vs AMENITIES */}
-                  <div className="flex rounded-lg bg-gray-100 p-0.5 border border-gold-border/30 mb-3">
-                    <button
-                      type="button"
-                      onClick={() => setSidebarTab('places')}
-                      className={`flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer text-center ${
-                        sidebarTab === 'places'
-                          ? 'bg-white text-espresso-950 shadow-2xs font-bold'
-                          : 'text-gray-600 hover:text-gray-900'
-                      }`}
-                    >
-                      Nearest Places
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSidebarTab('amenities')}
-                      className={`flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition-all cursor-pointer text-center ${
-                        sidebarTab === 'amenities'
-                          ? 'bg-white text-espresso-950 shadow-2xs font-bold'
-                          : 'text-gray-600 hover:text-gray-900'
-                      }`}
-                    >
-                      Amenities
-                    </button>
-                  </div>
-
-                  {/* TAB CONTENT (FULL DETAILS - NO ICONS, NO TRUNCATION / NO ELLIPSIS) */}
-                  {sidebarTab === 'places' ? (
-                    <div className="space-y-1.5">
-                      <div className="text-[10px] font-mono font-bold text-amber-800 uppercase tracking-wider mb-1">
-                        KEY LANDMARKS &amp; TRAVEL TIMES
-                      </div>
-                      <ul className="space-y-1.5 text-xs text-espresso-900">
-                        {(currentMetadata.locationHighlights.nearbyPlaces || []).map((place, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start justify-between gap-2 p-2 rounded-lg bg-white border border-gray-100 hover:border-gold-border/40 transition-colors"
+                  {/* NEAREST FAMOUS PLACES BUTTON + ONE-BY-ONE IMAGE & 1-LINE SUBTITLE */}
+                  {nearbyPlaces.length > 0 && (() => {
+                    const currentPlace = nearbyPlaces[activePlaceIndex % nearbyPlaces.length] || nearbyPlaces[0];
+                    return (
+                      <div
+                        className="nearest-places-showcase"
+                        onMouseEnter={() => setIsPlaceCarouselPaused(true)}
+                        onMouseLeave={() => setIsPlaceCarouselPaused(false)}
+                      >
+                        <div className="flex items-center justify-between gap-1.5 mb-2.5 w-full min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => setActivePlaceIndex((prev) => (prev + 1) % nearbyPlaces.length)}
+                            className="flex-1 min-w-0 py-2 px-2.5 rounded-lg bg-[#852718] hover:bg-[#631B10] text-white text-[10.5px] font-mono font-bold uppercase tracking-wide transition-all cursor-pointer shadow-xs flex items-center justify-between gap-1.5"
+                            title="Click to view next nearest famous place"
                           >
-                            <div className="flex items-start gap-2 min-w-0 flex-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-gold-primary mt-1.5 shrink-0" />
-                              <span className="text-xs font-semibold text-gray-900 leading-snug break-words">
-                                {place.name}
-                              </span>
-                            </div>
-                            <span className="shrink-0 text-[11px] font-mono font-semibold text-amber-800 whitespace-nowrap pt-0.5">
-                              {place.time}
+                            <span className="truncate">Nearest Famous Places</span>
+                            <span className="px-1.5 py-0.5 rounded bg-white/20 text-[9.5px] font-extrabold flex-shrink-0">
+                              {(activePlaceIndex % nearbyPlaces.length) + 1}/{nearbyPlaces.length}
                             </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : (
-                    <div className="space-y-1.5">
-                      <div className="text-[10px] font-mono font-bold text-amber-800 uppercase tracking-wider mb-1">
-                        PROJECT INFRASTRUCTURE &amp; AMENITIES
-                      </div>
-                      <ul className="space-y-1.5 text-xs text-espresso-900">
-                        {(currentMetadata.locationHighlights.amenitiesList || []).map((amenity, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2 p-2 rounded-lg bg-white border border-gray-100 hover:border-gold-border/40 transition-colors"
-                          >
-                            <span className="w-1.5 h-1.5 rounded-full bg-gold-primary mt-1.5 shrink-0" />
-                            <div className="min-w-0 flex-1">
-                              <div className="text-xs font-semibold text-gray-900 leading-snug break-words">
-                                {amenity.title}
-                              </div>
-                              <div className="text-[11px] text-gray-600 leading-normal mt-0.5 break-words">
-                                {amenity.desc}
-                              </div>
+                          </button>
+
+                          <div className="flex items-center gap-1 flex-shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setActivePlaceIndex((prev) => (prev - 1 + nearbyPlaces.length) % nearbyPlaces.length)}
+                              aria-label="Previous Famous Place"
+                              className="w-7 h-7 rounded-lg bg-white border border-[#852718]/35 text-[#852718] hover:bg-[#852718] hover:text-white flex items-center justify-center text-sm font-bold transition-colors cursor-pointer"
+                            >
+                              ‹
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setActivePlaceIndex((prev) => (prev + 1) % nearbyPlaces.length)}
+                              aria-label="Next Famous Place"
+                              className="w-7 h-7 rounded-lg bg-white border border-[#852718]/35 text-[#852718] hover:bg-[#852718] hover:text-white flex items-center justify-center text-sm font-bold transition-colors cursor-pointer"
+                            >
+                              ›
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Single Place Image + Full Title & 2-Line Description */}
+                        <div className="rounded-xl overflow-hidden border border-[#852718]/30 bg-white shadow-2xs">
+                          <div className="nearest-place-carousel-img relative h-44 sm:h-48 w-full overflow-hidden bg-gray-100">
+                            <img
+                              key={currentPlace.image}
+                              src={currentPlace.image}
+                              alt={currentPlace.name}
+                              className={`w-full h-full object-cover ${currentPlace.imagePosition || 'object-center'} transition-opacity duration-300`}
+                            />
+                          </div>
+
+                          <div className="px-3 py-2.5 bg-white border-t border-[#852718]/20">
+                            <div className="text-xs font-extrabold text-[#1A0709] leading-snug">
+                              {currentPlace.name}
                             </div>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                            {currentPlace.desc && (
+                              <div className="text-[11px] text-espresso-700 leading-snug mt-1">
+                                {currentPlace.desc}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Stepper Dots */}
+                        <div className="flex items-center justify-center gap-1.5 mt-2">
+                          {nearbyPlaces.map((place, idx) => {
+                            const active = idx === (activePlaceIndex % nearbyPlaces.length);
+                            return (
+                              <button
+                                key={place.name}
+                                type="button"
+                                onClick={() => setActivePlaceIndex(idx)}
+                                aria-label={`Show ${place.name}`}
+                                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                                  active ? 'w-5 bg-[#852718]' : 'w-1.5 bg-[#852718]/25 hover:bg-[#852718]/50'
+                                }`}
+                              />
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Compact Action Buttons */}
-                  <div className="mt-3.5 pt-3 border-t border-gold-border/30 space-y-2">
+                  <div className="mt-3.5 pt-3 border-t border-[#852718]/25 space-y-2">
                     {currentMetadata.googleMapsUrl && (
                       <a
                         href={currentMetadata.googleMapsUrl}
@@ -1306,7 +1318,7 @@ export default function PlotsPage() {
                         rel="noopener noreferrer"
                         className="w-full py-2 px-3 rounded-lg bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 text-xs font-semibold text-center transition-all cursor-pointer shadow-2xs flex items-center justify-center gap-1.5"
                       >
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-700">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-[#852718]">
                           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                           <circle cx="12" cy="10" r="3"></circle>
                         </svg>
@@ -1340,23 +1352,23 @@ export default function PlotsPage() {
         {/* END DUAL MASTER PLAN & LOCATION SHOWCASE GRID */}
 
         {/* 5. COMPLETE PLOTS DIRECTORY SPECIFICATION TABLE */}
-        <div id="plots-directory-card" className="layout-summary-table-card mt-10 bg-cream border border-gold-border rounded-xl p-5 sm:p-7 shadow-soft">
+        <div id="plots-directory-card" className="layout-summary-table-card mt-10 bg-white border border-[#852718]/45 rounded-xl p-5 sm:p-7 shadow-soft">
           
-          <div className="plots-table-header-bar flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-gold-border/50">
+          <div className="plots-table-header-bar flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#852718]/30">
             <div>
               <span className="architectural-tag">OFFICIAL MASTER PLAN EXTENT DIRECTORY</span>
               <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-espresso-900 mt-1">
                 HOUSE SITES EXTENT DETAILS (PLOTS 01 TO {activePlots.length})
               </h3>
-              <p className="font-mono text-xs text-gold-dark mt-0.5">
+              <p className="font-mono text-xs text-[#852718] font-semibold mt-0.5">
                 DTCP Approval: {currentMetadata.approvalNo} • {currentMetadata.sfNumbers}
               </p>
             </div>
 
-            {/* Filter Chips with exact color coordination */}
+            {/* Filter Chips with exact color coordination (PRE-BOOKED stays in Sandal #C99E5B) */}
             <div className="flex flex-wrap gap-2">
               {[
-                { id: 'ALL', label: 'ALL', count: stats.total, activeClass: 'bg-espresso-900 text-gold-light border-gold-primary' },
+                { id: 'ALL', label: 'ALL', count: stats.total, activeClass: 'bg-espresso-900 text-[#F5D6D0] border-[#852718]' },
                 { id: 'AVAILABLE', label: 'AVAILABLE', count: stats.available, activeClass: 'bg-[#1D4D27] text-white border-[#163D1F]' },
                 { id: 'PRE-BOOKED', label: 'PRE-BOOKED', count: stats.prebooked, activeClass: 'bg-[#C99E5B] text-[#1A0709] border-[#B38743]' },
                 { id: 'SOLD', label: 'SOLD', count: stats.sold, activeClass: 'bg-[#A63826] text-white border-[#852718]' }
@@ -1368,7 +1380,7 @@ export default function PlotsPage() {
                   className={`px-3 py-1.5 rounded text-xs font-mono font-bold border transition-colors cursor-pointer ${
                     tableFilter === btn.id
                       ? btn.activeClass
-                      : 'bg-biscuit-100 text-espresso-800 border-gold-border hover:bg-gold-primary/20'
+                      : 'bg-white text-espresso-800 border-[#852718]/40 hover:bg-[#852718]/15'
                   }`}
                 >
                   {btn.label} ({btn.count})
@@ -1385,7 +1397,7 @@ export default function PlotsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search plot number (e.g. 19), facing, sqft..."
-                className="w-full bg-biscuit-100 border border-gold-border rounded px-3 py-2 pl-9 pr-8 text-xs sm:text-sm text-espresso-900 placeholder:text-espresso-600 focus:outline-none focus:border-gold-primary"
+                className="w-full bg-white border border-[#852718]/40 rounded px-3 py-2 pl-9 pr-8 text-xs sm:text-sm text-espresso-900 placeholder:text-espresso-600 focus:outline-none focus:border-[#852718]"
               />
               <svg
                 width="16"
@@ -1404,7 +1416,7 @@ export default function PlotsPage() {
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-2 top-2 text-espresso-600 hover:text-espresso-950 font-bold text-sm w-5 h-5 flex items-center justify-center rounded-full hover:bg-gold-primary/20 transition-colors cursor-pointer"
+                  className="absolute right-2 top-2 text-espresso-600 hover:text-espresso-950 font-bold text-sm w-5 h-5 flex items-center justify-center rounded-full hover:bg-[#852718]/15 transition-colors cursor-pointer"
                 >
                   &times;
                 </button>
@@ -1416,7 +1428,7 @@ export default function PlotsPage() {
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="text-xs font-mono font-bold text-amber-800 hover:text-amber-950 underline cursor-pointer"
+                  className="text-xs font-mono font-bold text-[#852718] hover:text-[#661C11] underline cursor-pointer"
                 >
                   Clear search
                 </button>
@@ -1430,7 +1442,7 @@ export default function PlotsPage() {
           {/* Directory Plots Grid or Focused Search Result Card */}
           {searchQuery.trim() ? (
             filteredPlots.length === 0 ? (
-              <div className="p-8 bg-white border border-gold-border/40 rounded-xl text-center shadow-xs my-2">
+              <div className="p-8 bg-white border border-[#852718]/35 rounded-xl text-center shadow-xs my-2">
                 <h4 className="font-heading font-bold text-sm sm:text-base text-espresso-950">
                   No plots found matching &ldquo;{searchQuery.trim()}&rdquo;
                 </h4>
@@ -1440,13 +1452,13 @@ export default function PlotsPage() {
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="mt-3.5 px-4 py-1.5 rounded bg-gold-primary hover:bg-gold-light text-espresso-950 font-mono text-xs font-bold transition-all shadow-xs cursor-pointer"
+                  className="mt-3.5 px-4 py-1.5 rounded bg-[#852718] hover:bg-[#661C11] text-white font-mono text-xs font-bold transition-all shadow-xs cursor-pointer"
                 >
                   CLEAR SEARCH
                 </button>
               </div>
             ) : filteredPlots.length <= 16 ? (
-              <div className="max-w-xl mx-auto w-full p-2 bg-[#FAF7F2] rounded-xl border border-gold-border/50 shadow-xs my-1">
+              <div className="max-w-xl mx-auto w-full p-2 bg-white rounded-xl border border-[#852718]/35 shadow-xs my-1">
                 {renderPlotTable(
                   filteredPlots.length === 1
                     ? `PLOT ${String(filteredPlots[0].number).padStart(2, '0')} DETAILS`
@@ -1456,20 +1468,20 @@ export default function PlotsPage() {
                 )}
               </div>
             ) : (
-              <div className="plots-tables-grid grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 border border-gold-border/40 rounded-lg p-1.5 sm:p-2 bg-[#FAF7F2]">
+              <div className="plots-tables-grid grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 border border-[#852718]/30 rounded-lg p-1.5 sm:p-2 bg-white">
                 {tableChunks
                   .filter((chunk) => chunk.plots.length > 0)
                   .map((chunk) => renderPlotTable(chunk.label, chunk.plots, chunk.id))}
               </div>
             )
           ) : (
-            <div className="plots-tables-grid grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 border border-gold-border/40 rounded-lg p-1.5 sm:p-2 bg-[#FAF7F2]">
+            <div className="plots-tables-grid grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 border border-[#852718]/30 rounded-lg p-1.5 sm:p-2 bg-white">
               {tableChunks.map((chunk) => renderPlotTable(chunk.label, chunk.plots, chunk.id))}
             </div>
           )}
 
           {/* Masterplan Summary Footnote */}
-          <div className="mt-4 p-3 bg-biscuit-100 rounded border border-gold-border/40 flex flex-wrap items-center justify-between text-xs text-espresso-700 font-mono">
+          <div className="mt-4 p-3 bg-white rounded border border-[#852718]/35 flex flex-wrap items-center justify-between text-xs text-espresso-700 font-mono">
             <span>TOTAL PLOTS: <strong>{currentMetadata.totalPlots}</strong></span>
             <span>TOTAL AREA: <strong>{currentMetadata.totalArea}</strong></span>
             <span>DTCP NO: <strong>{currentMetadata.approvalNo}</strong></span>
@@ -1487,7 +1499,7 @@ export default function PlotsPage() {
           style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
         >
           <div
-            className="plot-inspector-modal w-full max-w-lg bg-white rounded-2xl p-5 sm:p-6 shadow-2xl relative animate-modalFadeIn max-h-[92vh] overflow-y-auto text-slate-800 border border-slate-200"
+            className="plot-inspector-modal w-full max-w-lg bg-white rounded-2xl p-5 sm:p-6 shadow-2xl relative animate-modalFadeIn max-h-[92vh] overflow-y-auto text-slate-800 border border-[#852718]/45"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Bar with Plot Badge, Status & Close Button */}
@@ -1523,9 +1535,16 @@ export default function PlotsPage() {
                 Plot {selectedPlot.number} — {selectedPlot.facing}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 mt-1 flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-slate-800">{currentMetadata.name}</span>
+                <span className="font-bold text-slate-900">
+                  {activeLocation === 'kambalampatti'
+                    ? 'Kambalampatti'
+                    : activeLocation === 'kovilpalayam'
+                    ? 'Kovilpalayam'
+                    : 'Siruvani'}{' '}
+                  — {currentMetadata.shortName || currentMetadata.name}
+                </span>
                 <span className="text-slate-400">•</span>
-                <span className="text-amber-800 font-semibold">{currentMetadata.approvalNo}</span>
+                <span className="text-[#852718] font-semibold">{currentMetadata.approvalNo}</span>
               </p>
             </div>
 

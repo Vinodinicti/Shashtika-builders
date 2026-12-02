@@ -25,7 +25,7 @@ export default function HeroSection({ isLoaded = true, homeNavCount = 0 }) {
     setCounts(HERO_STATS.map(() => 0));
 
     const startTime = performance.now();
-    // Wave stagger: 20 yrs (1300ms), 24 layouts (1500ms), 1750+ plots (1200ms), 150+ houses (1700ms), 1500+ customers (1900ms)
+    // Wave stagger: 26+ yrs (1300ms), 24 layouts (1500ms), 1750+ plots (1200ms), 150+ houses (1700ms), 1500+ customers (1900ms)
     const durations = [1300, 1500, 1200, 1700, 1900];
 
     const update = (now) => {
@@ -133,15 +133,15 @@ export default function HeroSection({ isLoaded = true, homeNavCount = 0 }) {
           <h1 className="hero-headline">
             <span className="gold-hero-badge">TAMILNADU NO 1</span>
             <br />
-            <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>BIGGEST FARM</span>
+            <span className="home-hero-title-line" style={{ color: '#FFFDF7' }}>BIGGEST FARM</span>
             <br />
-            <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>PLOTS</span>
+            <span className="home-hero-title-line" style={{ color: '#FFFDF7' }}>PLOTS</span>
           </h1>
 
           <div className="flex flex-wrap items-center gap-4 mt-6">
             <a
               href="#plots"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded bg-gold-primary text-espresso-950 font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-gold-light hover:bg-gold-light transition-all shadow-[0_6px_20px_rgba(0,0,0,0.4)] cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#852718] text-white font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-[#C95A47] hover:bg-[#A83B28] transition-all shadow-[0_6px_20px_rgba(0,0,0,0.45)] cursor-pointer"
             >
               EXPLORE PLOTS MAP
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -151,7 +151,7 @@ export default function HeroSection({ isLoaded = true, homeNavCount = 0 }) {
 
             <a
               href="#gallery"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded border-[1.8px] border-gold-primary text-cream font-mono text-[0.78rem] font-extrabold tracking-[1.5px] bg-gold-primary/20 backdrop-blur-md hover:bg-gold-primary hover:text-espresso-950 transition-all shadow-[0_4px_18px_rgba(0,0,0,0.4)] cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded border-[1.8px] border-[#C95A47] text-cream font-mono text-[0.78rem] font-extrabold tracking-[1.5px] bg-[#852718]/30 backdrop-blur-md hover:bg-[#852718] hover:text-white transition-all shadow-[0_4px_18px_rgba(0,0,0,0.45)] cursor-pointer"
             >
               VIEW DEVELOPMENTS
             </a>

@@ -1566,15 +1566,15 @@ _Please contact this client immediately and arrange site inspection / discussion
                   width: 'auto',
                   display: 'block',
                   borderRadius: '6px',
-                  border: '1.2px solid rgba(198, 161, 91, 0.6)',
-                  boxShadow: '0 4px 12px rgba(10, 19, 37, 0.35)'
+                  border: '1.2px solid rgba(133, 39, 24, 0.5)',
+                  boxShadow: '0 4px 12px rgba(10, 19, 37, 0.25)'
                 }}
               />
               <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
                 <span className="logo-title gold-glow-letters" style={{ fontSize: '1.45rem', lineHeight: 1 }}>
                   SHASHTIKA
                 </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.52rem', letterSpacing: '1.5px', color: '#A9823A', textTransform: 'uppercase', marginTop: '3px', fontWeight: 700 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.52rem', letterSpacing: '1.5px', color: '#852718', textTransform: 'uppercase', marginTop: '3px', fontWeight: 700 }}>
                   PLOT DEVELOPERS &amp; BUILDERS
                 </span>
               </div>
@@ -1588,7 +1588,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                 marginBottom: '8px',
                 fontSize: '0.66rem',
                 letterSpacing: '2px',
-                color: '#C6A15B'
+                color: '#852718'
               }}
             >
               RESTRICTED ACCESS PORTAL
@@ -1713,9 +1713,9 @@ _Please contact this client immediately and arrange site inspection / discussion
                 width: '100%',
                 padding: '14px 18px',
                 marginTop: '6px',
-                background: 'linear-gradient(135deg, #1A0709 0%, #2D0E12 50%, #1A0709 100%)',
-                color: '#E5D2A6',
-                border: '1.5px solid #C6A15B',
+                background: 'linear-gradient(135deg, #852718 0%, #631B10 100%)',
+                color: '#FFFFFF',
+                border: '1.5px solid #C95A47',
                 borderRadius: '6px',
                 fontFamily: 'var(--font-heading)',
                 fontSize: '0.85rem',
@@ -1727,16 +1727,16 @@ _Please contact this client immediately and arrange site inspection / discussion
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                boxShadow: '0 6px 20px rgba(10, 19, 37, 0.45), 0 0 15px rgba(198, 161, 91, 0.25)',
+                boxShadow: '0 6px 20px rgba(133, 39, 24, 0.3)',
                 transition: 'all 0.25s ease'
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#2D0E12';
-                e.currentTarget.style.color = '#FFFDF7';
+                e.currentTarget.style.background = 'linear-gradient(135deg, #A83B28 0%, #852718 100%)';
+                e.currentTarget.style.color = '#FFFFFF';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#1A0709';
-                e.currentTarget.style.color = '#E5D2A6';
+                e.currentTarget.style.background = 'linear-gradient(135deg, #852718 0%, #631B10 100%)';
+                e.currentTarget.style.color = '#FFFFFF';
               }}
             >
               AUTHENTICATE &amp; ENTER DASHBOARD
@@ -1770,13 +1770,12 @@ _Please contact this client immediately and arrange site inspection / discussion
     <div
       className="admin-portal-page"
       style={{
-        backgroundColor: '#1A0709',
+        backgroundColor: '#FFFFFF',
         backgroundImage: `
-          radial-gradient(circle at 50% 15%, rgba(198, 161, 91, 0.12) 0%, transparent 60%),
-          linear-gradient(rgba(198, 161, 91, 0.05) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(198, 161, 91, 0.05) 1px, transparent 1px)
+          linear-gradient(rgba(133, 39, 24, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(133, 39, 24, 0.03) 1px, transparent 1px)
         `,
-        backgroundSize: '100% 100%, 36px 36px, 36px 36px',
+        backgroundSize: '36px 36px',
         minHeight: '100vh'
       }}
     >
@@ -1796,9 +1795,9 @@ _Please contact this client immediately and arrange site inspection / discussion
                 <h1 className="hero-headline" style={{ margin: 0 }}>
                   <span className="gold-hero-badge">ADMIN PORTAL</span>
                   <br />
-                  <span style={{ color: '#E5D2A6' }}>MANAGEMENT</span>
+                  <span style={{ color: '#FFFDF7' }}>MANAGEMENT</span>
                   <br />
-                  <span style={{ color: '#E5D2A6' }}>&amp; LEAD INTELLIGENCE</span>
+                  <span style={{ color: '#FFFDF7' }}>&amp; LEAD INTELLIGENCE</span>
                 </h1>
               </div>
 
@@ -1924,11 +1923,11 @@ _Please contact this client immediately and arrange site inspection / discussion
             <div className="admin-content-panels">
               {/* PANEL 1: AI LEAD INTELLIGENCE */}
               {activeTab === 'ai-leads' && (
-                <div className="admin-content-panel" style={{ background: 'var(--bg-cream)', border: '1.8px solid var(--gold-primary)', borderRadius: 'var(--radius-md)', padding: '28px', boxShadow: '0 12px 35px rgba(26, 7, 9, 0.12), 0 0 20px rgba(198, 161, 91, 0.18)', position: 'relative', overflow: 'hidden' }}>
-                  {/* TOP METALLIC GOLD ACCENT STRIP */}
-                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #A9823A, #C6A15B, #E5D2A6, #C6A15B, #A9823A)' }} />
+                <div className="admin-content-panel" style={{ background: '#FFFFFF', border: '1.8px solid #852718', borderRadius: 'var(--radius-md)', padding: '28px', boxShadow: '0 10px 30px rgba(26, 7, 9, 0.06)', position: 'relative', overflow: 'hidden' }}>
+                  {/* TOP DEEP RED ACCENT STRIP */}
+                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #631B10, #852718, #C95A47, #852718, #631B10)' }} />
 
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '18px', paddingBottom: '16px', borderBottom: '1px solid rgba(198, 161, 91, 0.28)' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '18px', paddingBottom: '16px', borderBottom: '1px solid rgba(133, 39, 24, 0.22)' }}>
                     <div style={{ maxWidth: '760px' }}>
                       <span className="architectural-tag">
                         AI ASSISTANT LEAD SCORING ENGINE
@@ -2177,15 +2176,15 @@ _Please contact this client immediately and arrange site inspection / discussion
                                       background: isHot
                                         ? 'rgba(217, 83, 79, 0.15)'
                                         : isWarm
-                                        ? 'rgba(198, 161, 91, 0.18)'
+                                        ? 'rgba(133, 39, 24, 0.12)'
                                         : 'rgba(60, 90, 120, 0.15)',
-                                      border: `2px solid ${isHot ? '#d9534f' : isWarm ? '#C6A15B' : '#3c5a78'}`
+                                      border: `2px solid ${isHot ? '#d9534f' : isWarm ? '#852718' : '#3c5a78'}`
                                     }}
                                   >
-                                    <span style={{ fontSize: '0.86rem', fontWeight: 800, color: isHot ? '#C53030' : isWarm ? '#A9823A' : '#2C4A6F' }}>
+                                    <span style={{ fontSize: '0.86rem', fontWeight: 800, color: isHot ? '#C53030' : isWarm ? '#852718' : '#2C4A6F' }}>
                                       {lead.score}
                                     </span>
-                                    <span style={{ fontSize: '0.50rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', color: isHot ? '#C53030' : isWarm ? '#A9823A' : '#2C4A6F' }}>
+                                    <span style={{ fontSize: '0.50rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase', color: isHot ? '#C53030' : isWarm ? '#852718' : '#2C4A6F' }}>
                                       {lead.category}
                                     </span>
                                   </div>
@@ -2225,7 +2224,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                           display: 'inline-flex',
                                           alignItems: 'center',
                                           gap: '4px',
-                                          background: '#FAF6EE',
+                                          background: '#FFFFFF',
                                           border: '1.2px solid #10B981',
                                           color: '#065F46',
                                           fontSize: '0.66rem',
@@ -2241,7 +2240,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                           e.currentTarget.style.color = '#FFFFFF';
                                         }}
                                         onMouseLeave={(e) => {
-                                          e.currentTarget.style.background = '#FAF6EE';
+                                          e.currentTarget.style.background = '#FFFFFF';
                                           e.currentTarget.style.color = '#065F46';
                                         }}
                                       >
@@ -2259,7 +2258,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                     <a href={`tel:${lead.phone}`} style={{ color: '#1A0709', textDecoration: 'none' }}>{lead.phone}</a>
                                   </div>
                                   <div style={{ fontSize: '0.70rem', color: 'rgba(10,19,37,0.65)' }}>{lead.email}</div>
-                                  <div style={{ fontSize: '0.64rem', color: '#A9823A', fontFamily: 'var(--font-mono)', marginTop: '3px' }}>
+                                  <div style={{ fontSize: '0.64rem', color: '#852718', fontFamily: 'var(--font-mono)', marginTop: '3px', fontWeight: 700 }}>
                                     {lead.date} &bull; {lead.id}
                                   </div>
                                 </td>
@@ -2323,7 +2322,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                         });
                                       }}
                                       title={`Send lead details directly to assigned staff (${lead.assignedStaff || defaultStaffName}) via WhatsApp`}
-                                      style={{ background: '#1A0709', border: '1.5px solid var(--gold-primary)', color: '#C6A15B', flexShrink: 0, width: '32px', height: '32px' }}
+                                      style={{ background: '#852718', border: '1.5px solid #631B10', color: '#FFFFFF', flexShrink: 0, width: '32px', height: '32px' }}
                                     >
                                       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
                                     </button>
@@ -2345,18 +2344,18 @@ _Please contact this client immediately and arrange site inspection / discussion
                                       cursor: 'pointer',
                                       background:
                                         currentAction === 'ACKNOWLEDGED' ? 'rgba(16, 185, 129, 0.16)' :
-                                        currentAction === 'CONTACTED' ? 'rgba(198, 161, 91, 0.22)' :
+                                        currentAction === 'CONTACTED' ? 'rgba(133, 39, 24, 0.12)' :
                                         currentAction === 'IN PROGRESS' ? 'rgba(44, 74, 111, 0.2)' :
                                         currentAction === 'SITE VISIT SCHEDULED' ? 'rgba(40, 167, 69, 0.2)' :
-                                        currentAction === 'TOKEN PAID' ? 'rgba(169, 130, 58, 0.28)' :
+                                        currentAction === 'TOKEN PAID' ? 'rgba(133, 39, 24, 0.18)' :
                                         currentAction === 'REJECTED' ? 'rgba(217, 83, 79, 0.2)' :
-                                        'rgba(10, 19, 37, 0.08)',
+                                        'rgba(10, 19, 37, 0.06)',
                                       color:
                                         currentAction === 'ACKNOWLEDGED' ? '#065F46' :
-                                        currentAction === 'CONTACTED' ? '#8C6B28' :
+                                        currentAction === 'CONTACTED' ? '#852718' :
                                         currentAction === 'IN PROGRESS' ? '#2C4A6F' :
                                         currentAction === 'SITE VISIT SCHEDULED' ? '#1e7e34' :
-                                        currentAction === 'TOKEN PAID' ? '#8C6B28' :
+                                        currentAction === 'TOKEN PAID' ? '#852718' :
                                         currentAction === 'REJECTED' ? '#C53030' :
                                         '#1A0709'
                                     }}
@@ -2378,9 +2377,9 @@ _Please contact this client immediately and arrange site inspection / discussion
                                       href={`tel:${lead.phone}`}
                                       className="admin-icon-btn"
                                       title={`Call ${lead.name} (${lead.phone})`}
-                                      style={{ background: '#1A0709', border: '1.5px solid var(--gold-primary)', color: '#FFFDF8' }}
+                                      style={{ background: '#852718', border: '1.5px solid #631B10', color: '#FFFFFF' }}
                                     >
-                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
                                     </a>
 
                                     {/* WhatsApp button */}
@@ -2390,7 +2389,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                       rel="noopener noreferrer"
                                       className="admin-icon-btn"
                                       title={`WhatsApp ${lead.name}`}
-                                      style={{ background: '#1A0709', border: '1.5px solid var(--gold-primary)', color: '#C6A15B' }}
+                                      style={{ background: '#852718', border: '1.5px solid #631B10', color: '#FFFFFF' }}
                                     >
                                       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
                                     </a>
@@ -2451,21 +2450,21 @@ _Please contact this client immediately and arrange site inspection / discussion
                       style={{
                         padding: '10px 20px',
                         borderRadius: '8px',
-                        border: adminPlotLocation === 'kambalampatti' ? '2px solid #C6A15B' : '1px solid rgba(198,161,91,0.3)',
-                        background: adminPlotLocation === 'kambalampatti' ? '#1A0709' : '#FFFDF8',
-                        color: adminPlotLocation === 'kambalampatti' ? '#F3E5AB' : '#1A0709',
+                        border: adminPlotLocation === 'kambalampatti' ? '2px solid #852718' : '1px solid rgba(133,39,24,0.3)',
+                        background: '#FFFFFF',
+                        color: adminPlotLocation === 'kambalampatti' ? '#852718' : '#1A0709',
                         fontWeight: 800,
                         fontSize: '0.85rem',
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '8px',
-                        boxShadow: adminPlotLocation === 'kambalampatti' ? '0 4px 14px rgba(10,19,37,0.35)' : 'none',
+                        boxShadow: adminPlotLocation === 'kambalampatti' ? '0 4px 12px rgba(133,39,24,0.16)' : 'none',
                         transition: 'all 0.2s ease'
                       }}
                     >
-                      <span>KAMBALAMPATTI LAYOUT</span>
-                      <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '4px', background: adminPlotLocation === 'kambalampatti' ? '#C6A15B' : '#FAF4EB', color: adminPlotLocation === 'kambalampatti' ? '#1A0709' : '#8A6324', fontWeight: 900 }}>
+                      <span>SAKTHIVEL AVENUE (KAMBALAMPATTI)</span>
+                      <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '4px', background: adminPlotLocation === 'kambalampatti' ? '#852718' : '#FAFAFA', color: adminPlotLocation === 'kambalampatti' ? '#FFFFFF' : '#852718', border: adminPlotLocation === 'kambalampatti' ? 'none' : '1px solid rgba(133,39,24,0.25)', fontWeight: 900 }}>
                         64 PLOTS
                       </span>
                     </button>
@@ -2481,21 +2480,21 @@ _Please contact this client immediately and arrange site inspection / discussion
                       style={{
                         padding: '10px 20px',
                         borderRadius: '8px',
-                        border: adminPlotLocation === 'kovilpalayam' ? '2px solid #C6A15B' : '1px solid rgba(198,161,91,0.3)',
-                        background: adminPlotLocation === 'kovilpalayam' ? '#1A0709' : '#FFFDF8',
-                        color: adminPlotLocation === 'kovilpalayam' ? '#F3E5AB' : '#1A0709',
+                        border: adminPlotLocation === 'kovilpalayam' ? '2px solid #852718' : '1px solid rgba(133,39,24,0.3)',
+                        background: '#FFFFFF',
+                        color: adminPlotLocation === 'kovilpalayam' ? '#852718' : '#1A0709',
                         fontWeight: 800,
                         fontSize: '0.85rem',
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '8px',
-                        boxShadow: adminPlotLocation === 'kovilpalayam' ? '0 4px 14px rgba(10,19,37,0.35)' : 'none',
+                        boxShadow: adminPlotLocation === 'kovilpalayam' ? '0 4px 12px rgba(133,39,24,0.16)' : 'none',
                         transition: 'all 0.2s ease'
                       }}
                     >
-                      <span>KOVILPALAYAM LAYOUT</span>
-                      <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '4px', background: adminPlotLocation === 'kovilpalayam' ? '#C6A15B' : '#FAF4EB', color: adminPlotLocation === 'kovilpalayam' ? '#1A0709' : '#8A6324', fontWeight: 900 }}>
+                      <span>MAGIZHUM NAGAR (KOVILPALAYAM)</span>
+                      <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '4px', background: adminPlotLocation === 'kovilpalayam' ? '#852718' : '#FAFAFA', color: adminPlotLocation === 'kovilpalayam' ? '#FFFFFF' : '#852718', border: adminPlotLocation === 'kovilpalayam' ? 'none' : '1px solid rgba(133,39,24,0.25)', fontWeight: 900 }}>
                         32 PLOTS
                       </span>
                     </button>
@@ -2511,28 +2510,28 @@ _Please contact this client immediately and arrange site inspection / discussion
                       style={{
                         padding: '10px 20px',
                         borderRadius: '8px',
-                        border: adminPlotLocation === 'siruvani' ? '2px solid #C6A15B' : '1px solid rgba(198,161,91,0.3)',
-                        background: adminPlotLocation === 'siruvani' ? '#1A0709' : '#FFFDF8',
-                        color: adminPlotLocation === 'siruvani' ? '#F3E5AB' : '#1A0709',
+                        border: adminPlotLocation === 'siruvani' ? '2px solid #852718' : '1px solid rgba(133,39,24,0.3)',
+                        background: '#FFFFFF',
+                        color: adminPlotLocation === 'siruvani' ? '#852718' : '#1A0709',
                         fontWeight: 800,
                         fontSize: '0.85rem',
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '8px',
-                        boxShadow: adminPlotLocation === 'siruvani' ? '0 4px 14px rgba(10,19,37,0.35)' : 'none',
+                        boxShadow: adminPlotLocation === 'siruvani' ? '0 4px 12px rgba(133,39,24,0.16)' : 'none',
                         transition: 'all 0.2s ease'
                       }}
                     >
-                      <span>SIRUVANI LAYOUT</span>
-                      <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '4px', background: adminPlotLocation === 'siruvani' ? '#C6A15B' : '#FAF4EB', color: adminPlotLocation === 'siruvani' ? '#1A0709' : '#8A6324', fontWeight: 900 }}>
+                      <span>SAKTHIVEL AVENUE (SIRUVANI)</span>
+                      <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '4px', background: adminPlotLocation === 'siruvani' ? '#852718' : '#FAFAFA', color: adminPlotLocation === 'siruvani' ? '#FFFFFF' : '#852718', border: adminPlotLocation === 'siruvani' ? 'none' : '1px solid rgba(133,39,24,0.25)', fontWeight: 900 }}>
                         47 PLOTS
                       </span>
                     </button>
                   </div>
 
                   {/* Real-time Plot Search Bar & Status Filter */}
-                  <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '20px', background: 'rgba(198, 161, 91, 0.08)', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
+                  <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '20px', background: '#FAFAFA', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
                     <div className="admin-filter-controls" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', flex: 1 }}>
                       <div className="admin-search-box" style={{ position: 'relative', minWidth: '240px', flex: 1, maxWidth: '380px' }}>
                         <input
@@ -2595,7 +2594,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                       </select>
                     </div>
 
-                    <div style={{ fontSize: '0.82rem', fontWeight: 800, background: 'var(--gold-primary)', color: '#1A0709', padding: '5px 14px', borderRadius: '12px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 800, background: '#852718', color: '#FFFFFF', padding: '5px 14px', borderRadius: '12px' }}>
                       {plotPageSize} / page
                     </div>
                   </div>
@@ -2736,16 +2735,16 @@ _Please contact this client immediately and arrange site inspection / discussion
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '8px',
-                          background: '#1A0709',
-                          color: '#F3E5AB',
-                          border: '1.5px solid #C6A15B',
-                          boxShadow: '0 4px 14px rgba(10, 19, 37, 0.25)',
+                          background: '#FFFFFF',
+                          color: '#852718',
+                          border: '1.5px solid #852718',
+                          boxShadow: '0 4px 14px rgba(133, 39, 24, 0.12)',
                           cursor: 'pointer',
                           letterSpacing: '0.4px',
                           transition: 'all 0.2s ease'
                         }}
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" /><circle cx="12" cy="10" r="3" /></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#852718" strokeWidth="2.2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" /><circle cx="12" cy="10" r="3" /></svg>
                         AI LEADS PORTAL
                       </button>
 
@@ -2782,23 +2781,23 @@ _Please contact this client immediately and arrange site inspection / discussion
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '8px',
-                          background: 'linear-gradient(135deg, #C6A15B 0%, #AA7C11 100%)',
-                          color: '#1A0709',
-                          border: '1.5px solid #8C6B28',
-                          boxShadow: '0 4px 14px rgba(198, 161, 91, 0.35)',
+                          background: 'linear-gradient(135deg, #A83B28 0%, #852718 100%)',
+                          color: '#FFFFFF',
+                          border: '1.5px solid #631B10',
+                          boxShadow: '0 4px 14px rgba(133, 39, 24, 0.28)',
                           cursor: 'pointer',
                           letterSpacing: '0.4px',
                           transition: 'all 0.2s ease'
                         }}
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A0709" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
                         ADD NEW CUSTOMER RECORD
                       </button>
                     </div>
                   </div>
 
                   {/* Filter Chips & Search Bar */}
-                  <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '20px', background: 'rgba(198, 161, 91, 0.08)', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
+                  <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '20px', background: '#FAFAFA', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
                     <div className="admin-filter-chips" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                       <button
                         className={`public-table-chip ${customerFilter === 'ALL' ? 'active' : ''}`}
@@ -2924,7 +2923,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                           display: 'inline-flex',
                                           alignItems: 'center',
                                           gap: '4px',
-                                          background: '#FAF6EE',
+                                          background: '#FFFFFF',
                                           border: '1.2px solid #10B981',
                                           color: '#065F46',
                                           fontSize: '0.66rem',
@@ -2940,7 +2939,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                           e.currentTarget.style.color = '#FFFFFF';
                                         }}
                                         onMouseLeave={(e) => {
-                                          e.currentTarget.style.background = '#FAF6EE';
+                                          e.currentTarget.style.background = '#FFFFFF';
                                           e.currentTarget.style.color = '#065F46';
                                         }}
                                       >
@@ -2954,14 +2953,14 @@ _Please contact this client immediately and arrange site inspection / discussion
                                   <div style={{ fontSize: '0.73rem', fontWeight: 800, color: '#1A0709', marginBottom: '3px' }}>
                                     {cust.date}
                                   </div>
-                                  <span style={{ fontSize: '0.64rem', fontWeight: 700, fontFamily: 'var(--font-mono)', padding: '2px 6px', background: 'rgba(198, 161, 91, 0.15)', border: '1px solid var(--gold-border)', color: '#8C6B28', borderRadius: '4px', display: 'inline-block' }}>
+                                  <span style={{ fontSize: '0.64rem', fontWeight: 700, fontFamily: 'var(--font-mono)', padding: '2px 6px', background: 'rgba(133, 39, 24, 0.08)', border: '1px solid var(--gold-border)', color: '#852718', borderRadius: '4px', display: 'inline-block' }}>
                                     {cust.id}
                                   </span>
                                 </td>
 
                                 <td data-label="CUSTOMER DETAILS" style={{ verticalAlign: 'top', wordBreak: 'break-word' }}>
                                   <div style={{ fontWeight: 800, color: '#1A0709', fontSize: '0.80rem', marginBottom: '3px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.5" style={{ flexShrink: 0 }}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#852718" strokeWidth="2.5" style={{ flexShrink: 0 }}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
                                     <span>{cust.name}</span>
                                   </div>
                                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '0.72rem' }}>
@@ -2979,7 +2978,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                 </td>
 
                                 <td data-label="REQUIREMENT & NOTES" style={{ verticalAlign: 'top', wordBreak: 'break-word' }}>
-                                  <div style={{ fontWeight: 700, color: '#1A0709', fontSize: '0.72rem', marginBottom: '4px', display: 'inline-block', padding: '3px 7px', background: 'rgba(198, 161, 91, 0.15)', border: '1px solid #C6A15B', borderRadius: '4px', maxWidth: '100%' }}>
+                                  <div style={{ fontWeight: 700, color: '#1A0709', fontSize: '0.72rem', marginBottom: '4px', display: 'inline-block', padding: '3px 7px', background: 'rgba(133, 39, 24, 0.08)', border: '1px solid rgba(133, 39, 24, 0.45)', borderRadius: '4px', maxWidth: '100%' }}>
                                     {cust.requirement}
                                   </div>
                                   {cust.notes && (
@@ -3021,7 +3020,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                         });
                                       }}
                                       title={`Send customer details directly to assigned staff (${cust.assignedStaff || defaultStaffName}) via WhatsApp`}
-                                      style={{ background: '#1A0709', border: '1.5px solid var(--gold-primary)', color: '#C6A15B', flexShrink: 0 }}
+                                      style={{ background: '#852718', border: '1.5px solid #631B10', color: '#FFFFFF', flexShrink: 0 }}
                                     >
                                       <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
                                     </button>
@@ -3043,17 +3042,17 @@ _Please contact this client immediately and arrange site inspection / discussion
                                       letterSpacing: '0.2px',
                                       cursor: 'pointer',
                                       background:
-                                        (cust.actionTaken || 'NEW LEAD') === 'CONTACTED' ? 'rgba(198, 161, 91, 0.22)' :
+                                        (cust.actionTaken || 'NEW LEAD') === 'CONTACTED' ? 'rgba(133, 39, 24, 0.12)' :
                                         (cust.actionTaken || 'NEW LEAD') === 'IN PROGRESS' ? 'rgba(44, 74, 111, 0.2)' :
                                         (cust.actionTaken || 'NEW LEAD') === 'SITE VISIT SCHEDULED' ? 'rgba(40, 167, 69, 0.2)' :
-                                        (cust.actionTaken || 'NEW LEAD') === 'TOKEN PAID' ? 'rgba(169, 130, 58, 0.28)' :
+                                        (cust.actionTaken || 'NEW LEAD') === 'TOKEN PAID' ? 'rgba(133, 39, 24, 0.18)' :
                                         (cust.actionTaken || 'NEW LEAD') === 'REJECTED' ? 'rgba(217, 83, 79, 0.2)' :
-                                        'rgba(10, 19, 37, 0.08)',
+                                        'rgba(10, 19, 37, 0.06)',
                                       color:
-                                        (cust.actionTaken || 'NEW LEAD') === 'CONTACTED' ? '#8C6B28' :
+                                        (cust.actionTaken || 'NEW LEAD') === 'CONTACTED' ? '#852718' :
                                         (cust.actionTaken || 'NEW LEAD') === 'IN PROGRESS' ? '#2C4A6F' :
                                         (cust.actionTaken || 'NEW LEAD') === 'SITE VISIT SCHEDULED' ? '#1e7e34' :
-                                        (cust.actionTaken || 'NEW LEAD') === 'TOKEN PAID' ? '#8C6B28' :
+                                        (cust.actionTaken || 'NEW LEAD') === 'TOKEN PAID' ? '#852718' :
                                         (cust.actionTaken || 'NEW LEAD') === 'REJECTED' ? '#C53030' :
                                         '#1A0709'
                                     }}
@@ -3068,7 +3067,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                 </td>
 
                                 <td data-label="SOURCE" className="admin-td-inline" style={{ verticalAlign: 'middle', textAlign: 'center' }}>
-                                  <span style={{ fontSize: '0.58rem', fontWeight: 800, lineHeight: 1.2, padding: '3px 5px', borderRadius: '8px', background: isManual ? 'rgba(198, 161, 91, 0.2)' : 'rgba(43, 67, 96, 0.12)', color: isManual ? '#8C6B28' : '#2B4360', border: `1px solid ${isManual ? '#C6A15B' : '#2B4360'}`, display: 'inline-block', textAlign: 'center' }}>
+                                  <span style={{ fontSize: '0.58rem', fontWeight: 800, lineHeight: 1.2, padding: '3px 5px', borderRadius: '8px', background: isManual ? 'rgba(133, 39, 24, 0.12)' : 'rgba(43, 67, 96, 0.12)', color: isManual ? '#852718' : '#2B4360', border: `1px solid ${isManual ? '#852718' : '#2B4360'}`, display: 'inline-block', textAlign: 'center' }}>
                                     {cust.source}
                                   </span>
                                 </td>
@@ -3130,12 +3129,12 @@ _Please contact this client immediately and arrange site inspection / discussion
 
               {/* PANEL 4: PROJECT DEVELOPMENTS & PHOTO GALLERY */}
               {activeTab === 'gallery-manager' && (
-                <div className="admin-content-panel" style={{ background: 'var(--bg-cream)', border: '1.8px solid var(--gold-primary)', borderRadius: 'var(--radius-md)', padding: '28px', boxShadow: '0 12px 35px rgba(26, 7, 9, 0.12), 0 0 20px rgba(198, 161, 91, 0.18)', position: 'relative', overflow: 'hidden' }}>
-                  {/* TOP METALLIC GOLD ACCENT STRIP */}
-                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #A9823A, #C6A15B, #E5D2A6, #C6A15B, #A9823A)' }} />
+                <div className="admin-content-panel" style={{ background: '#FFFFFF', border: '1.8px solid #852718', borderRadius: 'var(--radius-md)', padding: '28px', boxShadow: '0 10px 30px rgba(26, 7, 9, 0.06)', position: 'relative', overflow: 'hidden' }}>
+                  {/* TOP DEEP RED ACCENT STRIP */}
+                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(90deg, #631B10, #852718, #C95A47, #852718, #631B10)' }} />
 
                   {/* HEADER AREA */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '20px', marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid rgba(198, 161, 91, 0.3)' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '20px', marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid rgba(133, 39, 24, 0.22)' }}>
                     <div style={{ maxWidth: '780px' }}>
                       <span className="architectural-tag">
                         PROJECT DEVELOPMENTS &amp; PHOTO GALLERY
@@ -3158,17 +3157,17 @@ _Please contact this client immediately and arrange site inspection / discussion
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '8px',
-                          background: '#1A0709',
-                          color: '#F3E5AB',
-                          border: '1.5px solid #C6A15B',
-                          boxShadow: '0 4px 14px rgba(10, 19, 37, 0.35)',
+                          background: '#852718',
+                          color: '#FFFFFF',
+                          border: '1.5px solid #631B10',
+                          boxShadow: '0 4px 14px rgba(133, 39, 24, 0.25)',
                           cursor: 'pointer',
                           letterSpacing: '0.4px',
                           textDecoration: 'none',
                           transition: 'all 0.2s ease'
                         }}
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
                         VIEW PUBLIC GALLERY PAGE ↗
                       </a>
                     </div>
@@ -3197,8 +3196,8 @@ _Please contact this client immediately and arrange site inspection / discussion
 
                   {/* UPLOAD NEW SITE PHOTO CARD */}
                   <div className="admin-gallery-upload-card" style={{ background: '#FFFFFF', border: '1.5px solid var(--gold-border)', borderRadius: 'var(--radius-md)', padding: '24px', marginBottom: '28px', boxShadow: '0 4px 16px rgba(0,0,0,0.04)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', paddingBottom: '12px', borderBottom: '1.2px solid rgba(198, 161, 91, 0.25)' }}>
-                      <div style={{ width: '32px', height: '32px', borderRadius: '6px', background: 'var(--gold-primary)', color: '#1A0709', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', paddingBottom: '12px', borderBottom: '1.2px solid rgba(133, 39, 24, 0.2)' }}>
+                      <div style={{ width: '32px', height: '32px', borderRadius: '6px', background: '#852718', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
                       </div>
                       <div>
@@ -3216,14 +3215,14 @@ _Please contact this client immediately and arrange site inspection / discussion
                           </label>
 
                           {galleryPreview ? (
-                            <div style={{ position: 'relative', border: '2px solid var(--gold-primary)', borderRadius: '8px', overflow: 'hidden', background: '#1A0709', maxHeight: '240px' }}>
+                            <div style={{ position: 'relative', border: '2px solid #852718', borderRadius: '8px', overflow: 'hidden', background: '#141414', maxHeight: '240px' }}>
                               <img
                                 src={galleryPreview}
                                 alt="Preview"
                                 style={{ width: '100%', height: '240px', objectFit: 'cover', display: 'block' }}
                               />
-                              <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(26, 7, 9, 0.85)', padding: '8px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ fontSize: '0.74rem', color: '#F3E5AB', fontWeight: 600 }}>Optimized for Web (~120KB)</span>
+                              <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(133, 39, 24, 0.9)', padding: '8px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <span style={{ fontSize: '0.74rem', color: '#FFFFFF', fontWeight: 600 }}>Optimized for Web (~120KB)</span>
                                 <button
                                   type="button"
                                   onClick={() => { setGalleryPreview(''); setGalleryForm((p) => ({ ...p, src: '' })); }}
@@ -3236,9 +3235,9 @@ _Please contact this client immediately and arrange site inspection / discussion
                           ) : (
                             <div
                               style={{
-                                border: '2px dashed var(--gold-primary)',
+                                border: '2px dashed #852718',
                                 borderRadius: '8px',
-                                background: 'rgba(198, 161, 91, 0.06)',
+                                background: '#FAFAFA',
                                 padding: '26px 16px',
                                 textAlign: 'center',
                                 cursor: 'pointer',
@@ -3252,7 +3251,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                 onChange={handleGalleryFileChange}
                                 style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
                               />
-                              <div style={{ width: '48px', height: '48px', margin: '0 auto 10px', borderRadius: '50%', background: 'rgba(198, 161, 91, 0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#A9823A' }}>
+                              <div style={{ width: '48px', height: '48px', margin: '0 auto 10px', borderRadius: '50%', background: 'rgba(133, 39, 24, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#852718' }}>
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>
                               </div>
                               <div style={{ fontSize: '0.90rem', fontWeight: 700, color: '#1A0709', marginBottom: '4px' }}>
@@ -3408,10 +3407,10 @@ _Please contact this client immediately and arrange site inspection / discussion
                                 fontSize: '0.86rem',
                                 fontWeight: 800,
                                 borderRadius: '6px',
-                                background: 'linear-gradient(135deg, #C6A15B 0%, #AA7C11 100%)',
-                                color: '#1A0709',
-                                border: '1.5px solid #8C6B28',
-                                boxShadow: '0 4px 14px rgba(198, 161, 91, 0.35)',
+                                background: 'linear-gradient(135deg, #A83B28 0%, #852718 100%)',
+                                color: '#FFFFFF',
+                                border: '1.5px solid #631B10',
+                                boxShadow: '0 4px 14px rgba(133, 39, 24, 0.28)',
                                 cursor: 'pointer',
                                 letterSpacing: '0.4px',
                                 display: 'inline-flex',
@@ -3420,7 +3419,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                                 opacity: (galleryUploading || (!galleryPreview && !galleryForm.src.trim()) || !galleryForm.title.trim()) ? 0.5 : 1
                               }}
                             >
-                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A0709" strokeWidth="2.5"><polyline points="20 6 9 17 4 12" /></svg>
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5"><polyline points="20 6 9 17 4 12" /></svg>
                               {galleryUploading ? 'PROCESSING...' : 'UPLOAD TO PUBLIC GALLERY'}
                             </button>
 
@@ -3451,7 +3450,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                   </div>
 
                   {/* GALLERY SEARCH & CATEGORY FILTER BAR */}
-                  <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '20px', background: 'rgba(198, 161, 91, 0.08)', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
+                  <div className="admin-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '20px', background: '#FAFAFA', padding: '14px 18px', borderRadius: 'var(--radius-md)', border: '1px solid var(--gold-border)' }}>
                     <div className="admin-filter-chips" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                       {GALLERY_CATEGORIES.map((cat) => (
                         <button
@@ -3526,7 +3525,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                           className="admin-gallery-photo-card"
                           style={{
                             background: '#FFFFFF',
-                            border: photo.isCustom ? '1.8px solid #10B981' : '1.2px solid rgba(198, 161, 91, 0.35)',
+                            border: photo.isCustom ? '1.8px solid #10B981' : '1.2px solid rgba(133, 39, 24, 0.3)',
                             borderRadius: '10px',
                             overflow: 'hidden',
                             display: 'flex',
@@ -3537,7 +3536,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                           }}
                         >
                           {/* IMAGE THUMBNAIL */}
-                          <div style={{ position: 'relative', height: '180px', overflow: 'hidden', background: '#1A0709', cursor: 'pointer' }} onClick={() => setAdminGalleryLightboxImg(photo)}>
+                          <div style={{ position: 'relative', height: '180px', overflow: 'hidden', background: '#141414', cursor: 'pointer' }} onClick={() => setAdminGalleryLightboxImg(photo)}>
                             <img
                               src={photo.src}
                               alt={photo.title}
@@ -3551,7 +3550,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                             <h5 style={{ margin: '0 0 4px', fontSize: '0.82rem', color: '#1A0709', fontFamily: 'var(--font-heading)', fontWeight: 800, lineHeight: 1.28 }}>
                               {photo.title}
                             </h5>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.70rem', color: '#8C6B28', fontWeight: 600, marginBottom: '6px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.70rem', color: '#852718', fontWeight: 600, marginBottom: '6px' }}>
                               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{photo.location}</span>
                             </div>
@@ -3560,7 +3559,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                             </p>
 
                             {/* CARD FOOTER WITH EDIT, PREVIEW, AND REMOVE */}
-                            <div style={{ display: 'flex', gap: '6px', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid rgba(198, 161, 91, 0.2)', marginTop: 'auto', flexWrap: 'wrap' }}>
+                            <div style={{ display: 'flex', gap: '6px', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid rgba(133, 39, 24, 0.18)', marginTop: 'auto', flexWrap: 'wrap' }}>
                               <div style={{ display: 'flex', gap: '6px' }}>
                                 <button
                                   type="button"
@@ -3569,9 +3568,9 @@ _Please contact this client immediately and arrange site inspection / discussion
                                   style={{
                                     fontSize: '0.68rem',
                                     fontWeight: 700,
-                                    color: '#1A0709',
-                                    background: 'linear-gradient(135deg, #E5D2A6 0%, #C6A15B 100%)',
-                                    border: '1px solid #8C6B28',
+                                    color: '#FFFFFF',
+                                    background: '#852718',
+                                    border: '1px solid #631B10',
                                     borderRadius: '5px',
                                     padding: '5px 9px',
                                     cursor: 'pointer',
@@ -3658,8 +3657,8 @@ _Please contact this client immediately and arrange site inspection / discussion
               </button>
             </div>
 
-            <div className="admin-staff-notice" style={{ background: 'rgba(198, 161, 91, 0.12)', border: '1px solid rgba(198, 161, 91, 0.45)', borderRadius: '6px', padding: '8px 12px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#C6A15B" style={{ flexShrink: 0 }}><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
+            <div className="admin-staff-notice" style={{ background: '#FAFAFA', border: '1px solid rgba(133, 39, 24, 0.3)', borderRadius: '6px', padding: '8px 12px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#852718" style={{ flexShrink: 0 }}><path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" /></svg>
               <p style={{ margin: 0, fontSize: '0.72rem', color: '#1A0709', lineHeight: 1.35 }}>
                 <strong>Automated WhatsApp Notifications:</strong> When a customer is assigned to a staff member, their enquiry details will automatically reach that staff member&apos;s WhatsApp number.
               </p>
@@ -3709,7 +3708,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                           fontSize: '0.78rem',
                           borderRadius: '4px',
                           border: '1px solid var(--gold-border)',
-                          background: '#FFFDF8',
+                          background: '#FFFFFF',
                           color: '#1A0709',
                           boxSizing: 'border-box'
                         }}
@@ -3721,7 +3720,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                         WHATSAPP NUMBER
                       </label>
                       <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                        <span style={{ position: 'absolute', left: '8px', fontSize: '0.68rem', fontWeight: 800, color: '#C6A15B' }}>
+                        <span style={{ position: 'absolute', left: '8px', fontSize: '0.68rem', fontWeight: 800, color: '#852718' }}>
                           +91
                         </span>
                         <input
@@ -3748,7 +3747,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                             fontSize: '0.78rem',
                             borderRadius: '4px',
                             border: '1px solid var(--gold-border)',
-                            background: '#FFFDF8',
+                            background: '#FFFFFF',
                             color: '#1A0709',
                             boxSizing: 'border-box'
                           }}
@@ -3801,13 +3800,13 @@ _Please contact this client immediately and arrange site inspection / discussion
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '5px',
-                  background: '#1A0709',
-                  color: '#F3E5AB',
-                  border: '1.2px solid #C6A15B',
-                  boxShadow: '0 2px 8px rgba(10, 19, 37, 0.2)'
+                  background: '#852718',
+                  color: '#FFFFFF',
+                  border: '1.2px solid #631B10',
+                  boxShadow: '0 2px 8px rgba(133, 39, 24, 0.2)'
                 }}
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
                 ADD STAFF MEMBER
               </button>
             </div>
@@ -3820,7 +3819,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                   padding: '7px 14px',
                   fontWeight: 700,
                   borderRadius: '6px',
-                  border: '1.2px solid rgba(140, 107, 40, 0.55)',
+                  border: '1.2px solid rgba(133, 39, 24, 0.45)',
                   background: '#FFFFFF',
                   color: '#1A0709',
                   cursor: 'pointer'
@@ -3974,7 +3973,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                     fontSize: '0.72rem',
                     padding: '7px 14px',
                     borderRadius: '6px',
-                    border: '1.2px solid rgba(140, 107, 40, 0.55)',
+                    border: '1.2px solid rgba(133, 39, 24, 0.45)',
                     background: '#FFFFFF',
                     color: '#1A0709',
                     fontWeight: 700,
@@ -4017,18 +4016,18 @@ _Please contact this client immediately and arrange site inspection / discussion
             className="admin-modal-card admin-lightbox-modal-card"
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: '#1A0709',
-              border: '1.5px solid var(--gold-primary)',
+              background: '#FFFFFF',
+              border: '2px solid #852718',
               borderRadius: '12px',
               maxWidth: '760px',
               width: '100%',
               overflow: 'hidden',
-              boxShadow: '0 25px 60px rgba(0,0,0,0.6)',
+              boxShadow: '0 25px 60px rgba(0,0,0,0.45)',
               position: 'relative',
               padding: 0
             }}
           >
-            <div style={{ position: 'relative', background: '#000000', maxHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', background: '#141414', maxHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               <img
                 src={adminGalleryLightboxImg.src}
                 alt={adminGalleryLightboxImg.title}
@@ -4041,9 +4040,9 @@ _Please contact this client immediately and arrange site inspection / discussion
                   position: 'absolute',
                   top: '10px',
                   right: '10px',
-                  background: 'rgba(26, 7, 9, 0.85)',
-                  border: '1.5px solid var(--gold-primary)',
-                  color: 'var(--gold-light)',
+                  background: '#FFFFFF',
+                  border: '1.5px solid #852718',
+                  color: '#852718',
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
@@ -4059,13 +4058,13 @@ _Please contact this client immediately and arrange site inspection / discussion
               </button>
             </div>
 
-            <div className="admin-lightbox-caption" style={{ padding: '14px 18px', background: '#1A0709', color: '#FFFFFF' }}>
+            <div className="admin-lightbox-caption" style={{ padding: '14px 18px', background: '#FFFFFF', color: '#1A0709', borderTop: '1px solid rgba(133, 39, 24, 0.25)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}>
                 <div>
-                  <span style={{ display: 'inline-block', background: 'var(--gold-primary)', color: '#1A0709', fontWeight: 800, fontSize: '0.64rem', padding: '2px 7px', borderRadius: '4px', textTransform: 'uppercase', marginBottom: '4px' }}>
+                  <span style={{ display: 'inline-block', background: '#852718', color: '#FFFFFF', fontWeight: 800, fontSize: '0.64rem', padding: '2px 7px', borderRadius: '4px', textTransform: 'uppercase', marginBottom: '4px' }}>
                     {adminGalleryLightboxImg.categoryLabel || CATEGORY_LABELS[adminGalleryLightboxImg.category] || adminGalleryLightboxImg.category}
                   </span>
-                  <h4 style={{ margin: 0, fontSize: '1.02rem', fontFamily: 'var(--font-heading)', color: 'var(--gold-light)', fontWeight: 800 }}>
+                  <h4 style={{ margin: 0, fontSize: '1.02rem', fontFamily: 'var(--font-heading)', color: '#1A0709', fontWeight: 800 }}>
                     {adminGalleryLightboxImg.title}
                   </h4>
                 </div>
@@ -4076,12 +4075,12 @@ _Please contact this client immediately and arrange site inspection / discussion
                 )}
               </div>
 
-              <div style={{ fontSize: '0.74rem', color: '#C6A15B', marginBottom: '6px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <div style={{ fontSize: '0.74rem', color: '#852718', marginBottom: '6px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 <span>{adminGalleryLightboxImg.location}</span>
               </div>
 
-              <p style={{ fontSize: '0.76rem', color: 'rgba(255, 255, 255, 0.8)', margin: 0, lineHeight: 1.45 }}>
+              <p style={{ fontSize: '0.76rem', color: '#3D141A', margin: 0, lineHeight: 1.45 }}>
                 {adminGalleryLightboxImg.desc}
               </p>
             </div>
@@ -4151,7 +4150,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                   CURRENT IMAGE &amp; REPLACE
                 </label>
                 <div className="admin-photo-edit-preview-row" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <div className="admin-photo-edit-thumb" style={{ width: '104px', height: '72px', borderRadius: '6px', overflow: 'hidden', background: '#1A0709', border: '1.5px solid var(--gold-primary)', flexShrink: 0 }}>
+                  <div className="admin-photo-edit-thumb" style={{ width: '104px', height: '72px', borderRadius: '6px', overflow: 'hidden', background: '#141414', border: '1.5px solid #852718', flexShrink: 0 }}>
                     <img
                       src={editPreview || editForm.src}
                       alt="Preview"
@@ -4166,9 +4165,9 @@ _Please contact this client immediately and arrange site inspection / discussion
                         alignItems: 'center',
                         gap: '5px',
                         padding: '6px 12px',
-                        background: '#1A0709',
-                        color: '#F3E5AB',
-                        border: '1.2px solid #C6A15B',
+                        background: '#852718',
+                        color: '#FFFFFF',
+                        border: '1.2px solid #631B10',
                         borderRadius: '6px',
                         fontSize: '0.72rem',
                         fontWeight: 700,
@@ -4326,7 +4325,7 @@ _Please contact this client immediately and arrange site inspection / discussion
                   style={{
                     padding: '7px 14px',
                     borderRadius: '6px',
-                    border: '1.2px solid rgba(140, 107, 40, 0.55)',
+                    border: '1.2px solid rgba(133, 39, 24, 0.45)',
                     background: '#FFFFFF',
                     color: '#1A0709',
                     fontSize: '0.72rem',
@@ -4343,13 +4342,13 @@ _Please contact this client immediately and arrange site inspection / discussion
                   style={{
                     padding: '7px 16px',
                     borderRadius: '6px',
-                    border: '1.2px solid #8C6B28',
-                    background: 'linear-gradient(135deg, #C6A15B 0%, #AA7C11 100%)',
-                    color: '#1A0709',
+                    border: '1.2px solid #631B10',
+                    background: 'linear-gradient(135deg, #A83B28 0%, #852718 100%)',
+                    color: '#FFFFFF',
                     fontSize: '0.72rem',
                     fontWeight: 800,
                     cursor: 'pointer',
-                    boxShadow: '0 4px 12px rgba(198, 161, 91, 0.35)'
+                    boxShadow: '0 4px 12px rgba(133, 39, 24, 0.25)'
                   }}
                 >
                   SAVE CHANGES

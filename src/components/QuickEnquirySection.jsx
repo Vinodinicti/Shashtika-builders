@@ -159,21 +159,21 @@ export default function QuickEnquirySection() {
   };
 
   return (
-    <section id="quick-enquiry-section" className="py-16 creamy-smoky-sandal-canvas border-t border-gold-border/40 relative z-10">
+    <section id="quick-enquiry-section" className="py-16 creamy-smoky-sandal-canvas border-t border-[#852718]/25 relative z-10">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Simple & Clean White Enquiry Card with Luxury Gold Border & Brown/Red Elements */}
-        <div className="quick-enquiry-card bg-white border-2 border-gold-primary rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+        {/* Simple & Clean White Enquiry Card with Deep Red (#852718) Border & Accents */}
+        <div className="quick-enquiry-card bg-white border-2 border-[#852718] rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
           {/* Subtle Ambient Radial Glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(198,161,91,0.12)_0%,transparent_70%)] pointer-events-none" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(133,39,24,0.08)_0%,transparent_70%)] pointer-events-none" />
 
           {/* Header */}
           <div className="quick-enquiry-header text-center max-w-xl mx-auto mb-8">
             <span 
-              className="inline-flex items-center gap-2 text-xs font-bold tracking-[1.5px] uppercase text-[#99793B] mb-2"
+              className="inline-flex items-center gap-2 text-xs font-bold tracking-[1.5px] uppercase text-[#852718] mb-2"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
-              <span className="w-5 h-[1.5px] bg-gold-primary inline-block" />
+              <span className="w-5 h-[1.5px] bg-[#852718] inline-block" />
               INSTANT LAYOUT &amp; PLOT ENQUIRY
             </span>
             <h2 className="reviews-main-title" style={{ fontFamily: 'var(--font-heading)', letterSpacing: '0.04em' }}>
@@ -189,21 +189,21 @@ export default function QuickEnquirySection() {
 
           {submittedLead ? (
             <div 
-              className="max-w-xl mx-auto p-6 rounded-xl bg-[#FAF7F2] border-2 border-gold-primary shadow-md text-center animate-fadeIn"
+              className="max-w-xl mx-auto p-6 rounded-xl bg-[#FDF7F6] border-2 border-[#852718] shadow-md text-center animate-fadeIn"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
-              <div className="w-12 h-12 rounded-full bg-[#1A0709] text-gold-light text-2xl font-bold flex items-center justify-center mx-auto mb-3 border border-gold-primary/50 shadow-sm">
+              <div className="w-12 h-12 rounded-full bg-[#852718] text-white text-2xl font-bold flex items-center justify-center mx-auto mb-3 border border-[#C95A47] shadow-sm">
                 ✓
               </div>
               <h4 className="font-heading font-bold text-lg text-[#1A0709] mb-1">
                 Enquiry Successfully Submitted!
               </h4>
               <p className="text-xs text-[#521D24] mb-4">
-                Lead ID: {submittedLead.id} • Status: <strong className="text-gold-antique">{submittedLead.aiPriority}</strong>
+                Lead ID: {submittedLead.id} • Status: <strong className="text-[#852718]">{submittedLead.aiPriority}</strong>
               </p>
               
-              <div className="p-3.5 rounded bg-white border border-gold-border/40 text-xs text-[#1A0709] space-y-1 mb-5 text-left shadow-xs">
-                <p>AI Score: <strong className="text-gold-antique">{submittedLead.aiScore}/100</strong></p>
+              <div className="p-3.5 rounded bg-white border border-[#852718]/35 text-xs text-[#1A0709] space-y-1 mb-5 text-left shadow-xs">
+                <p>AI Score: <strong className="text-[#852718]">{submittedLead.aiScore}/100</strong></p>
                 <p>Action: {submittedLead.recommendedAction}</p>
               </div>
 
@@ -213,7 +213,7 @@ export default function QuickEnquirySection() {
                   setSubmittedLead(null);
                   setFormData({ name: '', mobile: '', area: '' });
                 }}
-                className="text-xs text-gold-antique hover:text-[#1A0709] underline uppercase cursor-pointer font-bold tracking-wider"
+                className="text-xs text-[#852718] hover:text-[#1A0709] underline uppercase cursor-pointer font-bold tracking-wider"
               >
                 ← Submit Another Enquiry
               </button>
@@ -235,7 +235,7 @@ export default function QuickEnquirySection() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                    className="w-full px-4 py-3 rounded bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-gold-primary focus:bg-white focus:ring-1 focus:ring-gold-primary/30 transition-all font-medium"
+                    className="w-full px-4 py-3 rounded bg-[#FDF7F6] border border-[#852718]/40 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-[#852718] focus:bg-white focus:ring-1 focus:ring-[#852718]/30 transition-all font-medium"
                   />
                 </div>
 
@@ -262,7 +262,7 @@ export default function QuickEnquirySection() {
                       })
                     }
                     style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                    className="w-full px-4 py-3 rounded bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-gold-primary focus:bg-white focus:ring-1 focus:ring-gold-primary/30 transition-all font-medium"
+                    className="w-full px-4 py-3 rounded bg-[#FDF7F6] border border-[#852718]/40 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-[#852718] focus:bg-white focus:ring-1 focus:ring-[#852718]/30 transition-all font-medium"
                   />
                 </div>
               </div>
@@ -281,7 +281,7 @@ export default function QuickEnquirySection() {
                   value={formData.area}
                   onChange={(e) => setFormData({ ...formData, area: e.target.value })}
                   style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-                  className="w-full px-4 py-3 rounded bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-gold-primary focus:bg-white focus:ring-1 focus:ring-gold-primary/30 transition-all font-medium"
+                  className="w-full px-4 py-3 rounded bg-[#FDF7F6] border border-[#852718]/40 text-[#1A0709] text-sm placeholder-stone-400 focus:outline-none focus:border-[#852718] focus:bg-white focus:ring-1 focus:ring-[#852718]/30 transition-all font-medium"
                 />
               </div>
 
@@ -290,7 +290,7 @@ export default function QuickEnquirySection() {
                   type="submit"
                   disabled={loading}
                   style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: '1.2px' }}
-                  className="quick-enquiry-submit-btn w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-3.5 rounded bg-[#1A0709] hover:bg-[#2D0E12] text-white text-xs sm:text-sm font-bold uppercase transition-all shadow-md disabled:opacity-50 cursor-pointer border border-gold-primary/40 hover:border-gold-primary"
+                  className="quick-enquiry-submit-btn w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-3.5 rounded bg-[#852718] hover:bg-[#661C11] text-white text-xs sm:text-sm font-bold uppercase transition-all shadow-md disabled:opacity-50 cursor-pointer border border-[#B94A38] hover:border-[#852718]"
                 >
                   <span>{loading ? 'EVALUATING AI SCORE...' : 'SUBMIT ENQUIRY'}</span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

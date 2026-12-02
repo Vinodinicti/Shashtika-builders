@@ -2,7 +2,7 @@ import React from 'react';
 
 /**
  * SiruvaniBlueprintSVG
- * Recreated to match the official Sakthivel's Avenue master plan flyer (Siruvani Main Road, Madawarayapuram).
+ * Recreated to match the official Sakthivel Avenue master plan flyer (Siruvani Main Road, Madawarayapuram).
  * DTCP Approval No: 261/2025 | Plots 1 to 47
  *
  * Key authentic architectural features matching the image:
@@ -149,7 +149,7 @@ export default function SiruvaniBlueprintSVG({
 
       {/* 2. Top Title & Heading matching flyer */}
       <text x="500" y="42" fontFamily="serif" fontSize="19" fontWeight="bold" fill="#1A3026" textAnchor="middle" letterSpacing="0.6">
-        Sakthivel's Avenue
+        Sakthivel Avenue
       </text>
       <text x="500" y="58" fontFamily="serif" fontSize="11" fontWeight="bold" fill="#2E523E" textAnchor="middle" letterSpacing="0.4">
         Site Layout Plan / தள வரைபடம்

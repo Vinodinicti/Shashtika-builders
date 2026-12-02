@@ -1,5 +1,5 @@
 // ==========================================================================
-// SHASHTIKA - SIRUVANI (SAKTHIVEL'S AVENUE) LAYOUT MASTERPLAN DATA
+// SHASHTIKA - SIRUVANI (SAKTHIVEL AVENUE) LAYOUT MASTERPLAN DATA
 // DTCP Approval No: 261/2025 | S.F.NO-89/1A2A, 89/1A3A1 & 89/1A3B
 // Siruvani Main Road, Madawarayapuram (Madhuvorayapuram), Coimbatore, Tamil Nadu
 // Google Maps: https://maps.app.goo.gl/n1LEUJfA8nMTBYZaA (WQWH+W57)
@@ -8,10 +8,10 @@
 
 export const SIRUVANI_METADATA = {
   id: "siruvani",
-  name: "SHASHTIKA SAKTHIVEL'S AVENUE",
-  shortName: "Siruvani Layout",
-  englishTitle: "LAYOUT PLAN SHOWING PROPOSED HOUSE SITES AT SAKTHIVEL'S AVENUE, SIRUVANI MAIN ROAD, MADHUVORAYAPURAM, COIMBATORE.",
-  tamilTitle: "சக்திவேல்ஸ் அவென்யூ - தள வரைபடம், சிறுவாணி மெயின் ரோடு, மதுவராயபுரம்",
+  name: "SHASHTIKA SAKTHIVEL AVENUE",
+  shortName: "Sakthivel Avenue",
+  englishTitle: "LAYOUT PLAN SHOWING PROPOSED HOUSE SITES AT SAKTHIVEL AVENUE, SIRUVANI MAIN ROAD, MADHUVORAYAPURAM, COIMBATORE.",
+  tamilTitle: "சக்திவேல் அவென்யூ - தள வரைபடம், சிறுவாணி மெயின் ரோடு, மதுவராயபுரம்",
   location: "Siruvani Main Road, WQWH+W57 Madawarayapuram, Coimbatore District, Tamil Nadu",
   googleMapsUrl: "https://maps.app.goo.gl/n1LEUJfA8nMTBYZaA",
   approvalNo: "DTCP APPROVED: 261/2025",
@@ -39,10 +39,10 @@ export const SIRUVANI_METADATA = {
     green: "Lush Western Ghats Foothills Atmosphere & Vastu Compliance"
   },
   locationHighlights: {
-    title: "Siruvani Layout Highlights",
-    subtitle: "WQWH+W57 Madawarayapuram, Siruvani Foothills Corridor",
+    title: "Sakthivel Avenue Highlights",
+    subtitle: "Siruvani • WQWH+W57 Madawarayapuram, Foothills Corridor",
     image: "/Images/Siruvani_Realistic_Plots.jpg",
-    imageCaption: "Sakthivel's Avenue - DTCP: 261/2025",
+    imageCaption: "Sakthivel Avenue - DTCP: 261/2025",
     tag: "LOCATION & AMENITIES",
     mapsUrl: "https://maps.app.goo.gl/n1LEUJfA8nMTBYZaA",
     points: [
@@ -60,11 +60,31 @@ export const SIRUVANI_METADATA = {
       { icon: "🧭", title: "100% Vastu House Sites", desc: "Engineered plots designed as per Vastu" }
     ],
     nearbyPlaces: [
-      { name: "Siruvani Waterfalls & Eco Foothills", time: "10 Mins", dist: "7.0 km" },
-      { name: "Isha Yoga Center & Dhyanalinga", time: "15 Mins", dist: "11 km" },
-      { name: "Karunya University & Matric Schools", time: "10 Mins", dist: "6.5 km" },
-      { name: "Perur Patteeswarar Ancient Temple", time: "18 Mins", dist: "14 km" },
-      { name: "Coimbatore City Center (RS Puram)", time: "30 Mins", dist: "22 km" }
+      {
+        name: "Siruvani Waterfalls & Eco Foothills",
+        desc: "Pristine Western Ghats waterfall destination renowned globally for the sweetest natural drinking water.",
+        image: "/Images/Siruvani_Waterfalls.jpg"
+      },
+      {
+        name: "Isha Yoga Center & Dhyanalinga",
+        desc: "Iconic spiritual and architectural landmark nestled peacefully at the scenic Velliangiri mountain foothills.",
+        image: "/Images/Isha_Yoga_Coimbatore.jpg"
+      },
+      {
+        name: "Karunya University & Matric Schools",
+        desc: "Esteemed residential university and quality CBSE/Matric schools bringing strong educational vibrancy.",
+        image: "/Images/Siruvani_Karunya_University.jpg"
+      },
+      {
+        name: "Perur Patteeswarar Ancient Temple",
+        desc: "Centuries-old Chola-era heritage temple celebrated along the Noyyal riverbanks for Dravidian stone carvings.",
+        image: "/Images/Siruvani_Perur_Temple.jpg"
+      },
+      {
+        name: "Coimbatore City Center (RS Puram)",
+        desc: "Premier urban hub offering upscale shopping, fine dining, medical centers, and railway connectivity.",
+        image: "/Images/Siruvani_RS_Puram.jpg"
+      }
     ]
   }
 };

@@ -9,7 +9,7 @@
 export const KOVILPALAYAM_METADATA = {
   id: "kovilpalayam",
   name: "SHASHTIKA MAGIZHUM NAGAR",
-  shortName: "Kovilpalayam Layout",
+  shortName: "Magizhum Nagar",
   englishTitle: "LAYOUT PLAN SHOWING THE HOUSE SITES IN KOVILPALAYAM COIMBATORE",
   tamilTitle: "மகிழும் நகர் - பொள்ளாச்சி மெயின் ரோடு, கோவில்பாளையம்",
   subTitleBanner: "உங்கள் கனவு மனையை மகிழும் நகரில் இன்றே வாங்குங்கள்",
@@ -41,8 +41,8 @@ export const KOVILPALAYAM_METADATA = {
   },
   contactPhones: ["63813 78235", "96296 75851", "93635 99754"],
   locationHighlights: {
-    title: "Kovilpalayam Layout Highlights",
-    subtitle: "Pollachi Main Road Corridor, Coimbatore District",
+    title: "Magizhum Nagar Highlights",
+    subtitle: "Kovilpalayam • Pollachi Main Road Corridor, Coimbatore District",
     image: "/Images/Kovilpalayam_Realistic_Plots.jpg",
     imageCaption: "Magizhum Nagar - 32 DTCP Villa Plots",
     tag: "LOCATION & AMENITIES",
@@ -62,11 +62,31 @@ export const KOVILPALAYAM_METADATA = {
       { icon: "🧭", title: "100% Vastu Sites", desc: "Approved individual villa sites as per Vastu" }
     ],
     nearbyPlaces: [
-      { name: "Pollachi Main Road State Highway", time: "Direct (0 Min)", dist: "Frontage" },
-      { name: "Kinathukadavu Railway Station & Town", time: "8 Mins", dist: "5.5 km" },
-      { name: "Pollachi Town Center & Commercial Hub", time: "10 Mins", dist: "8.0 km" },
-      { name: "Eachanari Temple & Malumichampatti", time: "15 Mins", dist: "14 km" },
-      { name: "Leading Engineering & Matric Schools", time: "5-10 Mins", dist: "3.5 km" }
+      {
+        name: "Pollachi Main Road State Highway",
+        desc: "Direct frontage on the wide 4-lane Coimbatore–Pollachi corridor ensuring seamless daily city commuting.",
+        image: "/Images/Kovilpalayam_Highway_Corridor.jpg"
+      },
+      {
+        name: "Kinathukadavu Railway Station & Town",
+        desc: "Fast-growing suburban hub with passenger rail connectivity, weekly markets, banks, and healthcare centers.",
+        image: "/Images/Kovilpalayam_Kinathukadavu_Station.jpg"
+      },
+      {
+        name: "Pollachi Town Center & Commercial Hub",
+        desc: "Bustling commercial district with supermarkets, multi-specialty hospitals, retail showrooms, and dining.",
+        image: "/Images/Kovilpalayam_Pollachi_Hub.jpg"
+      },
+      {
+        name: "Eachanari Temple & Malumichampatti",
+        desc: "Historic Eachanari Vinayagar Temple corridor surrounded by thriving IT parks, industries, and colleges.",
+        image: "/Images/Kovilpalayam_Eachanari_Temple.jpg"
+      },
+      {
+        name: "Leading Engineering & Matric Schools",
+        desc: "Renowned CBSE academies, matriculation schools, and engineering campuses serving families in South Coimbatore.",
+        image: "/Images/Kovilpalayam_Engineering_Schools.jpg"
+      }
     ]
   }
 };

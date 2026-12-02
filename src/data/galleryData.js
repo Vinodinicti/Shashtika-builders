@@ -22,7 +22,7 @@ export const DEFAULT_GALLERY_IMAGES = [
   {
     id: 'gal-1',
     src: '/Images/Shashtika_Palm_Layout.jpg',
-    title: 'Kambalampatti DTCP Approved Township (64 Plots)',
+    title: 'Kambalampatti Sakthivel Avenue (64 Plots)',
     category: 'roads',
     categoryLabel: 'PLOTTED LAYOUT',
     location: 'Kambalapatti Village, Anaimalai Taluk',
@@ -40,7 +40,7 @@ export const DEFAULT_GALLERY_IMAGES = [
   {
     id: 'gal-3',
     src: '/Images/Shashtika_Plot_Milestone_Avenue.jpg',
-    title: "Siruvani Sakthivel's Avenue (47 Plots)",
+    title: 'Siruvani Sakthivel Avenue (47 Plots)',
     category: 'roads',
     categoryLabel: 'FOOTHILLS PLOTS',
     location: 'Siruvani Main Road, Madawarayapuram',
@@ -142,7 +142,7 @@ export const DEFAULT_GALLERY_IMAGES = [
     title: 'Individual Plot Demarcation & Marker Alignment',
     category: 'construction',
     categoryLabel: 'DEMARCATION',
-    location: 'Kovilpalayam Layout',
+    location: 'Magizhum Nagar, Kovilpalayam',
     desc: 'Official survey demarcation markers aligning plot boundaries directly in accordance with DTCP layout sanctions.'
   },
   {

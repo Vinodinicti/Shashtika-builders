@@ -36,8 +36,8 @@ export default function NavigationDrawer({ isOpen, onClose, currentRoute = 'home
         onClick={onClose}
       />
 
-      {/* Drawer Container with Crisp White Theme & Gold Border - Matches Header & Footer */}
-      <div className="nav-drawer-panel relative w-[52vw] min-w-[195px] max-w-[240px] sm:w-[350px] sm:max-w-[360px] bg-white h-full border-l-2 border-gold-primary/60 p-4 sm:p-7 flex flex-col justify-between shadow-[-15px_0_45px_rgba(26,7,9,0.18)] z-20 transition-transform duration-300">
+      {/* Drawer Container with Crisp White Theme & Deep Red Accent */}
+      <div className="nav-drawer-panel relative w-[52vw] min-w-[195px] max-w-[240px] sm:w-[350px] sm:max-w-[360px] bg-white h-full border-l-2 border-[#852718]/50 p-4 sm:p-7 flex flex-col justify-between shadow-[-15px_0_45px_rgba(26,7,9,0.18)] z-20 transition-transform duration-300">
         <div>
           {/* Header */}
           <div className="flex items-center justify-between pb-3 sm:pb-4">
@@ -45,21 +45,21 @@ export default function NavigationDrawer({ isOpen, onClose, currentRoute = 'home
               <span className="font-heading font-extrabold text-lg sm:text-2xl text-[#1A0709] tracking-[1.5px] sm:tracking-[2px]">
                 SHASHTIKA
               </span>
-              <span className="font-mono text-[7px] sm:text-[9px] tracking-[1px] sm:tracking-[2px] text-[#99793B] uppercase font-bold -mt-0.5">
+              <span className="font-mono text-[7px] sm:text-[9px] tracking-[1px] sm:tracking-[2px] text-[#852718] uppercase font-bold -mt-0.5">
                 PREMIUM DEVELOPMENTS
               </span>
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-gold-primary/60 flex items-center justify-center text-[#1A0709] hover:bg-[#1A0709] hover:text-gold-light hover:border-gold-primary transition-all duration-200 text-lg sm:text-xl font-light cursor-pointer ml-2"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-[#852718]/55 flex items-center justify-center text-[#852718] hover:bg-[#852718] hover:text-white hover:border-[#852718] transition-all duration-200 text-lg sm:text-xl font-light cursor-pointer ml-2"
               aria-label="Close Navigation"
             >
               &times;
             </button>
           </div>
 
-          {/* Gold Divider Line */}
-          <div className="w-full h-[1px] bg-gold-border/40 mb-4 sm:mb-8" />
+          {/* Red Divider Line */}
+          <div className="w-full h-[1px] bg-[#852718]/25 mb-4 sm:mb-8" />
 
           {/* Navigation Links */}
           <nav className="flex flex-col gap-2 sm:gap-3">
@@ -77,12 +77,12 @@ export default function NavigationDrawer({ isOpen, onClose, currentRoute = 'home
                   }}
                   className={`group flex items-center px-3 py-2 sm:px-4 sm:py-3 rounded transition-all duration-200 font-heading font-semibold text-[0.88rem] sm:text-[1.18rem] tracking-[1px] sm:tracking-[1.5px] border ${
                     isActive
-                      ? 'bg-[#1A0709] border-[#1A0709] text-white shadow-md'
-                      : 'border-transparent text-[#1A0709] hover:text-gold-antique hover:bg-[#F5EFEB] hover:border-gold-primary/30'
+                      ? 'bg-[#852718] border-[#631B10] text-white shadow-md'
+                      : 'border-transparent text-[#1A0709] hover:text-[#852718] hover:bg-[#FAFAFA] hover:border-[#852718]/35'
                   }`}
                 >
                   <span className={`font-mono text-[0.70rem] sm:text-[0.82rem] font-bold tracking-wider mr-2 sm:mr-4 transition-colors ${
-                    isActive ? 'text-gold-light' : 'text-[#99793B] group-hover:text-gold-antique'
+                    isActive ? 'text-white/90' : 'text-[#852718] group-hover:text-[#631B10]'
                   }`}>
                     {link.num}
                   </span>
@@ -98,7 +98,7 @@ export default function NavigationDrawer({ isOpen, onClose, currentRoute = 'home
           <a
             href="#admin"
             onClick={onClose}
-            className="w-[40px] h-[40px] sm:w-[52px] sm:h-[52px] rounded-full flex items-center justify-center bg-gradient-to-br from-[#1A0709] via-[#2D0E12] to-[#1A0709] text-gold-light border border-gold-primary/50 shadow-[0_4px_16px_rgba(26,7,9,0.25)] hover:scale-110 hover:bg-gold-primary hover:text-espresso-950 transition-all duration-300 cursor-pointer group"
+            className="w-[40px] h-[40px] sm:w-[52px] sm:h-[52px] rounded-full flex items-center justify-center bg-[#852718] text-white border border-[#631B10] shadow-[0_4px_16px_rgba(133,39,24,0.28)] hover:scale-110 hover:bg-[#631B10] transition-all duration-300 cursor-pointer group"
             title="Admin Portal"
             aria-label="Admin Portal"
           >

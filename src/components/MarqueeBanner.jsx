@@ -3,10 +3,10 @@ import React from 'react';
 export default function MarqueeBanner() {
   const marqueeItems = [
     { badge: 'PRIME LOCATIONS', text: 'KAMBALAMPATTI • SIRUVANI • KOVILPALAYAM', type: 'primary' },
-    { badge: 'ONGOING', text: 'KAMBALAMPATTI (64 PLOTS) • KOVILPALAYAM (32 PLOTS) • SIRUVANI (47 PLOTS)', type: 'terracotta' },
+    { badge: 'ONGOING', text: 'SAKTHIVEL AVENUE - KAMBALAMPATTI (64 PLOTS) • MAGIZHUM NAGAR - KOVILPALAYAM (32 PLOTS) • SAKTHIVEL AVENUE - SIRUVANI (47 PLOTS)', type: 'terracotta' },
     { badge: 'DTCP APPROVED', text: '100% CLEAR TITLES & IMMEDIATE REGISTRATION IN COIMBATORE REGION', type: 'primary' },
     { badge: 'COMPLETED', text: '24 DTCP APPROVED LAYOUTS DELIVERED • 1500+ HAPPY CUSTOMERS', type: 'terracotta' },
-    { badge: 'HERITAGE', text: 'SINCE 1999 • 25+ YEARS TRUSTED PLOT DEVELOPERS & BUILDERS', type: 'primary' },
+    { badge: 'HERITAGE', text: 'SINCE 1999 • 26+ YEARS TRUSTED PLOT DEVELOPERS & BUILDERS', type: 'primary' },
   ];
 
   const renderContent = (ariaHidden = false) => (
@@ -17,22 +17,22 @@ export default function MarqueeBanner() {
             <span
               className={`font-mono text-[10px] px-2 py-0.5 rounded font-bold tracking-wider ${
                 item.type === 'terracotta'
-                  ? 'bg-terracotta text-cream'
-                  : 'bg-gold-primary text-espresso-950'
+                  ? 'bg-[#A83B28] text-cream'
+                  : 'bg-[#852718] text-cream'
               }`}
             >
               {item.badge}
             </span>
             <span>{item.text}</span>
           </div>
-          <div className="marquee-divider text-gold-antique text-xs">◆</div>
+          <div className="marquee-divider text-[#852718] text-xs">◆</div>
         </React.Fragment>
       ))}
     </div>
   );
 
   return (
-    <div className="w-full creamy-smoky-sandal-canvas border-y border-gold-primary/60 py-3.5 overflow-hidden relative z-20 shadow-sm">
+    <div className="w-full bg-white border-y border-[#852718]/45 py-2.5 overflow-hidden relative z-20 shadow-sm">
       <div className="marquee-track">
         {renderContent(false)}
         {renderContent(true)}

@@ -6,7 +6,7 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="footer-section bg-white text-[#1A0709] pt-8 pb-5 sm:pt-9 sm:pb-5 border-t-2 border-gold-primary/50 shadow-[0_-8px_30px_rgba(0,0,0,0.06)] relative z-20">
+      <footer className="footer-section bg-white text-[#1A0709] pt-8 pb-5 sm:pt-9 sm:pb-5 border-t-2 border-[#852718]/45 shadow-[0_-8px_30px_rgba(0,0,0,0.06)] relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="footer-main-grid grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10 mb-5 sm:mb-6">
             
@@ -16,20 +16,20 @@ export default function Footer() {
                 <img
                   src="/Images/Shashtika_Emblem.png"
                   alt="SHASHTIKA Emblem"
-                  className="h-[28px] sm:h-[30px] w-auto object-contain rounded border border-gold-primary/50 shadow-[0_2px_8px_rgba(0,0,0,0.12)] footer-brand-img"
+                  className="h-[28px] sm:h-[30px] w-auto object-contain rounded border border-[#852718]/40 shadow-[0_2px_8px_rgba(0,0,0,0.12)] footer-brand-img"
                 />
                 <span className="font-heading font-black text-xl sm:text-2xl tracking-wider text-[#1A0709] footer-brand-title">
                   SHASHTIKA
                 </span>
               </div>
-              <span className="font-mono text-[9.5px] sm:text-[10px] tracking-[1.5px] text-[#1A0709] uppercase block mb-2 footer-brand-sub font-black">
-                PLOT DEVELOPERS &amp; BUILDERS • 25+ YEARS OF TRUST
+              <span className="font-mono text-[9.5px] sm:text-[10px] tracking-[1.5px] text-[#852718] uppercase block mb-2 footer-brand-sub font-black">
+                PLOT DEVELOPERS &amp; BUILDERS • 26+ YEARS OF TRUST
               </span>
               <p className="font-body text-xs text-[#1A0709] font-bold leading-relaxed mb-3 footer-brand-desc">
                 Pioneering premium DTCP &amp; RERA approved plot enclaves, farm residency layouts, and custom building construction across Kambalampatti, Siruvani &amp; Kovilpalayam.
               </p>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#FAF7F2] border border-[#1A0709]/30 text-[9.5px] font-mono font-black text-[#1A0709] tracking-wider uppercase footer-cert-badge shadow-2xs">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1A0709" strokeWidth="2.5">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-white border border-[#852718]/40 text-[9.5px] font-mono font-black text-[#852718] tracking-wider uppercase footer-cert-badge shadow-2xs">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#852718" strokeWidth="2.5">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
                 <span>100% LEGAL &amp; DTCP APPROVED</span>
@@ -38,21 +38,21 @@ export default function Footer() {
 
             {/* Col 2: Navigation Links */}
             <div className="footer-col footer-col-links">
-              <h4 className="font-mono text-[11px] sm:text-xs font-black tracking-widest text-[#1A0709] uppercase mb-2.5 footer-col-title">
+              <h4 className="font-mono text-[11px] sm:text-xs font-black tracking-widest text-[#852718] uppercase mb-2.5 footer-col-title">
                 QUICK LINKS
               </h4>
               <ul className="footer-nav-list space-y-1.5 sm:space-y-2 font-body text-xs text-[#1A0709]">
-                <li><a href="#" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="font-bold text-[#1A0709] hover:text-[#99793B] transition-colors">Home</a></li>
-                <li><a href="#plots" className="font-bold text-[#1A0709] hover:text-[#99793B] transition-colors">Find Plots</a></li>
-                <li><a href="#about" className="font-bold text-[#1A0709] hover:text-[#99793B] transition-colors">About Us</a></li>
-                <li><a href="#gallery" className="font-bold text-[#1A0709] hover:text-[#99793B] transition-colors">Gallery</a></li>
-                <li><a href="#contact" className="font-bold text-[#1A0709] hover:text-[#99793B] transition-colors">Contact</a></li>
+                <li><a href="#" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="font-bold text-[#1A0709] hover:text-[#852718] transition-colors">Home</a></li>
+                <li><a href="#plots" className="font-bold text-[#1A0709] hover:text-[#852718] transition-colors">Find Plots</a></li>
+                <li><a href="#about" className="font-bold text-[#1A0709] hover:text-[#852718] transition-colors">About Us</a></li>
+                <li><a href="#gallery" className="font-bold text-[#1A0709] hover:text-[#852718] transition-colors">Gallery</a></li>
+                <li><a href="#contact" className="font-bold text-[#1A0709] hover:text-[#852718] transition-colors">Contact</a></li>
               </ul>
             </div>
 
             {/* Col 3: Direct Contact & Socials */}
             <div className="footer-col footer-col-contact">
-              <h4 className="font-mono text-[11px] sm:text-xs font-black tracking-widest text-[#1A0709] uppercase mb-2 footer-col-title">
+              <h4 className="font-mono text-[11px] sm:text-xs font-black tracking-widest text-[#852718] uppercase mb-2 footer-col-title">
                 DIRECT CONTACT
               </h4>
               <p className="font-body text-xs text-[#1A0709] font-bold leading-relaxed mb-2.5 footer-contact-desc">
@@ -64,7 +64,7 @@ export default function Footer() {
                 {/* Phone Call */}
                 <a
                   href="tel:+919363599754"
-                  className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] hover:bg-gold-primary hover:text-white hover:border-gold-primary flex items-center justify-center transition-all duration-300 shadow-2xs hover:scale-105"
+                  className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-white border border-[#852718]/40 text-[#852718] hover:bg-[#852718] hover:text-white hover:border-[#852718] flex items-center justify-center transition-all duration-300 shadow-2xs hover:scale-105"
                   title="Call Helpline (+91 93635 99754)"
                   aria-label="Call Helpline"
                 >
@@ -78,7 +78,7 @@ export default function Footer() {
                   href="https://wa.me/919363599754?text=Hello%20SHASHTIKA,%20I%20want%20to%20enquire%20about%20plots"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] hover:bg-[#1A0709] hover:text-[#E5D2A6] hover:border-gold-primary flex items-center justify-center transition-all duration-300 shadow-2xs hover:scale-105"
+                  className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-white border border-[#852718]/40 text-[#852718] hover:bg-[#852718] hover:text-white hover:border-[#852718] flex items-center justify-center transition-all duration-300 shadow-2xs hover:scale-105"
                   title="Chat on WhatsApp (+91 93635 99754)"
                   aria-label="Chat on WhatsApp"
                 >
@@ -92,7 +92,7 @@ export default function Footer() {
                   href="https://www.instagram.com/shashtikadevelopers?obrf=cnducHcweGx5OGxz"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] hover:bg-[#E1306C] hover:text-white hover:border-[#E1306C] flex items-center justify-center transition-all duration-300 shadow-2xs hover:scale-105"
+                  className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-white border border-[#852718]/40 text-[#852718] hover:bg-[#E1306C] hover:text-white hover:border-[#E1306C] flex items-center justify-center transition-all duration-300 shadow-2xs hover:scale-105"
                   title="Follow on Instagram"
                   aria-label="Follow on Instagram"
                 >
@@ -106,7 +106,7 @@ export default function Footer() {
                 {/* Email */}
                 <a
                   href="mailto:shashtikadevelopers@gmail.com"
-                  className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-[#FAF7F2] border border-gold-border/70 text-[#1A0709] hover:bg-gold-primary hover:text-white hover:border-gold-primary flex items-center justify-center transition-all duration-300 shadow-2xs hover:scale-105"
+                  className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-white border border-[#852718]/40 text-[#852718] hover:bg-[#852718] hover:text-white hover:border-[#852718] flex items-center justify-center transition-all duration-300 shadow-2xs hover:scale-105"
                   title="Send Email (shashtikadevelopers@gmail.com)"
                   aria-label="Send Email"
                 >
@@ -118,21 +118,21 @@ export default function Footer() {
               </div>
 
               {/* Quick Contact Info */}
-              <div className="mt-2.5 pt-2 border-t border-gold-border/40 font-mono text-[11px] text-[#1A0709] footer-helpline-box">
+              <div className="mt-2.5 pt-2 border-t border-[#852718]/25 font-mono text-[11px] text-[#1A0709] footer-helpline-box">
                 <div>
-                  <span className="font-bold text-[#1A0709]">Helpline: </span>
-                  <a href="tel:+919363599754" className="text-[#1A0709] font-black hover:underline">
+                  <span className="font-bold text-[#852718]">Helpline: </span>
+                  <a href="tel:+919363599754" className="text-[#1A0709] font-black hover:text-[#852718] hover:underline">
                     +91 93635 99754
                   </a>
                 </div>
                 <div className="mt-0.5">
-                  <span className="font-bold text-[#1A0709]">Email: </span>
-                  <a href="mailto:shashtikadevelopers@gmail.com" className="text-[#1A0709] font-black hover:underline break-all">
+                  <span className="font-bold text-[#852718]">Email: </span>
+                  <a href="mailto:shashtikadevelopers@gmail.com" className="text-[#1A0709] font-black hover:text-[#852718] hover:underline break-all">
                     shashtikadevelopers@gmail.com
                   </a>
                 </div>
                 <div className="mt-1 text-[10.5px] leading-snug">
-                  <span className="font-black text-[#1A0709]">Office Address: </span>
+                  <span className="font-black text-[#852718]">Office Address: </span>
                   <span className="text-[#1A0709] font-bold font-sans block mt-0.5 text-[11px] leading-snug">
                     4/598 Near Apollo Pharmacy Sarojini Naidu Road Coimbatore, Close to Siddhapudur, New Siddhapudur, Coimbatore
                   </span>
@@ -143,28 +143,28 @@ export default function Footer() {
           </div>
 
           {/* Footer Bottom Bar */}
-          <div className="footer-bottom-bar pt-3.5 sm:pt-4 border-t border-gold-border/40 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 font-mono text-[10.5px] sm:text-[11px] text-[#1A0709] font-bold text-center sm:text-left">
+          <div className="footer-bottom-bar pt-3.5 sm:pt-4 border-t border-[#852718]/25 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 font-mono text-[10.5px] sm:text-[11px] text-[#1A0709] font-bold text-center sm:text-left">
             <span className="text-[#1A0709] font-bold">© 2026 SHASHTIKA Plot Developers and Builders. All Rights Reserved.</span>
             
             <div className="flex items-center gap-2 sm:gap-3 text-[#1A0709] font-bold">
               <button
                 type="button"
                 onClick={() => setLegalModalType('privacy')}
-                className="hover:text-[#99793B] underline cursor-pointer text-[#1A0709] font-bold"
+                className="hover:text-[#852718] underline cursor-pointer text-[#1A0709] font-bold"
               >
                 Privacy Policy
               </button>
-              <span>•</span>
+              <span className="text-[#852718]">•</span>
               <button
                 type="button"
                 onClick={() => setLegalModalType('terms')}
-                className="hover:text-[#99793B] underline cursor-pointer text-[#1A0709] font-bold"
+                className="hover:text-[#852718] underline cursor-pointer text-[#1A0709] font-bold"
               >
                 Terms &amp; Conditions
               </button>
             </div>
 
-            <span className="text-[#1A0709] font-bold">Coimbatore &amp; Pollachi, Tamil Nadu</span>
+            <span className="text-[#852718] font-bold">Coimbatore &amp; Pollachi, Tamil Nadu</span>
           </div>
         </div>
       </footer>

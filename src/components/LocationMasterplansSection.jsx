@@ -213,18 +213,11 @@ export default function LocationMasterplansSection() {
   };
 
   return (
-    <section id="location-masterplans-section" className="py-20 creamy-smoky-sandal-canvas relative overflow-hidden">
-      {/* Atmospheric Smokey Sandal/Biscuit Motion Overlay */}
-      <div className="smokey-sandal-overlay" aria-hidden="true">
-        <div className="smokey-sandal-cloud-1" />
-        <div className="smokey-sandal-cloud-2" />
-        <div className="smokey-sandal-cloud-3" />
-        <div className="smokey-sandal-wisp" />
-      </div>
+    <section id="location-masterplans-section" className="pt-7 pb-12 sm:pt-8 sm:pb-14 bg-white relative overflow-hidden">
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Heading */}
-        <div className="location-section-header text-center max-w-2xl mx-auto mb-14">
+        <div className="location-section-header text-center max-w-2xl mx-auto mb-8 sm:mb-9">
           <span className="architectural-tag">TAMILNADU REGIONAL CORRIDORS</span>
           <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[#1A0709] mt-2 mb-3 tracking-wide uppercase">
             REGIONAL LOCATION MASTER PLANS
@@ -268,10 +261,10 @@ export default function LocationMasterplansSection() {
                 <div className="location-card-body">
                   <div>
                     <span className="architectural-tag text-gold">
-                      {item.city}
+                      {(item.title || '').replace(/^SHASHTIKA\s+/i, '')}
                     </span>
                     <h3 className="location-card-title">
-                      {item.title}
+                      {item.city}
                     </h3>
                     <p className="location-card-desc">
                       {item.desc}
@@ -299,7 +292,7 @@ export default function LocationMasterplansSection() {
                       type="button"
                       className="btn btn-outline-olive btn-sm location-card-btn"
                     >
-                      <span>View Details →</span>
+                      <span>Details</span>
                     </button>
                   </div>
                 </div>
@@ -319,12 +312,12 @@ export default function LocationMasterplansSection() {
           />
 
           {/* Modal Container */}
-          <div className="location-masterplan-modal relative w-full max-w-5xl bg-biscuit-50 rounded-2xl border-2 border-gold-primary shadow-2xl p-4 sm:p-7 z-10 max-h-[92vh] overflow-y-auto">
+          <div className="location-masterplan-modal relative w-full max-w-5xl bg-[#FFFDFB] rounded-2xl border-2 border-[#852718] shadow-2xl p-4 sm:p-7 z-10 max-h-[92vh] overflow-y-auto">
             {/* Close Button */}
             <button
               onClick={closeModal}
               aria-label="Close Modal"
-              className="absolute top-4 right-4 w-9 h-9 rounded-full border border-gold-border flex items-center justify-center text-espresso-800 hover:bg-espresso-900 hover:text-cream transition-colors text-xl cursor-pointer z-20"
+              className="absolute top-4 right-4 w-9 h-9 rounded-full border border-[#852718]/45 flex items-center justify-center text-[#852718] hover:bg-[#852718] hover:text-white transition-colors text-xl cursor-pointer z-20"
             >
               &times;
             </button>
@@ -332,10 +325,15 @@ export default function LocationMasterplansSection() {
             {/* UNIFIED INTERACTIVE BLUEPRINT VIEW FOR ALL 3 LOCATIONS */}
             <div>
               {/* Header */}
-              <div className="mb-4 pr-10 border-b border-gold-border/30 pb-3">
+              <div className="mb-4 pr-10 border-b border-[#852718]/25 pb-3">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="architectural-tag text-gold-antique">
-                    {currentMetadata?.name || activePlan?.title}
+                  <span className="architectural-tag text-[#852718]">
+                    {selectedCity === 'kambalampatti'
+                      ? 'KAMBALAMPATTI'
+                      : selectedCity === 'kovilpalayam'
+                      ? 'KOVILPALAYAM'
+                      : 'SIRUVANI'}{' '}
+                    — {(currentMetadata?.shortName || currentMetadata?.name || activePlan?.title || '').toUpperCase()}
                   </span>
                   <span className="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#1D4D27]/15 text-[#1D4D27] border border-[#1D4D27]/30">
                     {currentMetadata?.approvalNo || activePlan?.approval}
@@ -356,8 +354,8 @@ export default function LocationMasterplansSection() {
                   onClick={() => setSelectedFilter('ALL')}
                   className={`px-3 py-1.5 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
                     selectedFilter === 'ALL'
-                      ? 'bg-espresso-950 text-cream shadow-sm'
-                      : 'bg-biscuit-100 text-espresso-800 hover:bg-biscuit-200 border border-gold-border/40'
+                      ? 'bg-[#852718] text-white shadow-sm'
+                      : 'bg-[#FDF7F6] text-espresso-800 hover:bg-[#F7E9E6] border border-[#852718]/35'
                   }`}
                 >
                   ALL ({activeStats.total})
@@ -403,11 +401,11 @@ export default function LocationMasterplansSection() {
                 </button>
 
                 {/* Zoom Controls */}
-                <div className="ml-auto hidden sm:flex items-center gap-1 bg-biscuit-100 rounded border border-gold-border px-2 py-1">
+                <div className="ml-auto hidden sm:flex items-center gap-1 bg-[#FDF7F6] rounded border border-[#852718]/40 px-2 py-1">
                   <button
                     type="button"
                     onClick={() => setZoomLevel((z) => Math.max(0.7, z - 0.15))}
-                    className="px-1.5 font-mono font-bold text-sm text-espresso-900 hover:text-gold-antique cursor-pointer"
+                    className="px-1.5 font-mono font-bold text-sm text-espresso-900 hover:text-[#852718] cursor-pointer"
                     title="Zoom Out"
                   >
                     -
@@ -418,7 +416,7 @@ export default function LocationMasterplansSection() {
                   <button
                     type="button"
                     onClick={() => setZoomLevel((z) => Math.min(1.8, z + 0.15))}
-                    className="px-1.5 font-mono font-bold text-sm text-espresso-900 hover:text-gold-antique cursor-pointer"
+                    className="px-1.5 font-mono font-bold text-sm text-espresso-900 hover:text-[#852718] cursor-pointer"
                     title="Zoom In"
                   >
                     +
@@ -426,7 +424,7 @@ export default function LocationMasterplansSection() {
                   <button
                     type="button"
                     onClick={() => setZoomLevel(1)}
-                    className="text-[10px] font-mono text-gold-antique hover:underline ml-1 cursor-pointer"
+                    className="text-[10px] font-mono font-bold text-[#852718] hover:underline ml-1 cursor-pointer"
                   >
                     RESET
                   </button>
@@ -434,7 +432,7 @@ export default function LocationMasterplansSection() {
               </div>
 
               {/* Interactive SVG Masterplan Blueprint Canvas */}
-              <div className="location-modal-svg-wrap relative bg-[#FCFAF5] border border-gold-border/70 rounded-xl p-2 sm:p-4 overflow-auto flex justify-center items-center shadow-inner min-h-[240px] sm:min-h-[420px] max-h-[580px]">
+              <div className="location-modal-svg-wrap relative bg-[#FFFCFB] border border-[#852718]/40 rounded-xl p-2 sm:p-4 overflow-auto flex justify-center items-center shadow-inner min-h-[240px] sm:min-h-[420px] max-h-[580px]">
                 <div
                   className="w-full flex justify-center transition-transform duration-200"
                   style={{
@@ -764,8 +762,8 @@ export default function LocationMasterplansSection() {
                 </div>
 
                 {/* Mobile Tap Hint */}
-                <div className="flex sm:hidden items-center justify-between text-[11px] font-mono text-espresso-700 px-1 py-1.5 mt-1 border-t border-gold-border/20">
-                  <span className="flex items-center gap-1.5 text-gold-antique font-bold">
+                <div className="flex sm:hidden items-center justify-between text-[11px] font-mono text-espresso-700 px-1 py-1.5 mt-1 border-t border-[#852718]/25">
+                  <span className="flex items-center gap-1.5 text-[#852718] font-bold">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                     Tap any plot to view details
                   </span>
@@ -775,11 +773,11 @@ export default function LocationMasterplansSection() {
                 {/* Selected Plot Inspector Card */}
                 {selectedPlot && (
                   <div
-                    className="mt-4 p-4 rounded-xl bg-white border border-slate-200 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-slate-800"
+                    className="mt-4 p-4 rounded-xl bg-white border border-[#852718]/45 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-slate-800"
                     style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-slate-900 flex flex-col items-center justify-center text-white flex-shrink-0">
+                      <div className="w-12 h-12 rounded-lg bg-[#852718] flex flex-col items-center justify-center text-white flex-shrink-0">
                         <span className="text-[10px] uppercase font-semibold text-slate-300">PLOT</span>
                         <span className="text-base font-bold leading-none">{selectedPlot.number}</span>
                       </div>
@@ -793,6 +791,7 @@ export default function LocationMasterplansSection() {
                           </span>
                         </div>
                         <div className="text-xs text-slate-600 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                          <span>Location: <strong className="text-slate-900 font-semibold">{selectedCity === 'kambalampatti' ? 'Kambalampatti' : selectedCity === 'kovilpalayam' ? 'Kovilpalayam' : 'Siruvani'} — {currentMetadata?.shortName || currentMetadata?.name}</strong></span>
                           <span>Facing: <strong className="text-slate-900 font-semibold">{selectedPlot.facing}</strong></span>
                           <span>Road: <strong className="text-slate-900 font-semibold">{selectedPlot.road}</strong></span>
                           {selectedPlot.dim && <span>Dim: <strong className="text-slate-900 font-semibold">{selectedPlot.dim}</strong></span>}
@@ -824,7 +823,7 @@ export default function LocationMasterplansSection() {
                 )}
 
                 {/* Minimal Color Legend */}
-                <div className="flex flex-wrap items-center justify-center gap-4 py-2.5 px-4 mt-3 bg-biscuit-100 rounded-lg border border-gold-border/40 text-xs font-mono">
+                <div className="flex flex-wrap items-center justify-center gap-4 py-2.5 px-4 mt-3 bg-[#FDF7F6] rounded-lg border border-[#852718]/35 text-xs font-mono">
                   <span className="flex items-center gap-1.5 text-espresso-900 font-semibold">
                     <span className="w-3.5 h-3.5 rounded bg-[#1D4D27] inline-block" /> AVAILABLE ({activeStats.available})
                   </span>
@@ -837,18 +836,18 @@ export default function LocationMasterplansSection() {
                 </div>
 
                 {/* Footer Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-gold-border/30">
+                <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-[#852718]/25">
                   <a
                     href="#plots"
                     onClick={closeModal}
-                    className="px-5 py-2.5 rounded bg-gold-primary hover:bg-gold-light text-espresso-950 font-mono text-xs font-extrabold tracking-wider transition-all shadow-md flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded bg-[#852718] hover:bg-[#661C11] text-white font-mono text-xs font-extrabold tracking-wider transition-all shadow-md flex items-center gap-1.5"
                   >
                     EXPLORE FULL {currentMetadata?.totalPlots ? `${currentMetadata.totalPlots} PLOTS` : 'PLOTS'} IN PLOTS PAGE →
                   </a>
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="px-5 py-2.5 rounded border border-gold-primary text-espresso-900 hover:bg-gold-primary/20 font-mono text-xs font-bold tracking-wider transition-all cursor-pointer"
+                    className="px-5 py-2.5 rounded border border-[#852718] text-[#852718] hover:bg-[#852718]/10 font-mono text-xs font-bold tracking-wider transition-all cursor-pointer"
                   >
                     CLOSE
                   </button>

@@ -13,10 +13,10 @@ export default function LegalModal({ type, onClose }) {
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-2xl bg-biscuit-50 rounded-xl border border-gold-primary shadow-2xl p-6 sm:p-8 z-10 max-h-[85vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-4 border-b border-gold-border/40 mb-4">
+      <div className="relative w-full max-w-2xl bg-white rounded-xl border-2 border-[#852718] shadow-2xl p-6 sm:p-8 z-10 max-h-[85vh] overflow-y-auto">
+        <div className="flex items-center justify-between pb-4 border-b border-[#852718]/25 mb-4">
           <div className="flex items-center gap-2 text-espresso-900">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#852718" strokeWidth="2">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
             <h3 className="font-heading font-bold text-lg text-espresso-900">
@@ -25,7 +25,7 @@ export default function LegalModal({ type, onClose }) {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full border border-gold-border flex items-center justify-center text-espresso-800 hover:bg-espresso-900 hover:text-cream text-xl transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full border border-[#852718]/45 flex items-center justify-center text-[#852718] hover:bg-[#852718] hover:text-white text-xl transition-colors cursor-pointer"
           >
             &times;
           </button>
@@ -65,10 +65,10 @@ export default function LegalModal({ type, onClose }) {
           )}
         </div>
 
-        <div className="pt-6 mt-6 border-t border-gold-border/20 flex justify-end">
+        <div className="pt-6 mt-6 border-t border-[#852718]/20 flex justify-end">
           <button
             onClick={onClose}
-            className="px-6 py-2.5 rounded bg-espresso-900 text-cream font-mono text-xs font-bold tracking-wider hover:bg-gold-primary hover:text-espresso-950 transition-all cursor-pointer"
+            className="px-6 py-2.5 rounded bg-[#852718] text-white font-mono text-xs font-bold tracking-wider hover:bg-[#631B10] transition-all cursor-pointer"
           >
             READ & CLOSE
           </button>

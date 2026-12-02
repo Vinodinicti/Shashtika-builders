@@ -7,25 +7,23 @@ const galleryProjects = [
     id: 'proj-kambalampatti',
     category: 'plotted',
     categoryBadge: 'PLOTTED LAYOUT',
-    verticalLabel: 'KAMBALAMPATTI ENCLAVE',
-    title: 'Kambalampatti Village Layout',
-    modalTitle: 'SHASHTIKA KAMBALAMPATTI TOWNSHIP',
+    verticalLabel: 'KAMBALAMPATTI SAKTHIVEL AVENUE',
+    title: 'SHASHTIKA Sakthivel Avenue',
+    modalTitle: 'SHASHTIKA SAKTHIVEL AVENUE (KAMBALAMPATTI)',
     location: 'Kambalapatti Village, Anaimalai Taluk, Coimbatore District',
     locationTag: 'ANAIMALAI TALUK CORRIDOR',
     tag: '64 DTCP PLOTS • 40FT & 33FT ROADS',
     status: '100% DTCP APPROVED',
     modalStatus: 'DTCP NO: 02/2025',
-    statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
+    statusBadgeClass: 'bg-[#852718] text-white',
     img: '/Images/Shashtika_Palm_Layout.jpg',
     cadLabel: 'DTCP NO: 02/2025',
     shortSpecs: '64 Plots • 40ft & 33ft Roads',
-    totalPlots: '64 DTCP Approved Plots (1 Acre 80 Cents)',
-    roadWidth: '40 FT (12.00m) & 33 FT (10.00m) Panchayat Tar Roads',
-    plotSizes: '1,200 to 2,400 Sq.Ft (2.75 to 5.5 Cents)',
-    approval: 'DTCP Approval No. 02/2025 (ம.வ / கோ.உ.தி.மு. எண்: 02/2025)',
-    price: 'Budget-Friendly Direct Registry',
-    highlights: '100% DTCP approved (02/2025), S.F.No 209/1, 222/1A1 & 222/2A1B1, 10% land gifted to Panchayat for Children Park & Green Space, sweet natural groundwater, TANGEDCO electricity, 15 mins to Aliyar Dam & Pollachi.',
-    description: 'Prime 1 Acre 80 Cents gated plotted township located in Kambalapatti Village, Anaimalai Taluk. Features 64 clear-title plots with wide 40ft and 33ft asphalt tar roads, serene coconut grove ambiance, and 100% clear parent documents.'
+    totalPlots: '64 Plots (1.80 Acres)',
+    roadWidth: '40 FT & 33 FT Tar Roads',
+    plotSizes: '1,038 – 1,615 Sq.Ft',
+    approval: 'DTCP No. 02/2025',
+    description: '64 DTCP-approved gated residential plots in Kambalapatti Village with wide Panchayat tar roads and clear title.'
   },
   {
     id: 'proj-kovilpalayam',
@@ -35,46 +33,42 @@ const galleryProjects = [
     verticalLabel: 'KOVILPALAYAM MAGIZHUM NAGAR',
     title: 'SHASHTIKA Magizhum Nagar',
     modalTitle: 'SHASHTIKA MAGIZHUM NAGAR',
-    location: 'Pollachi Main Road State Highway Frontage, Kovilpalayam, Coimbatore',
+    location: 'Pollachi Main Road State Highway, Kovilpalayam',
     locationTag: 'POLLACHI MAIN ROAD HIGHWAY',
     tag: '32 DTCP VILLA PLOTS • STATE HIGHWAY',
     status: 'DTCP APPROVED',
     modalStatus: 'LIMITED 32 PLOTS',
-    statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
+    statusBadgeClass: 'bg-[#852718] text-white',
     img: '/Images/Kovilpalayam_Realistic_Plots.jpg',
     cadLabel: 'STATE HIGHWAY FRONTAGE',
     shortSpecs: '32 Units • 40ft Highway Frontage',
-    totalPlots: '32 DTCP Approved Individual Villas & Plots',
-    roadWidth: '40 FT Highway & 30 FT / 24 FT Internal Tar Roads',
-    plotSizes: '1,200 to 2,400 Sq.Ft (2.75 to 5.5 Cents)',
-    approval: '100% DTCP Approved Layout (32 மனைகள் மட்டும்)',
-    price: 'Affordable Luxury Plot Pricing',
-    highlights: 'Direct frontage on 40 FT (12.20m) Pollachi Main Road State Highway, 10 mins from Pollachi Town centre, solar LED street lighting, abundant sweet groundwater table, gated community entrance arch.',
-    description: 'Exclusive 32-plot boutique gated residential layout situated directly on Pollachi Main Road State Highway at Kovilpalayam. Designed for premium custom villa construction with solar streetlights and instant Patta registration.'
+    totalPlots: '32 Individual Villa Plots',
+    roadWidth: '40 FT Highway • 30 FT Roads',
+    plotSizes: '1,500 – 3,359 Sq.Ft',
+    approval: '100% DTCP Approved',
+    description: 'Exclusive 32-plot gated community directly on Pollachi Main Road with solar streetlights and instant Patta registration.'
   },
   {
     id: 'proj-siruvani',
     category: 'plotted',
     categoryBadge: 'FOOTHILLS PLOTS',
     verticalLabel: 'SIRUVANI SAKTHIVEL AVENUE',
-    title: "SHASHTIKA Sakthivel's Avenue",
-    modalTitle: "SHASHTIKA SAKTHIVEL'S AVENUE",
-    location: 'Siruvani Main Road, WQWH+W57 Madawarayapuram, Coimbatore',
+    title: 'SHASHTIKA Sakthivel Avenue',
+    modalTitle: 'SHASHTIKA SAKTHIVEL AVENUE (SIRUVANI)',
+    location: 'Siruvani Main Road, Madawarayapuram, Coimbatore',
     locationTag: 'SIRUVANI FOOTHILLS CORRIDOR',
-    tag: '47 DTCP APPROVED PLOTS • SIRUVANI WATER',
+    tag: '47 DTCP PLOTS • SIRUVANI WATER',
     status: 'DTCP APPROVED',
     modalStatus: 'DTCP NO: 261/2025',
-    statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
+    statusBadgeClass: 'bg-[#852718] text-white',
     img: '/Images/Shashtika_Plot_Milestone_Avenue.jpg',
     cadLabel: 'DTCP NO: 261/2025',
     shortSpecs: '47 Plots • 30ft & 28ft Tar Roads',
-    totalPlots: '47 DTCP Approved Plots (1 Acre 80 Cents)',
-    roadWidth: '30 FT & 28 FT Engineered Tar Roads',
-    plotSizes: '1,099 to 1,870 Sq.Ft (2.52 to 4.29 Cents)',
-    approval: 'DTCP Approval No. 261/2025 • S.F.NO-89/1A2A, 89/1A3A1 & 89/1A3B',
-    price: 'Starting ₹ 14.50 Lakhs',
-    highlights: 'Scenic Western Ghats foothills setting on Siruvani Main Road, dedicated layout water tank with pure sweet Siruvani drinking water, prime commercial entrance space reserve, 30ft & 28ft tar roads with concrete curbs.',
-    description: "Magnificent 47-plot foothills residential township spanning 1 Acre 80 Cents on Siruvani Main Road, Madawarayapuram. Breathtaking Western Ghats mountain vistas, abundant sweet Siruvani groundwater, and DTCP sanction 261/2025."
+    totalPlots: '47 Plots (1.80 Acres)',
+    roadWidth: '30 FT & 28 FT Tar Roads',
+    plotSizes: '1,099 – 1,870 Sq.Ft',
+    approval: 'DTCP No. 261/2025',
+    description: '47 foothills residential plots on Siruvani Main Road with pure Siruvani water and Western Ghats views.'
   },
   {
     id: 'proj-infra',
@@ -83,22 +77,20 @@ const galleryProjects = [
     verticalLabel: 'SHASHTIKA GATED SECURITY',
     title: 'Gated Security Arch & Infrastructure',
     modalTitle: 'GRAND ENTRANCE ARCH & ROADS',
-    location: 'Kambalampatti, Kovilpalayam & Siruvani Enclaves',
+    location: 'Kambalampatti, Kovilpalayam & Siruvani',
     locationTag: 'CIVIL INFRASTRUCTURE',
     tag: 'ARCHITECTURAL GRAND ENTRY',
     status: '100% COMPLETED',
     modalStatus: 'INFRASTRUCTURE READY',
-    statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
+    statusBadgeClass: 'bg-[#852718] text-white',
     img: '/Images/Shashtika_Grand_Entrance_Arch.jpg',
     cadLabel: '40FT ASPHALT INFRA',
     shortSpecs: '40ft Tar Roads • Solar Lights',
-    totalPlots: 'All 3 Regional Townships',
-    roadWidth: '40 FT, 33 FT, 30 FT & 28 FT Heavy Tar Roads',
-    plotSizes: 'Grand Entrance Arch & Kerb Conduits',
-    approval: 'DTCP Sanctioned Layout Specifications',
-    price: 'Built-in Township Infrastructure',
-    highlights: 'Heavy-duty asphalt tar roads laid on stone base, underground stormwater drainage conduits, automatic solar LED streetlights, and signature grand entrance arch with security cabin.',
-    description: 'Every SHASHTIKA gated township is engineered with long-lasting black tar roads, pre-cast concrete kerb drainage, dedicated TANGEDCO power transformers, and signature architectural entrance arches.'
+    totalPlots: '3 Regional Townships',
+    roadWidth: '40 FT, 33 FT & 30 FT Tar Roads',
+    plotSizes: 'Solar Lights & Drainage',
+    approval: 'DTCP Sanctioned Infra',
+    description: 'Engineered black tar roads, concrete curbs, TANGEDCO power transformers, solar streetlights, and gated entrance arches.'
   },
   {
     id: 'proj-villas',
@@ -107,22 +99,20 @@ const galleryProjects = [
     verticalLabel: 'CUSTOM LUXURY VILLAS',
     title: 'Turnkey Luxury Villa Construction',
     modalTitle: 'SHASHTIKA CUSTOM LUXURY VILLAS',
-    location: 'Kovilpalayam & Siruvani Mountain View Corridors',
+    location: 'Kovilpalayam & Siruvani Corridors',
     locationTag: 'TURNKEY CONSTRUCTION',
     tag: 'CUSTOM ARCHITECTURAL ELEVATIONS',
     status: 'ORDERS OPEN',
     modalStatus: 'TURNKEY HOMES',
-    statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
+    statusBadgeClass: 'bg-[#852718] text-white',
     img: '/Images/Shashtika_Luxury_Pool_Villa.jpg',
     cadLabel: '3D VILLA ELEVATION',
     shortSpecs: 'Turnkey Construction • 3D Design',
-    totalPlots: 'Custom Villa Plots Across Layouts',
-    roadWidth: '40 FT & 30 FT Asphalt Avenues',
-    plotSizes: '2.5 to 10.0+ Cents',
-    approval: 'DTCP Approved & Building Sanction',
-    price: 'Custom Estimates (Plot + Construction)',
-    highlights: 'Turnkey villa construction by SHASHTIKA in-house civil engineering team, 100% Vastu compliance, premium teakwood woodwork, branded fixtures, and panoramic Western Ghats backdrop.',
-    description: 'Turnkey custom architectural villa construction service on your chosen SHASHTIKA plot. From 3D elevation planning and foundation to complete handover with 10-year structural warranty.'
+    totalPlots: '2 – 4 BHK Custom Villas',
+    roadWidth: '40 FT & 30 FT Avenues',
+    plotSizes: '2.5 to 10+ Cents',
+    approval: 'DTCP & Building Plan',
+    description: 'Turnkey Vastu villa construction on your SHASHTIKA plot from 3D design to handover with 10-year structural warranty.'
   },
   {
     id: 'proj-delivered',
@@ -131,27 +121,24 @@ const galleryProjects = [
     verticalLabel: 'SPOT REGISTRATION & PATTA',
     title: 'Demarcated Plots & Patta Handover',
     modalTitle: '100% SPOT REGISTRATION & PATTA HANDOVER',
-    location: 'Anaimalai & Coimbatore Sub-Registrar Offices',
+    location: 'Anaimalai & Coimbatore SRO',
     locationTag: 'LEGAL CERTAINTY & DELIVERED',
-    tag: '25+ YEARS OF HERITAGE & TRUST',
+    tag: '26+ YEARS OF HERITAGE & TRUST',
     status: '100% DELIVERED',
     modalStatus: 'INSTANT PATTA HANDOVER',
-    statusBadgeClass: 'bg-[#C6A15B] text-[#1A0709]',
+    statusBadgeClass: 'bg-[#852718] text-white',
     img: '/Images/Shashtika_Plot_Milestone_Avenue.jpg',
     cadLabel: 'LEGAL TITLE WARRANTY',
     shortSpecs: '30-Yr Legal Search • Spot Patta',
-    totalPlots: 'Over 1,750+ Plots Delivered Since 1999',
-    roadWidth: 'Numbered Concrete Boundary Stones',
-    plotSizes: 'Demarcated Corner Stones On All 4 Corners',
-    approval: '100% Dispute-Free Legal Title Warranty',
-    price: 'Complete Legal & Patta Support',
-    highlights: '30+ years clean parent deed & Encumbrance Certificate (EC) audit, zero mortgages, numbered concrete boundary stones planted on all 4 corners, spot registration at SRO, and individual Patta transfer.',
-    description: 'Backed by 25+ years of trust since 1999, SHASHTIKA delivers dispute-free ownership. We assist you with complete documentation, bank loan support up to 80%, hassle-free registration, and Patta in your name.'
+    totalPlots: '1,750+ Plots Delivered',
+    roadWidth: 'Concrete Boundary Stones',
+    plotSizes: 'All 4 Corners Demarcated',
+    approval: 'Instant SRO & Patta Transfer',
+    description: 'Dispute-free plots with 30-year legal title verification, bank loan support up to 80%, and instant Patta transfer.'
   }
 ];
 
 export default function GalleryPage() {
-  const [activeFilter, setActiveFilter] = useState('all');
   const [activeCardId, setActiveCardId] = useState(null);
   const [selectedModalProject, setSelectedModalProject] = useState(null);
 
@@ -216,7 +203,7 @@ export default function GalleryPage() {
         tag: badge,
         status: item.dateAdded ? `ADDED ${item.dateAdded.toUpperCase()}` : 'NEW UPDATE',
         modalStatus: badge,
-        statusBadgeClass: 'bg-gold-primary text-[#1A0709]',
+        statusBadgeClass: 'bg-[#852718] text-white',
         img: item.src,
         cadLabel: badge,
         shortSpecs: `${badge} • ${item.location || 'Site Update'}`,
@@ -232,17 +219,16 @@ export default function GalleryPage() {
     return [...mappedCustom, ...galleryProjects];
   }, [customAddedPhotos]);
 
-  const filteredProjects = combinedProjects.filter(p => {
-    if (activeFilter === 'all') return true;
-    return p.category === activeFilter || (p.categories && p.categories.includes(activeFilter));
-  });
-
-  const handleCardClick = (proj) => {
+  const handleCardClick = (proj, e) => {
+    const cardEl = e?.currentTarget;
     if (window.innerWidth <= 900) {
       if (activeCardId === proj.id) {
         setSelectedModalProject(proj);
       } else {
         setActiveCardId(proj.id);
+        setTimeout(() => {
+          cardEl?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }, 180);
       }
     } else {
       setSelectedModalProject(proj);
@@ -257,7 +243,7 @@ export default function GalleryPage() {
   };
 
   return (
-    <div className="gallery-page-container bg-[#F8F3EA] min-h-screen text-[#1A0709]">
+    <div className="gallery-page-container bg-white min-h-screen text-[#1A0709]">
       {/* =========================================================================
           HERO COMPACT SECTION (100% VIEWPORT SCREEN FIT MATCHING HOME HERO)
           ========================================================================= */}
@@ -274,9 +260,9 @@ export default function GalleryPage() {
             <h1 className="hero-headline">
               <span className="gold-hero-badge">OUR PORTFOLIO</span>
               <br />
-              <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>REAL ESTATE</span>
+              <span className="home-hero-title-line" style={{ color: '#FFFDF7' }}>REAL ESTATE</span>
               <br />
-              <span className="home-hero-title-line" style={{ color: '#E5D2A6' }}>DEVELOPMENTS</span>
+              <span className="home-hero-title-line" style={{ color: '#FFFDF7' }}>DEVELOPMENTS</span>
             </h1>
 
             <div className="flex flex-wrap items-center gap-4 mt-6">
@@ -286,7 +272,7 @@ export default function GalleryPage() {
                   e.preventDefault();
                   document.getElementById('gallery-grid-section')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded bg-gold-primary text-espresso-950 font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-gold-light hover:bg-gold-light transition-all shadow-[0_6px_20px_rgba(0,0,0,0.4)] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#852718] text-white font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-[#C95A47] hover:bg-[#A83B28] transition-all shadow-[0_6px_20px_rgba(0,0,0,0.45)] cursor-pointer"
               >
                 EXPLORE GALLERY
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -295,7 +281,7 @@ export default function GalleryPage() {
               </a>
               <a
                 href="#plots"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded border-[1.8px] border-gold-primary text-cream font-mono text-[0.78rem] font-extrabold tracking-[1.5px] bg-gold-primary/20 backdrop-blur-md hover:bg-gold-primary hover:text-espresso-950 transition-all shadow-[0_4px_18px_rgba(0,0,0,0.4)] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded border-[1.8px] border-[#C95A47] text-cream font-mono text-[0.78rem] font-extrabold tracking-[1.5px] bg-[#852718]/30 backdrop-blur-md hover:bg-[#852718] hover:text-white transition-all shadow-[0_4px_18px_rgba(0,0,0,0.45)] cursor-pointer"
               >
                 VIEW PLOTS MAP
               </a>
@@ -353,62 +339,20 @@ export default function GalleryPage() {
           ========================================================================= */}
       <section className="py-16 md:py-20" id="gallery-grid-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* CLASSIFYING FILTER BAR */}
-          <div className="gallery-filter-bar">
-            <span style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.75rem',
-              color: 'var(--gold-antique)',
-              fontWeight: 700,
-              letterSpacing: '1.5px',
-              marginRight: '8px'
-            }}>
-              CLASSIFY PROJECTS:
-            </span>
-            <button
-              onClick={() => { setActiveFilter('all'); setActiveCardId(null); }}
-              className={`filter-btn ${activeFilter === 'all' ? 'active' : ''}`}
-            >
-              ALL PROJECTS ({combinedProjects.length})
-            </button>
-            <button
-              onClick={() => { setActiveFilter('plotted'); setActiveCardId(null); }}
-              className={`filter-btn ${activeFilter === 'plotted' ? 'active' : ''}`}
-            >
-              PLOTTED LAYOUTS
-            </button>
-            <button
-              onClick={() => { setActiveFilter('villas'); setActiveCardId(null); }}
-              className={`filter-btn ${activeFilter === 'villas' ? 'active' : ''}`}
-            >
-              LUXURY VILLAS
-            </button>
-            <button
-              onClick={() => { setActiveFilter('infra'); setActiveCardId(null); }}
-              className={`filter-btn ${activeFilter === 'infra' ? 'active' : ''}`}
-            >
-              INFRASTRUCTURE
-            </button>
-            <button
-              onClick={() => { setActiveFilter('completed'); setActiveCardId(null); }}
-              className={`filter-btn ${activeFilter === 'completed' ? 'active' : ''}`}
-            >
-              DELIVERED
-            </button>
-          </div>
-
           {/* UIVERSE-INSPIRED ACCORDION EXPANDING CARDS ENGINE */}
           <div
             className="gallery-grid"
-            onMouseLeave={() => setActiveCardId(null)}
+            onMouseLeave={() => {
+              if (window.innerWidth > 900) setActiveCardId(null);
+            }}
           >
-            {filteredProjects.map((proj) => {
+            {combinedProjects.map((proj) => {
               const isActive = activeCardId === proj.id;
               return (
                 <div
                   key={proj.id}
                   className={`gallery-item ${isActive ? 'active' : ''}`}
-                  onClick={() => handleCardClick(proj)}
+                  onClick={(e) => handleCardClick(proj, e)}
                   onMouseEnter={() => {
                     if (window.innerWidth > 900) setActiveCardId(proj.id);
                   }}
@@ -446,7 +390,7 @@ export default function GalleryPage() {
       {/* =========================================================================
           CONTINUOUS SCROLLING REEL & INTERACTIVE PHOTO GALLERY TEMPLATE
           ========================================================================= */}
-      <section className="py-16 md:py-24 bg-[#FFFDF9]" style={{ borderTop: '1px solid var(--gold-border)' }}>
+      <section className="py-16 md:py-24 bg-[#FAFAFA]" style={{ borderTop: '1px solid rgba(133, 39, 24, 0.25)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Section Heading */}
@@ -469,7 +413,7 @@ export default function GalleryPage() {
           {customAddedPhotos.length > 0 && (
             <div className="mb-10">
               <div className="flex items-center justify-between mb-3 px-1">
-                <span className="font-mono text-xs font-bold tracking-wider text-gold-antique uppercase">
+                <span className="font-mono text-xs font-bold tracking-wider text-[#852718] uppercase">
                   NEWLY ADDED SITE DEVELOPMENTS ({customAddedPhotos.length})
                 </span>
               </div>
@@ -478,7 +422,7 @@ export default function GalleryPage() {
                   <div
                     key={`added-detail-${item.id}`}
                     onClick={() => openLightboxByImgId(item.id)}
-                    className="bg-white border border-gold-border/70 rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-gold-primary transition-all cursor-pointer flex flex-col"
+                    className="bg-white border border-[#852718]/35 rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-[#852718] transition-all cursor-pointer flex flex-col"
                   >
                     <div className="h-44 sm:h-48 overflow-hidden bg-espresso-950">
                       <img
@@ -491,7 +435,7 @@ export default function GalleryPage() {
                     <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <span className="px-2 py-0.5 rounded bg-[#FAF4EB] border border-gold-border/60 font-mono text-[10px] font-bold text-[#8C6B28] uppercase">
+                          <span className="px-2 py-0.5 rounded bg-white border border-[#852718]/40 font-mono text-[10px] font-bold text-[#852718] uppercase">
                             {item.categoryLabel || 'SITE UPDATE'}
                           </span>
                           {item.dateAdded && (
@@ -507,7 +451,7 @@ export default function GalleryPage() {
                           {item.desc}
                         </p>
                       </div>
-                      <div className="pt-2 border-t border-gold-border/30 font-mono text-[10.5px] text-gold-antique flex items-center gap-1.5">
+                      <div className="pt-2 border-t border-[#852718]/20 font-mono text-[10.5px] text-[#852718] flex items-center gap-1.5">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
                         </svg>
@@ -570,16 +514,16 @@ export default function GalleryPage() {
           </div>
 
           {/* CALL TO ACTION BANNER */}
-          <div className="workflow-cta-banner mt-16 bg-gradient-to-r from-[#1A0709] via-[#2D0E12] to-[#1A0709] border border-gold-primary rounded-xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
-            <div>
-              <h4 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.45rem', color: '#FFFDF7', marginBottom: '6px', fontWeight: 700 }}>
+          <div className="workflow-cta-banner mt-16 bg-white border-2 border-[#852718]/40 rounded-xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
+            <div className="flex-1 min-w-0">
+              <h4 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.45rem', color: '#1A0709', marginBottom: '6px', fontWeight: 700 }}>
                 EXPLORE VERIFIED RESIDENTIAL PLOT LAYOUTS
               </h4>
-              <p style={{ color: '#E5D2A6', fontSize: '0.92rem' }}>
+              <p className="max-w-xl" style={{ color: '#3D141A', fontSize: '0.92rem' }}>
                 View complete DTCP approved layout blueprints, individual plot dimensions, and real-time availability across Coimbatore &amp; Pollachi.
               </p>
             </div>
-            <a href="#plots" className="btn-gold whitespace-nowrap">
+            <a href="#plots" className="btn-gold whitespace-nowrap shrink-0">
               VIEW MASTER PLAN BLUEPRINTS
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M5 12h14M12 5l7 7-7 7" />
@@ -598,16 +542,16 @@ export default function GalleryPage() {
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative max-w-4xl w-full bg-[#1A0709] rounded-2xl border-2 border-gold-primary shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+            className="relative max-w-4xl w-full bg-white rounded-2xl border-2 border-[#852718] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Bar with Navigation & Close */}
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-gold-primary/30 bg-[#100405] text-cream">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#852718]/25 bg-white text-[#1A0709]">
               <div className="flex items-center gap-2.5">
-                <span className="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#1A0709] text-gold-light border border-gold-primary/50 shadow-xs">
+                <span className="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#852718] text-white border border-[#852718] shadow-xs">
                   {allGalleryImages[lightboxIndex].categoryLabel}
                 </span>
-                <span className="font-mono text-xs text-gold-light/80">
+                <span className="font-mono text-xs text-[#852718] font-bold">
                   {lightboxIndex + 1} / {allGalleryImages.length}
                 </span>
               </div>
@@ -619,7 +563,7 @@ export default function GalleryPage() {
                     e.stopPropagation();
                     setLightboxIndex((prev) => (prev - 1 + allGalleryImages.length) % allGalleryImages.length);
                   }}
-                  className="w-8 h-8 rounded-full border border-gold-border/40 text-cream hover:bg-gold-primary hover:text-espresso-950 flex items-center justify-center transition-all cursor-pointer font-bold"
+                  className="w-8 h-8 rounded-full border border-[#852718]/45 text-[#1A0709] hover:bg-[#852718] hover:text-white flex items-center justify-center transition-all cursor-pointer font-bold"
                   title="Previous (Left Arrow)"
                 >
                   ←
@@ -630,7 +574,7 @@ export default function GalleryPage() {
                     e.stopPropagation();
                     setLightboxIndex((prev) => (prev + 1) % allGalleryImages.length);
                   }}
-                  className="w-8 h-8 rounded-full border border-gold-border/40 text-cream hover:bg-gold-primary hover:text-espresso-950 flex items-center justify-center transition-all cursor-pointer font-bold"
+                  className="w-8 h-8 rounded-full border border-[#852718]/45 text-[#1A0709] hover:bg-[#852718] hover:text-white flex items-center justify-center transition-all cursor-pointer font-bold"
                   title="Next (Right Arrow)"
                 >
                   →
@@ -638,7 +582,7 @@ export default function GalleryPage() {
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(null)}
-                  className="w-8 h-8 rounded-full border border-gold-primary text-gold-light hover:bg-gold-primary hover:text-espresso-950 flex items-center justify-center text-lg font-bold transition-all ml-2 cursor-pointer"
+                  className="w-8 h-8 rounded-full border border-[#852718] text-[#852718] hover:bg-[#852718] hover:text-white flex items-center justify-center text-lg font-bold transition-all ml-2 cursor-pointer"
                   title="Close (Esc)"
                 >
                   &times;
@@ -647,7 +591,7 @@ export default function GalleryPage() {
             </div>
 
             {/* Lightbox Center Image Wrap */}
-            <div className="relative bg-black flex items-center justify-center overflow-hidden flex-1 min-h-[300px] max-h-[60vh]">
+            <div className="relative bg-[#141414] flex items-center justify-center overflow-hidden flex-1 min-h-[300px] max-h-[60vh]">
               <img
                 src={allGalleryImages[lightboxIndex].src}
                 alt={allGalleryImages[lightboxIndex].title}
@@ -656,16 +600,16 @@ export default function GalleryPage() {
             </div>
 
             {/* Bottom Caption & Action Footer */}
-            <div className="p-4 sm:p-5 bg-gradient-to-b from-[#1A0709] to-[#100405] border-t border-gold-primary/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="p-4 sm:p-5 bg-white border-t border-[#852718]/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <h3 className="font-heading font-bold text-base sm:text-lg text-cream leading-snug">
+                <h3 className="font-heading font-bold text-base sm:text-lg text-[#1A0709] leading-snug">
                   {allGalleryImages[lightboxIndex].title}
                 </h3>
-                <p className="font-body text-xs text-gold-light/80 mt-1 max-w-xl">
+                <p className="font-body text-xs text-[#3D141A] mt-1 max-w-xl">
                   {allGalleryImages[lightboxIndex].desc}
                 </p>
-                <span className="font-mono text-xs text-gold-antique mt-1 flex items-center gap-1">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-gold-primary shrink-0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span className="font-mono text-xs text-[#852718] font-semibold mt-1 flex items-center gap-1">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-[#852718] shrink-0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                   {allGalleryImages[lightboxIndex].location}
                 </span>
               </div>
@@ -675,9 +619,9 @@ export default function GalleryPage() {
                   href={`https://wa.me/919363599754?text=${encodeURIComponent(`Hello SHASHTIKA, I am enquiring about photograph: "${allGalleryImages[lightboxIndex].title}" (${allGalleryImages[lightboxIndex].location}). Please share more project details.`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 sm:flex-none px-4 py-2 rounded-lg bg-[#1A0709] hover:bg-[#2D0E12] text-[#E5D2A6] hover:text-white border border-[#C6A15B] font-mono text-xs font-bold tracking-wider flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg cursor-pointer whitespace-nowrap"
+                  className="flex-1 sm:flex-none px-4 py-2 rounded-lg bg-[#852718] hover:bg-[#631B10] text-white border border-[#852718] font-mono text-xs font-bold tracking-wider flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg cursor-pointer whitespace-nowrap"
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-[#C6A15B]">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-white">
                     <path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" />
                   </svg>
                   <span>WHATSAPP ENQUIRY</span>
@@ -714,7 +658,7 @@ export default function GalleryPage() {
             <div className="project-modal-img-wrap">
               <img src={selectedModalProject.img} alt={selectedModalProject.title} />
               <div className="project-modal-badge">
-                <span className="font-mono text-xs font-bold px-3 py-1 rounded bg-gold-primary text-[#1A0709]">
+                <span className="font-mono text-xs font-bold px-3 py-1 rounded bg-[#852718] text-white border border-white/60 shadow-sm">
                   {selectedModalProject.modalStatus}
                 </span>
               </div>
@@ -736,46 +680,24 @@ export default function GalleryPage() {
                 {selectedModalProject.description}
               </p>
 
-              {/* Specification Grid */}
+              {/* Compact 4-Item Minimum Key Specs Grid */}
               <div className="project-spec-grid">
                 <div className="project-spec-item">
-                  <span className="project-spec-label">TOTAL PLOTS</span>
+                  <span className="project-spec-label">EXTENT / SCOPE</span>
                   <span className="project-spec-val">{selectedModalProject.totalPlots}</span>
                 </div>
                 <div className="project-spec-item">
-                  <span className="project-spec-label">ROAD WIDTHS</span>
+                  <span className="project-spec-label">ROAD / ACCESS</span>
                   <span className="project-spec-val">{selectedModalProject.roadWidth}</span>
                 </div>
                 <div className="project-spec-item">
-                  <span className="project-spec-label">PLOT SIZES</span>
+                  <span className="project-spec-label">PLOT SIZES / SPECS</span>
                   <span className="project-spec-val">{selectedModalProject.plotSizes}</span>
                 </div>
                 <div className="project-spec-item">
                   <span className="project-spec-label">APPROVAL STATUS</span>
                   <span className="project-spec-val">{selectedModalProject.approval}</span>
                 </div>
-                <div className="project-spec-item">
-                  <span className="project-spec-label">PRICING</span>
-                  <span className="project-spec-val text-gold-antique">{selectedModalProject.price}</span>
-                </div>
-              </div>
-
-              {/* Project Highlights Callout Box */}
-              <div className="project-modal-highlights-box">
-                <strong style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.72rem',
-                  color: 'var(--gold-antique)',
-                  letterSpacing: '1px',
-                  textTransform: 'uppercase',
-                  display: 'block',
-                  marginBottom: '4px'
-                }}>
-                  PROJECT HIGHLIGHTS
-                </strong>
-                <p style={{ lineHeight: '1.55', color: '#1A0709' }}>
-                  {selectedModalProject.highlights}
-                </p>
               </div>
 
               {/* Action Buttons */}
