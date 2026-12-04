@@ -92,14 +92,6 @@ body {
   color: var(--gold-antique);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-.architectural-tag::before {
-  content: '';
-  display: inline-block;
-  width: 18px;
-  height: 1px;
-  background-color: var(--gold-primary);
 }
 
 /* Gold Shimmer and Glow Animations for Header Logo */
@@ -821,11 +813,6 @@ body {
 #location-masterplans-section .location-section-header .architectural-tag,
 #location-masterplans-section .location-card-body .architectural-tag {
   color: #852718;
-}
-
-#location-masterplans-section .location-section-header .architectural-tag::before,
-#location-masterplans-section .location-card-body .architectural-tag::before {
-  background-color: #852718;
 }
 
 .location-spec-lbl {
@@ -4198,9 +4185,33 @@ body {
   font-family: var(--font-body) !important;
   font-size: 0.88rem !important;
   color: #1A0709 !important;
-  display: block !important;
   box-sizing: border-box !important;
   transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.form-input,
+.form-textarea {
+  display: block !important;
+}
+
+.form-select {
+  display: inline-block !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  padding-right: 32px !important;
+  height: 40px !important;
+  line-height: 22px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23852718' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 14px 14px !important;
+}
+
+.form-select::picker-icon {
+  display: none !important;
 }
 
 .form-input::placeholder,
@@ -5839,10 +5850,6 @@ main.creamy-smoky-sandal-canvas .review-dot.active {
   color: #852718;
 }
 
-.plots-page-container .architectural-tag::before {
-  background-color: #852718;
-}
-
 /* ==========================================================================
    ABOUT PAGE DEEP RED (#852718) & CLEAN WHITE THEME OVERRIDE
    ========================================================================== */
@@ -5858,10 +5865,6 @@ main.creamy-smoky-sandal-canvas .review-dot.active {
 
 .about-page-container .architectural-tag {
   color: #852718;
-}
-
-.about-page-container .architectural-tag::before {
-  background-color: #852718;
 }
 
 .about-page-container .core-value-card {
@@ -5920,10 +5923,6 @@ main.creamy-smoky-sandal-canvas .review-dot.active {
 
 .gallery-page-container .architectural-tag {
   color: #852718;
-}
-
-.gallery-page-container .architectural-tag::before {
-  background-color: #852718;
 }
 
 .gallery-page-container .gallery-filter-bar {
@@ -6098,10 +6097,6 @@ main.creamy-smoky-sandal-canvas .review-dot.active {
   color: #852718 !important;
 }
 
-.contact-page-container .architectural-tag::before {
-  background-color: #852718;
-}
-
 .contact-page-container .contact-grid {
   align-items: stretch;
 }
@@ -6180,11 +6175,6 @@ main.creamy-smoky-sandal-canvas .review-dot.active {
 .admin-login-overlay .architectural-tag,
 .admin-portal-page .architectural-tag {
   color: #852718 !important;
-}
-
-.admin-login-overlay .architectural-tag::before,
-.admin-portal-page .architectural-tag::before {
-  background-color: #852718;
 }
 
 .admin-portal-page .gold-hero-badge {

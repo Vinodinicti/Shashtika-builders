@@ -87,17 +87,17 @@ export default function ReviewsSection() {
         
         {/* Section Header */}
         <div className="reviews-header">
-          <span className="architectural-tag centered">— VERIFIED CLIENT EXPERIENCES —</span>
+          <span className="architectural-tag centered">VERIFIED CLIENT EXPERIENCES</span>
           <h2 className="reviews-main-title">
             WHAT OUR CLIENTS SAY ABOUT SHASHTIKA
           </h2>
           <p className="reviews-sub-desc">
             Genuine experiences from plot buyers, home builders, and families across Kambalampatti, Siruvani, Kovilpalayam &amp; Coimbatore region.
           </p>
-          <div className="flex items-center justify-center gap-2 mt-3 font-mono text-xs text-[#852718] font-bold tracking-wider">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mt-3 font-mono text-xs text-[#852718] font-bold tracking-wider">
             <span className="text-[#C6A15B]">★★★★★</span>
             <span>4.8 / 5.0 Average Rating</span>
-            <span className="text-espresso-400">•</span>
+            <span className="hidden sm:inline text-espresso-400">•</span>
             <span className="text-espresso-700">1500+ Verified Landowners</span>
           </div>
         </div>

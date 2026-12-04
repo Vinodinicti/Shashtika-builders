@@ -88,7 +88,7 @@ export default class ErrorBoundary extends React.Component {
                   cursor: 'pointer'
                 }}
               >
-                RESET CACHE &amp; OPEN ADMIN PORTAL &rarr;
+                RESET CACHE &amp; OPEN ADMIN PORTAL
               </button>
               <a
                 href="#"

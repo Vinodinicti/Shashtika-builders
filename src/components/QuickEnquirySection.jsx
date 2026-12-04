@@ -170,10 +170,9 @@ export default function QuickEnquirySection() {
           {/* Header */}
           <div className="quick-enquiry-header text-center max-w-xl mx-auto mb-8">
             <span 
-              className="inline-flex items-center gap-2 text-xs font-bold tracking-[1.5px] uppercase text-[#852718] mb-2"
+              className="inline-flex items-center justify-center text-xs font-bold tracking-[1.5px] uppercase text-[#852718] mb-2"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
-              <span className="w-5 h-[1.5px] bg-[#852718] inline-block" />
               INSTANT LAYOUT &amp; PLOT ENQUIRY
             </span>
             <h2 className="reviews-main-title" style={{ fontFamily: 'var(--font-heading)', letterSpacing: '0.04em' }}>
@@ -215,7 +214,7 @@ export default function QuickEnquirySection() {
                 }}
                 className="text-xs text-[#852718] hover:text-[#1A0709] underline uppercase cursor-pointer font-bold tracking-wider"
               >
-                ← Submit Another Enquiry
+                Submit Another Enquiry
               </button>
             </div>
           ) : (

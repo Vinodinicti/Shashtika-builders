@@ -229,9 +229,6 @@ export default function ContactPage() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#852718] text-white font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-[#C95A47] hover:bg-[#A83B28] transition-all shadow-[0_6px_20px_rgba(0,0,0,0.45)] cursor-pointer"
               >
                 SEND ENQUIRY
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
               </a>
               <a
                 href="#plots"
@@ -253,7 +250,7 @@ export default function ContactPage() {
             
             {/* LEFT COLUMN: DIRECT CONTACT & ADVISORY */}
             <div className="contact-info-box">
-              <span className="architectural-tag" style={{ color: '#852718', marginBottom: '10px', display: 'inline-block' }}>
+              <span className="architectural-tag" style={{ color: '#852718', marginBottom: '6px' }}>
                 DIRECT ASSISTANCE
               </span>
               <h3 style={{
@@ -304,7 +301,7 @@ export default function ContactPage() {
                       WHATSAPP DIRECT
                     </span>
                     <span className="font-bold text-[#1A0709] group-hover:text-[#852718] transition-colors text-[0.88rem] sm:text-sm block mt-0.5">
-                      Chat with Us →
+                      Chat with Us
                     </span>
                   </div>
                 </a>
@@ -482,9 +479,9 @@ export default function ContactPage() {
                       className="form-select"
                       required
                     >
-                      <option value="Kambalampatti">Sakthivel Avenue — Kambalampatti (64 Plots)</option>
-                      <option value="Siruvani">Sakthivel Avenue — Siruvani (47 Plots)</option>
-                      <option value="Kovilpalayam">Magizhum Nagar — Kovilpalayam (32 Plots)</option>
+                      <option value="Kambalampatti">Sakthivel Avenue (Kambalampatti - 64 Plots)</option>
+                      <option value="Siruvani">Sakthivel Avenue (Siruvani - 47 Plots)</option>
+                      <option value="Kovilpalayam">Magizhum Nagar (Kovilpalayam - 32 Plots)</option>
                       <option value="All Locations">All 3 Locations (Kambalampatti, Siruvani, Kovilpalayam)</option>
                     </select>
                   </div>
@@ -554,7 +551,7 @@ export default function ContactPage() {
                       value={formData.plot}
                       onChange={handleChange}
                       className="form-input"
-                      placeholder="e.g. Plot #14 (Kambalampatti / Siruvani / Kovilpalayam)"
+                      placeholder="e.g. Plot #14"
                     />
                   </div>
                 </div>

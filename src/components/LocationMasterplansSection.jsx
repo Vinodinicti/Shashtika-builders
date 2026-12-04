@@ -333,7 +333,7 @@ export default function LocationMasterplansSection() {
                       : selectedCity === 'kovilpalayam'
                       ? 'KOVILPALAYAM'
                       : 'SIRUVANI'}{' '}
-                    — {(currentMetadata?.shortName || currentMetadata?.name || activePlan?.title || '').toUpperCase()}
+                    • {(currentMetadata?.shortName || currentMetadata?.name || activePlan?.title || '').toUpperCase()}
                   </span>
                   <span className="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#1D4D27]/15 text-[#1D4D27] border border-[#1D4D27]/30">
                     {currentMetadata?.approvalNo || activePlan?.approval}
@@ -791,7 +791,7 @@ export default function LocationMasterplansSection() {
                           </span>
                         </div>
                         <div className="text-xs text-slate-600 mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                          <span>Location: <strong className="text-slate-900 font-semibold">{selectedCity === 'kambalampatti' ? 'Kambalampatti' : selectedCity === 'kovilpalayam' ? 'Kovilpalayam' : 'Siruvani'} — {currentMetadata?.shortName || currentMetadata?.name}</strong></span>
+                          <span>Location: <strong className="text-slate-900 font-semibold">{selectedCity === 'kambalampatti' ? 'Kambalampatti' : selectedCity === 'kovilpalayam' ? 'Kovilpalayam' : 'Siruvani'} ({currentMetadata?.shortName || currentMetadata?.name})</strong></span>
                           <span>Facing: <strong className="text-slate-900 font-semibold">{selectedPlot.facing}</strong></span>
                           <span>Road: <strong className="text-slate-900 font-semibold">{selectedPlot.road}</strong></span>
                           {selectedPlot.dim && <span>Dim: <strong className="text-slate-900 font-semibold">{selectedPlot.dim}</strong></span>}
@@ -842,7 +842,7 @@ export default function LocationMasterplansSection() {
                     onClick={closeModal}
                     className="px-5 py-2.5 rounded bg-[#852718] hover:bg-[#661C11] text-white font-mono text-xs font-extrabold tracking-wider transition-all shadow-md flex items-center gap-1.5"
                   >
-                    EXPLORE FULL {currentMetadata?.totalPlots ? `${currentMetadata.totalPlots} PLOTS` : 'PLOTS'} IN PLOTS PAGE →
+                    EXPLORE FULL {currentMetadata?.totalPlots ? `${currentMetadata.totalPlots} PLOTS` : 'PLOTS'} IN PLOTS PAGE
                   </a>
                   <button
                     type="button"

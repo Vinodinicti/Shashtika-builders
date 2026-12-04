@@ -439,7 +439,7 @@ export default function PlotsPage() {
                 }}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#852718] text-white font-mono text-[0.78rem] font-extrabold tracking-[1.5px] border border-[#C95A47] hover:bg-[#A83B28] transition-all shadow-[0_6px_20px_rgba(0,0,0,0.45)] cursor-pointer"
               >
-                EXPLORE BLUEPRINT MAP ↓
+                EXPLORE BLUEPRINT MAP
               </a>
               <a
                 href="#plots-directory-card"
@@ -547,7 +547,7 @@ export default function PlotsPage() {
           <div className="masterplan-toolbar flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#852718]/30">
             <div>
               <span className="architectural-tag">
-                PROJECT: {activeLocation === 'kambalampatti' ? 'KAMBALAMPATTI' : activeLocation === 'kovilpalayam' ? 'KOVILPALAYAM' : 'SIRUVANI'} — {(currentMetadata.shortName || currentMetadata.name).toUpperCase()}
+                PROJECT: {activeLocation === 'kambalampatti' ? 'KAMBALAMPATTI' : activeLocation === 'kovilpalayam' ? 'KOVILPALAYAM' : 'SIRUVANI'} • {(currentMetadata.shortName || currentMetadata.name).toUpperCase()}
               </span>
               <p className="font-body text-xs sm:text-sm text-espresso-700 mt-1">
                 {currentMetadata.approvalNo} • {currentMetadata.sfNumbers} • {currentMetadata.location}
@@ -1166,8 +1166,7 @@ export default function PlotsPage() {
 
         {/* 4. PLOT STATUS COLOR CODE LEGEND NOTE (COMPACT 1-LINE EACH) */}
         <div className="plot-legend-banner mt-5 bg-white border border-[#852718]/40 rounded-xl p-3 sm:p-4 shadow-xs">
-          <div className="legend-title flex items-center gap-2 font-mono text-[11px] font-bold text-[#852718] uppercase tracking-wider mb-2.5">
-            <span className="w-3.5 h-0.5 bg-[#852718]" />
+          <div className="legend-title flex items-center font-mono text-[11px] font-bold text-[#852718] uppercase tracking-wider mb-2.5">
             PLOT AVAILABILITY COLOR CODE NOTE
           </div>
           
@@ -1322,7 +1321,7 @@ export default function PlotsPage() {
                           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                           <circle cx="12" cy="10" r="3"></circle>
                         </svg>
-                        <span>View on Google Maps ↗</span>
+                        <span>View on Google Maps</span>
                       </a>
                     )}
                     <button
@@ -1338,7 +1337,7 @@ export default function PlotsPage() {
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-[#25D366]">
                         <path d="M12.031 0C5.385 0 0 5.386 0 12.031c0 2.124.553 4.197 1.604 6.02L0 24l6.155-1.614A11.968 11.968 0 0 0 12.03 24c6.645 0 12.03-5.385 12.03-12.031C24.06 5.386 18.675 0 12.031 0zm.012 22.012c-1.808 0-3.585-.486-5.143-1.408l-.369-.219-3.817 1.001 1.019-3.721-.241-.383A9.99 9.99 0 0 1 2.012 12.03c0-5.524 4.496-10.02 10.031-10.02 5.524 0 10.02 4.496 10.02 10.02 0 5.536-4.496 10.012-10.02 10.012zm5.503-7.519c-.302-.152-1.785-.881-2.062-.981-.277-.101-.479-.152-.68.152-.202.302-.782.981-.959 1.183-.176.201-.353.226-.655.075-1.745-.875-2.894-1.559-4.04-3.535-.302-.52.302-.482.864-1.608.101-.201.05-.378-.025-.529-.075-.152-.68-1.636-.932-2.24-.244-.588-.493-.508-.68-.518-.176-.009-.378-.009-.58-.009-.201 0-.528.075-.804.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.92 1.233 3.122.151.201 2.128 3.25 5.156 4.558 2.164.935 2.809.845 3.791.7.636-.094 1.785-.73 2.037-1.435.252-.705.252-1.309.176-1.435-.076-.125-.278-.201-.58-.352z" />
                       </svg>
-                      <span>Enquire About Plots →</span>
+                      <span>Enquire About Plots</span>
                     </button>
                   </div>
                 </div>
@@ -1532,7 +1531,7 @@ export default function PlotsPage() {
             {/* Plot Heading & Location Subtitle */}
             <div className="mt-3.5 mb-4">
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-snug">
-                Plot {selectedPlot.number} — {selectedPlot.facing}
+                Plot {selectedPlot.number} • {selectedPlot.facing}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 mt-1 flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-slate-900">
@@ -1541,7 +1540,7 @@ export default function PlotsPage() {
                     : activeLocation === 'kovilpalayam'
                     ? 'Kovilpalayam'
                     : 'Siruvani'}{' '}
-                  — {currentMetadata.shortName || currentMetadata.name}
+                  ({currentMetadata.shortName || currentMetadata.name})
                 </span>
                 <span className="text-slate-400">•</span>
                 <span className="text-[#852718] font-semibold">{currentMetadata.approvalNo}</span>
